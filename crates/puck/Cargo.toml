@@ -1,0 +1,11 @@
+[package]
+name = "puck"
+version = "0.1.0"
+description = "Tokenizer and inference for the Puck model"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

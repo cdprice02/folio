@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Rust
+/target/
+
+# Data and weights
+/data/
+*.pt
+*.safetensors
+
+.DS_Store

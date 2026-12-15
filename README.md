@@ -14,11 +14,15 @@ Status: scaffolding. No model has been trained yet.
 | `crates/puck/` | Rust: tokenizer and inference |
 | `runs/` | One committed record per training run |
 | `docs/adr/` | Design decisions |
-| `data/` | Downloaded text, not committed |
+| `data/` | Source and cleaned text, in Git LFS |
 
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/) and [rustup](https://rustup.rs/).
+
+Data and weights are stored with [Git LFS](https://git-lfs.com/). Install it,
+then run `git lfs install` and `git lfs pull`. To rebuild the cleaned text from
+the sources, run `uv run python -m folio.data`.
 
 ```sh
 uv sync

@@ -8,9 +8,7 @@ __pycache__/
 # Rust
 /target/
 
-# Data and weights
-/data/
+# Checkpoints; data and final weights are tracked with Git LFS
 *.pt
-*.safetensors
 
 .DS_Store

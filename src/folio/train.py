@@ -178,7 +178,7 @@ def main() -> None:
     split_idx = int(len(data) * TRAIN_VAL_SPLIT)
     train_data, val_data = data[:split_idx], data[split_idx:]
 
-    model_config = ModelConfig(len(vocabulary), config.context_length, 128, 4, 4)
+    model_config = ModelConfig(len(vocabulary), config.context_length, 128, 4, 1)
     model = Transformer(model_config)
     model.to(config.device)
 

@@ -28,25 +28,46 @@ class ModelConfig:
 class FeedForward(nn.Module):
     """A small network applied to each position on its own."""
 
+    sequence: nn.Sequential
+
     def __init__(self, embed_dim: int) -> None:
         super().__init__()
-        raise NotImplementedError
+
+        self.sequence = nn.Sequential(
+            nn.Linear(embed_dim, 4 * embed_dim),
+            nn.GELU(),
+            nn.Linear(4 * embed_dim, embed_dim),
+        )
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
-        raise NotImplementedError
+        out: Tensor = self.sequence(x)
+        return out
 
 
 class Block(nn.Module):
     """Attention then feed-forward, each with layer norm and a residual path."""
 
+    attention: MultiHeadAttention
+    feed_forward: FeedForward
+    norm1: nn.LayerNorm
+    norm2: nn.LayerNorm
+
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
-        raise NotImplementedError
+
+        self.attention = MultiHeadAttention(
+            config.embed_dim, config.num_heads, config.context_length
+        )
+        self.feed_forward = FeedForward(config.embed_dim)
+        self.norm1 = nn.LayerNorm(config.embed_dim)
+        self.norm2 = nn.LayerNorm(config.embed_dim)
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
-        raise NotImplementedError
+        x = x + self.attention(self.norm1(x))
+        x = x + self.feed_forward(self.norm2(x))
+        return x
 
 
 class Transformer(LanguageModel):
@@ -54,7 +75,7 @@ class Transformer(LanguageModel):
 
     token_table: nn.Embedding
     position_table: nn.Embedding
-    attention: MultiHeadAttention
+    block: Block
     output: nn.Linear
 
     def __init__(self, config: ModelConfig) -> None:
@@ -62,9 +83,7 @@ class Transformer(LanguageModel):
 
         self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)
         self.position_table = nn.Embedding(config.context_length, config.embed_dim)
-        self.attention = MultiHeadAttention(
-            config.embed_dim, config.num_heads, config.context_length
-        )
+        self.block = Block(config)
         self.output = nn.Linear(config.embed_dim, config.vocab_size)
 
     def forward(self, ids: Tensor) -> Tensor:
@@ -72,6 +91,6 @@ class Transformer(LanguageModel):
         tokens = self.token_table(ids)
         positions = self.position_table(torch.arange(ids.shape[1], device=ids.device))
         x = tokens + positions
-        x = self.attention(x)
+        x = self.block(x)
         logits: Tensor = self.output(x)
         return logits

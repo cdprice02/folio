@@ -2,8 +2,9 @@
 
 import pytest
 import torch
+from torch import nn
 
-from folio.transformer import ModelConfig, Transformer
+from folio.transformer import Block, FeedForward, ModelConfig, Transformer
 
 CONFIG = ModelConfig(
     vocab_size=5, context_length=6, embed_dim=8, num_heads=2, num_layers=2
@@ -39,3 +40,35 @@ def test_later_tokens_cannot_affect_earlier_logits(
 def test_position_changes_the_prediction(model: Transformer) -> None:
     logits = model(torch.zeros(1, 2, dtype=torch.long))
     assert not torch.allclose(logits[:, 0], logits[:, 1])
+
+
+@pytest.fixture
+def x() -> torch.Tensor:
+    """A seeded batch of embeddings."""
+    torch.manual_seed(0)
+    return torch.randn(2, CONFIG.context_length, CONFIG.embed_dim)
+
+
+def test_feed_forward_treats_each_position_on_its_own(x: torch.Tensor) -> None:
+    feed_forward = FeedForward(CONFIG.embed_dim)
+    alone = torch.stack([feed_forward(x[:, i]) for i in range(x.shape[1])], dim=1)
+    torch.testing.assert_close(feed_forward(x), alone)
+
+
+def test_block_is_causal_and_uses_earlier_positions(x: torch.Tensor) -> None:
+    block = Block(CONFIG)
+    later, earlier = x.clone(), x.clone()
+    later[:, 3:] = torch.randn_like(later[:, 3:])
+    earlier[:, 0] = torch.randn_like(earlier[:, 0])
+    torch.testing.assert_close(block(later)[:, :3], block(x)[:, :3])
+    assert not torch.allclose(block(earlier)[:, -1], block(x)[:, -1])
+
+
+def test_block_adds_to_its_input(x: torch.Tensor) -> None:
+    block = Block(CONFIG)
+    # With every linear layer silenced, only the residual paths are left.
+    for module in block.modules():
+        if isinstance(module, nn.Linear):
+            for parameter in module.parameters():
+                nn.init.zeros_(parameter)
+    torch.testing.assert_close(block(x), x)

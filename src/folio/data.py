@@ -11,6 +11,8 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from folio.tokenizer import build_vocabulary
+
 # Each play holds out one of this many equal parts for validation.
 VAL_PARTS = 10
 
@@ -215,10 +217,11 @@ def clean(text: str) -> tuple[str, str]:
 def main() -> None:
     fetch(TINY)
     train, val = clean(fetch(GUTENBERG))
-    for name, text in (("train.txt", train), ("val.txt", val)):
-        path = GUTENBERG.path.with_name(name)
+    splits = [GUTENBERG.path.with_name(name) for name in ("train.txt", "val.txt")]
+    for path, text in zip(splits, (train, val), strict=True):
         path.write_text(text, encoding="utf-8", newline="\n")
         print(f"{path}: {len(text):,} characters")
+    build_vocabulary(splits).save(GUTENBERG.path.with_name("vocab.json"))
     counts = Counter(train + val)
     print(f"{len(counts)} distinct characters")
     for char, count in counts.most_common():

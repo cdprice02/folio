@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor, nn
 
-from folio.attention import Head
+from folio.attention import MultiHeadAttention
 from folio.model import LanguageModel
 
 
@@ -54,7 +54,7 @@ class Transformer(LanguageModel):
 
     token_table: nn.Embedding
     position_table: nn.Embedding
-    head: Head
+    attention: MultiHeadAttention
     output: nn.Linear
 
     def __init__(self, config: ModelConfig) -> None:
@@ -62,7 +62,9 @@ class Transformer(LanguageModel):
 
         self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)
         self.position_table = nn.Embedding(config.context_length, config.embed_dim)
-        self.head = Head(config.embed_dim, config.embed_dim, config.context_length)
+        self.attention = MultiHeadAttention(
+            config.embed_dim, config.num_heads, config.context_length
+        )
         self.output = nn.Linear(config.embed_dim, config.vocab_size)
 
     def forward(self, ids: Tensor) -> Tensor:
@@ -70,6 +72,6 @@ class Transformer(LanguageModel):
         tokens = self.token_table(ids)
         positions = self.position_table(torch.arange(ids.shape[1], device=ids.device))
         x = tokens + positions
-        x = self.head(x)
+        x = self.attention(x)
         logits: Tensor = self.output(x)
         return logits

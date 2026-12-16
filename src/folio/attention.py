@@ -50,10 +50,27 @@ class Head(nn.Module):
 class MultiHeadAttention(nn.Module):
     """Several heads side by side, concatenated and projected back to C."""
 
+    heads: nn.ModuleList
+    project: nn.Linear
+
     def __init__(self, embed_dim: int, num_heads: int, context_length: int) -> None:
         super().__init__()
-        raise NotImplementedError
+
+        if embed_dim % num_heads != 0:
+            raise ValueError(
+                f"embed_dim must be divisible by num_heads, got {embed_dim} and {num_heads}"
+            )
+
+        self.heads = nn.ModuleList(
+            [
+                Head(embed_dim, embed_dim // num_heads, context_length)
+                for _ in range(num_heads)
+            ]
+        )
+        self.project = nn.Linear(embed_dim, embed_dim)
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
-        raise NotImplementedError
+        x = torch.cat([h(x) for h in self.heads], dim=-1)
+        x = self.project(x)
+        return x

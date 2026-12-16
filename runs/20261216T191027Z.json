@@ -1,0 +1,19 @@
+{
+  "config": {
+    "data_path": "data/tinyshakespeare/input.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "block_size": 1,
+    "learning_rate": 0.01,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100
+  },
+  "git_commit": "a697ade9874b2d058db649cb5d04fb35e0a7d9a6",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 2.504408121109009,
+  "seconds": 5.112191749998601,
+  "sample": "\n\nO,\nNBortyo, thard aim pl, KE:\nSEShe w or.\nYenc wnisdaueveppamern, ane in by, sile f ndde o pley ibere,\n\n\n\nDEEThor tous! in ime wamme\nBENGoupt, I:\nUn shnt s romapian.\n\nBeind n,\nS:\nHEir m QULOF huca menDotind,\nAGe; brdele; pee thive.\nPRIMure airie fritit bey's aveaun!\n\nOLO: of ors wer s e amyowactour!\nARWe her, hryingeein I noeay,\nOLONUKY t\nMan! vinghtt m!\nNI tes bet tio e ond nothanry, tirishe far:\nARD wan?\nA d EN bee.\nThant y LAnd hak, gavemns mere gasand ar:\nt gicou,\nK:\n\nIDor hol weeve, ind pp"
+}

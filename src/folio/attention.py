@@ -36,13 +36,13 @@ class Head(nn.Module):
 
         T may be shorter than `context_length`, but not longer.
         """
+        length = x.size(1)
         q: Tensor = self.query(x)
         k: Tensor = self.key(x)
         v: Tensor = self.value(x)
+        # Scaling by the head size stops large scores from saturating the softmax.
         scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
-        scores = scores.masked_fill(
-            self.mask[: x.size(1), : x.size(1)] == 0, float("-inf")
-        )
+        scores = scores.masked_fill(self.mask[:length, :length] == 0, float("-inf"))
         weights = F.softmax(scores, dim=-1)
         return weights @ v
 
@@ -61,16 +61,14 @@ class MultiHeadAttention(nn.Module):
                 f"embed_dim must be divisible by num_heads, got {embed_dim} and {num_heads}"
             )
 
+        head_size = embed_dim // num_heads
         self.heads = nn.ModuleList(
-            [
-                Head(embed_dim, embed_dim // num_heads, context_length)
-                for _ in range(num_heads)
-            ]
+            Head(embed_dim, head_size, context_length) for _ in range(num_heads)
         )
         self.project = nn.Linear(embed_dim, embed_dim)
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
-        x = torch.cat([h(x) for h in self.heads], dim=-1)
-        x = self.project(x)
-        return x
+        joined = torch.cat([head(x) for head in self.heads], dim=-1)
+        out: Tensor = self.project(joined)
+        return out

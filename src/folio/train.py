@@ -14,10 +14,13 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from torch import Tensor, nn, tensor
+from torch import Tensor, nn
 
 from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
 from folio.transformer import ModelConfig, Transformer
+
+# The leading share of the text used for training; the rest is held out.
+TRAIN_FRACTION = 0.9
 
 
 @dataclass(frozen=True)
@@ -40,7 +43,7 @@ def load_data(path: Path) -> tuple[Vocabulary, Tensor]:
     """Return the vocabulary of the file at `path` and the file as token IDs."""
     vocabulary = build_vocabulary([path])
     encoded = encode(path.read_text(encoding="utf-8"), vocabulary)
-    return (vocabulary, tensor(encoded))
+    return vocabulary, torch.tensor(encoded)
 
 
 def get_batch(
@@ -61,9 +64,7 @@ def get_batch(
 def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
     """Return the model's mean cross-entropy over every position in the batch."""
     logits: Tensor = model(x)
-    y_pred = logits.flatten(0, 1)
-    y = y.flatten()
-    return F.cross_entropy(y_pred, y)
+    return F.cross_entropy(logits.flatten(0, 1), y.flatten())
 
 
 @torch.no_grad()
@@ -87,23 +88,27 @@ def estimate_loss(
     return losses.mean().item()
 
 
+def _seeded(seed: int) -> torch.Generator:
+    return torch.Generator().manual_seed(seed)
+
+
 def train(
     model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config
 ) -> float:
-    """Train `model` in place and return its final validation loss."""
+    """Train `model` in place and return its final validation loss.
+
+    Prints the training and validation loss every `eval_interval` steps.
+    """
     optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
 
-    train_gen = torch.Generator()
-    train_gen.manual_seed(config.seed)
+    train_gen = _seeded(config.seed)
 
     for step in range(config.steps):
         if step % config.eval_interval == 0:
             # A fresh, equally seeded generator scores the same batches each
             # time and leaves the training batches undisturbed.
             train_loss, val_loss = (
-                estimate_loss(
-                    model, split, config, torch.Generator().manual_seed(config.seed)
-                )
+                estimate_loss(model, split, config, _seeded(config.seed))
                 for split in (train_data, val_data)
             )
             print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
@@ -118,9 +123,7 @@ def train(
         loss.backward()  # type: ignore[no-untyped-call]
         optimizer.step()
 
-    val_gen = torch.Generator()
-    val_gen.manual_seed(config.seed)
-    val_loss = estimate_loss(model, val_data, config, val_gen)
+    val_loss = estimate_loss(model, val_data, config, _seeded(config.seed))
     print(f"step {config.steps:>5}: val {val_loss:.4f}")
     return val_loss
 
@@ -174,11 +177,16 @@ def main() -> None:
 
     vocabulary, data = load_data(config.data_path)
 
-    TRAIN_VAL_SPLIT = 0.9
-    split_idx = int(len(data) * TRAIN_VAL_SPLIT)
+    split_idx = int(len(data) * TRAIN_FRACTION)
     train_data, val_data = data[:split_idx], data[split_idx:]
 
-    model_config = ModelConfig(len(vocabulary), config.context_length, 128, 4, 1)
+    model_config = ModelConfig(
+        vocab_size=len(vocabulary),
+        context_length=config.context_length,
+        embed_dim=128,
+        num_heads=4,
+        num_layers=4,
+    )
     model = Transformer(model_config)
     model.to(config.device)
 

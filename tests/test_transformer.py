@@ -1,5 +1,7 @@
 """Tests for `folio.transformer`, on the CPU with a tiny model."""
 
+from dataclasses import replace
+
 import pytest
 import torch
 from torch import nn
@@ -72,3 +74,12 @@ def test_block_adds_to_its_input(x: torch.Tensor) -> None:
             for parameter in module.parameters():
                 nn.init.zeros_(parameter)
     torch.testing.assert_close(block(x), x)
+
+
+@pytest.mark.parametrize("num_layers", [1, 3])
+def test_stacks_the_configured_number_of_blocks(num_layers: int) -> None:
+    model = Transformer(replace(CONFIG, num_layers=num_layers))
+    blocks = [module for module in model.modules() if isinstance(module, Block)]
+    assert len(blocks) == num_layers
+    # Each block has weights of its own.
+    assert len({id(block.norm1.weight) for block in blocks}) == num_layers

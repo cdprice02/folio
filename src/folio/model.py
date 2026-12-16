@@ -12,7 +12,7 @@ from torch import Tensor, nn
 class LanguageModel(nn.Module):
     """Base class that adds sampling to a model's `forward`."""
 
-    # The number of most recent tokens a prediction depends on.
+    # The most tokens, counting back from the newest, a prediction can use.
     context_length: int
 
     def __init__(self, context_length: int) -> None:

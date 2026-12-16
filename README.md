@@ -4,8 +4,9 @@ A GPT built from scratch, and a place to experiment with the techniques around
 it. The first model, **Puck**, trains on Shakespeare and replies in play
 dialogue.
 
-Status: the data, character tokenizer and a bigram baseline are in place. The
-transformer is next.
+Status: a character-level transformer of about 800,000 parameters trains on tiny
+Shakespeare, next to a bigram baseline. Training on the complete works and
+inference in Rust are still to come.
 
 ## Layout
 
@@ -34,6 +35,8 @@ To train the transformer on MPS and write a run record:
 ```sh
 uv run python -m folio.train
 ```
+
+To run the checks that CI runs:
 
 ```sh
 uv sync

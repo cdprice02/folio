@@ -28,12 +28,12 @@ class ModelConfig:
 class FeedForward(nn.Module):
     """A small network applied to each position on its own."""
 
-    sequence: nn.Sequential
+    layers: nn.Sequential
 
     def __init__(self, embed_dim: int) -> None:
         super().__init__()
 
-        self.sequence = nn.Sequential(
+        self.layers = nn.Sequential(
             nn.Linear(embed_dim, 4 * embed_dim),
             nn.GELU(),
             nn.Linear(4 * embed_dim, embed_dim),
@@ -41,7 +41,7 @@ class FeedForward(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
-        out: Tensor = self.sequence(x)
+        out: Tensor = self.layers(x)
         return out
 
 
@@ -65,6 +65,7 @@ class Block(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         """Return (B, T, C) for `x` (B, T, C)."""
+        # Normalising inside each residual branch leaves a direct path through.
         x = x + self.attention(self.norm1(x))
         x = x + self.feed_forward(self.norm2(x))
         return x
@@ -75,7 +76,8 @@ class Transformer(LanguageModel):
 
     token_table: nn.Embedding
     position_table: nn.Embedding
-    block: Block
+    blocks: nn.Sequential
+    norm: nn.LayerNorm
     output: nn.Linear
 
     def __init__(self, config: ModelConfig) -> None:
@@ -83,14 +85,19 @@ class Transformer(LanguageModel):
 
         self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)
         self.position_table = nn.Embedding(config.context_length, config.embed_dim)
-        self.block = Block(config)
+        self.blocks = nn.Sequential(*(Block(config) for _ in range(config.num_layers)))
+        self.norm = nn.LayerNorm(config.embed_dim)
         self.output = nn.Linear(config.embed_dim, config.vocab_size)
 
     def forward(self, ids: Tensor) -> Tensor:
-        """Return next-token logits (B, T, V) for token IDs (B, T)."""
+        """Return next-token logits (B, T, V) for token IDs (B, T).
+
+        T may be shorter than `context_length`, but not longer.
+        """
         tokens = self.token_table(ids)
         positions = self.position_table(torch.arange(ids.shape[1], device=ids.device))
         x = tokens + positions
-        x = self.block(x)
+        x = self.blocks(x)
+        x = self.norm(x)
         logits: Tensor = self.output(x)
         return logits

@@ -21,6 +21,10 @@ class Vocabulary:
 
     tokens: list[Token]
 
+    def __len__(self) -> int:
+        """Return the number of tokens."""
+        return len(self.tokens)
+
     @cached_property
     def by_token(self) -> dict[Token, Value]:
         """Map each token to its ID."""

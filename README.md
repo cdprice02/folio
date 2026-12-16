@@ -24,6 +24,10 @@ Data and weights are stored with [Git LFS](https://git-lfs.com/). Install it,
 then run `git lfs install` and `git lfs pull`. To rebuild the cleaned text from
 the sources, run `uv run python -m folio.data`.
 
+Tests that need the full data are skipped until `git lfs pull` has fetched it,
+so CI skips them. Run `uv run pytest` locally after changing the cleaner or
+tokenizer.
+
 ```sh
 uv sync
 uv run ruff format --check

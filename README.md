@@ -29,7 +29,7 @@ Tests that need the full data are skipped until `git lfs pull` has fetched it,
 so CI skips them. Run `uv run pytest` locally after changing the cleaner or
 tokenizer.
 
-To train the bigram baseline on MPS and write a run record:
+To train the transformer on MPS and write a run record:
 
 ```sh
 uv run python -m folio.train

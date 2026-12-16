@@ -1,0 +1,71 @@
+"""Character-level transformer language model.
+
+Shapes use B for batch size, T for sequence length, C for embedding size and V
+for vocabulary size.
+"""
+
+from dataclasses import dataclass
+
+import torch
+from torch import Tensor, nn
+
+from folio.model import LanguageModel
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    """Sizes that determine the shape of every weight."""
+
+    vocab_size: int
+    # The longest context the model can attend over.
+    context_length: int
+    embed_dim: int
+    num_heads: int
+    num_layers: int
+
+
+class FeedForward(nn.Module):
+    """A small network applied to each position on its own."""
+
+    def __init__(self, embed_dim: int) -> None:
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Return (B, T, C) for `x` (B, T, C)."""
+        raise NotImplementedError
+
+
+class Block(nn.Module):
+    """Attention then feed-forward, each with layer norm and a residual path."""
+
+    def __init__(self, config: ModelConfig) -> None:
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Return (B, T, C) for `x` (B, T, C)."""
+        raise NotImplementedError
+
+
+class Transformer(LanguageModel):
+    """Token and position embeddings, a stack of blocks and a layer to V."""
+
+    token_table: nn.Embedding
+    position_table: nn.Embedding
+    output: nn.Linear
+
+    def __init__(self, config: ModelConfig) -> None:
+        super().__init__(config.context_length)
+
+        self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)
+        self.position_table = nn.Embedding(config.context_length, config.embed_dim)
+        self.output = nn.Linear(config.embed_dim, config.vocab_size)
+
+    def forward(self, ids: Tensor) -> Tensor:
+        """Return next-token logits (B, T, V) for token IDs (B, T)."""
+        tokens = self.token_table(ids)
+        positions = self.position_table(torch.arange(ids.shape[1], device=ids.device))
+        x = tokens + positions
+        logits: Tensor = self.output(x)
+        return logits

@@ -1,4 +1,4 @@
-"""Train the bigram model on tiny Shakespeare and record the run.
+"""Train the transformer on tiny Shakespeare and record the run.
 
 Run with `python -m folio.train` from the repository root. Losses are mean
 cross-entropy per character, in nats. Data stays on the CPU and each batch is
@@ -16,8 +16,8 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn, tensor
 
-from folio.bigram import Bigram
 from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
+from folio.transformer import ModelConfig, Transformer
 
 
 @dataclass(frozen=True)
@@ -28,8 +28,8 @@ class Config:
     seed: int
     device: str
     batch_size: int
-    # Tokens per training example; the model's own context length may be shorter.
-    block_size: int
+    # Tokens per training example, and the transformer's context length.
+    context_length: int
     learning_rate: float
     steps: int
     eval_interval: int
@@ -44,15 +44,17 @@ def load_data(path: Path) -> tuple[Vocabulary, Tensor]:
 
 
 def get_batch(
-    data: Tensor, batch_size: int, block_size: int, generator: torch.Generator
+    data: Tensor, batch_size: int, context_length: int, generator: torch.Generator
 ) -> tuple[Tensor, Tensor]:
     """Sample random chunks of `data` as inputs (B, T) and targets (B, T).
 
     Each target is the token that follows the corresponding input.
     """
-    starts = torch.randint(len(data) - block_size, (batch_size,), generator=generator)
-    x = torch.stack([data[start : start + block_size] for start in starts])
-    y = torch.stack([data[start + 1 : start + block_size + 1] for start in starts])
+    starts = torch.randint(
+        len(data) - context_length, (batch_size,), generator=generator
+    )
+    x = torch.stack([data[start : start + context_length] for start in starts])
+    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
     return x, y
 
 
@@ -74,7 +76,7 @@ def estimate_loss(
     losses = torch.zeros(config.eval_batches)
     for batch in range(config.eval_batches):
         x, y = get_batch(
-            data, config.batch_size, config.block_size, generator=generator
+            data, config.batch_size, config.context_length, generator=generator
         )
         x = x.to(config.device)
         y = y.to(config.device)
@@ -106,7 +108,9 @@ def train(
             )
             print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
 
-        x, y = get_batch(train_data, config.batch_size, config.block_size, train_gen)
+        x, y = get_batch(
+            train_data, config.batch_size, config.context_length, train_gen
+        )
         x = x.to(config.device)
         y = y.to(config.device)
         loss = batch_loss(model, x, y)
@@ -128,6 +132,7 @@ def _git(*args: str) -> str:
 
 def write_run(
     config: Config,
+    model_config: ModelConfig,
     val_loss: float,
     seconds: float,
     sample: str,
@@ -137,6 +142,7 @@ def write_run(
     now = datetime.now(UTC)
     record = {
         "config": asdict(config),
+        "model_config": asdict(model_config),
         "git_commit": _git("rev-parse", "HEAD"),
         # Uncommitted changes mean the commit alone cannot reproduce the run.
         "uncommitted_changes": bool(_git("status", "--porcelain")),
@@ -151,14 +157,14 @@ def write_run(
 
 
 def main() -> None:
-    """Train the bigram model on tiny Shakespeare and record the run."""
+    """Train the transformer on tiny Shakespeare and record the run."""
     config = Config(
         data_path=Path("data/tinyshakespeare/input.txt"),
         seed=42,
         device="mps",
         batch_size=128,
-        block_size=1,
-        learning_rate=1e-2,
+        context_length=64,
+        learning_rate=1e-3,
         steps=3000,
         eval_interval=300,
         eval_batches=100,
@@ -172,7 +178,8 @@ def main() -> None:
     split_idx = int(len(data) * TRAIN_VAL_SPLIT)
     train_data, val_data = data[:split_idx], data[split_idx:]
 
-    model = Bigram(len(vocabulary))
+    model_config = ModelConfig(len(vocabulary), config.context_length, 128, 4, 4)
+    model = Transformer(model_config)
     model.to(config.device)
 
     started = time.perf_counter()
@@ -182,7 +189,7 @@ def main() -> None:
     newline = torch.tensor([encode("\n", vocabulary)], device=config.device)
     sample = decode(model.generate(newline, 500)[0].tolist(), vocabulary)
     print(sample)
-    print(f"run record: {write_run(config, val_loss, seconds, sample)}")
+    print(f"run record: {write_run(config, model_config, val_loss, seconds, sample)}")
 
 
 if __name__ == "__main__":

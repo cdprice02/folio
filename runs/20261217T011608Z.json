@@ -1,0 +1,26 @@
+{
+  "config": {
+    "data_path": "data/tinyshakespeare/input.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100
+  },
+  "model_config": {
+    "vocab_size": 65,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "154d6c95f3312819d39268372fa8cd3610346d9e",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 1.5663022994995117,
+  "seconds": 163.17189162498107,
+  "sample": "\n\nMENENIUS:\nShould I in that wont a knew-roider'd with us.\nA Harry, and in heaven but now in puwerible:\nI will broad our city, and more lost prove\nTo life muster prankment.\n\nKING RICHARD II:\nVale consenDly, and thy brother perceiived him.\n\nSecond Serjury:\nI could affer you, sir; sings she had hunt,\nI am sorry firry our injustice,--\nLet's stand he fount of his fright:\nPiercing thousand heavens' that can twan?\n\nSecond Citizen:\nAy, sir, I will, my do you are forth, I may have been\nBut to help in the"
+}

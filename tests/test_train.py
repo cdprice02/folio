@@ -9,6 +9,7 @@ import torch
 
 from folio import train
 from folio.bigram import Bigram
+from folio.transformer import ModelConfig
 
 VOCAB_SIZE = 5
 
@@ -27,7 +28,7 @@ def config() -> train.Config:
         seed=0,
         device="cpu",
         batch_size=16,
-        block_size=4,
+        context_length=4,
         learning_rate=0.1,
         steps=200,
         eval_interval=50,
@@ -95,9 +96,11 @@ def test_training_learns_a_predictable_sequence(
 def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:
-    path = train.write_run(config, 2.5, 1.5, "sample\n", tmp_path)
+    model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
+    path = train.write_run(config, model_config, 2.5, 1.5, "sample\n", tmp_path)
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"]["steps"] == config.steps
+    assert record["model_config"]["embed_dim"] == 8
     assert len(record["git_commit"]) == 40
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5

@@ -1,4 +1,4 @@
-"""Train the bigram model on tiny Shakespeare and record the run.
+"""Train the transformer on tiny Shakespeare and record the run.
 
 Run with `python -m folio.train` from the repository root. Losses are mean
 cross-entropy per character, in nats. Data stays on the CPU and each batch is
@@ -14,10 +14,13 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from torch import Tensor, nn, tensor
+from torch import Tensor, nn
 
-from folio.bigram import Bigram
 from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
+from folio.transformer import ModelConfig, Transformer
+
+# The leading share of the text used for training; the rest is held out.
+TRAIN_FRACTION = 0.9
 
 
 @dataclass(frozen=True)
@@ -28,8 +31,8 @@ class Config:
     seed: int
     device: str
     batch_size: int
-    # Tokens per training example; the model's own context length may be shorter.
-    block_size: int
+    # Tokens per training example, and the transformer's context length.
+    context_length: int
     learning_rate: float
     steps: int
     eval_interval: int
@@ -40,28 +43,28 @@ def load_data(path: Path) -> tuple[Vocabulary, Tensor]:
     """Return the vocabulary of the file at `path` and the file as token IDs."""
     vocabulary = build_vocabulary([path])
     encoded = encode(path.read_text(encoding="utf-8"), vocabulary)
-    return (vocabulary, tensor(encoded))
+    return vocabulary, torch.tensor(encoded)
 
 
 def get_batch(
-    data: Tensor, batch_size: int, block_size: int, generator: torch.Generator
+    data: Tensor, batch_size: int, context_length: int, generator: torch.Generator
 ) -> tuple[Tensor, Tensor]:
     """Sample random chunks of `data` as inputs (B, T) and targets (B, T).
 
     Each target is the token that follows the corresponding input.
     """
-    starts = torch.randint(len(data) - block_size, (batch_size,), generator=generator)
-    x = torch.stack([data[start : start + block_size] for start in starts])
-    y = torch.stack([data[start + 1 : start + block_size + 1] for start in starts])
+    starts = torch.randint(
+        len(data) - context_length, (batch_size,), generator=generator
+    )
+    x = torch.stack([data[start : start + context_length] for start in starts])
+    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
     return x, y
 
 
 def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
     """Return the model's mean cross-entropy over every position in the batch."""
     logits: Tensor = model(x)
-    y_pred = logits.flatten(0, 1)
-    y = y.flatten()
-    return F.cross_entropy(y_pred, y)
+    return F.cross_entropy(logits.flatten(0, 1), y.flatten())
 
 
 @torch.no_grad()
@@ -74,7 +77,7 @@ def estimate_loss(
     losses = torch.zeros(config.eval_batches)
     for batch in range(config.eval_batches):
         x, y = get_batch(
-            data, config.batch_size, config.block_size, generator=generator
+            data, config.batch_size, config.context_length, generator=generator
         )
         x = x.to(config.device)
         y = y.to(config.device)
@@ -85,28 +88,34 @@ def estimate_loss(
     return losses.mean().item()
 
 
+def _seeded(seed: int) -> torch.Generator:
+    return torch.Generator().manual_seed(seed)
+
+
 def train(
     model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config
 ) -> float:
-    """Train `model` in place and return its final validation loss."""
+    """Train `model` in place and return its final validation loss.
+
+    Prints the training and validation loss every `eval_interval` steps.
+    """
     optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
 
-    train_gen = torch.Generator()
-    train_gen.manual_seed(config.seed)
+    train_gen = _seeded(config.seed)
 
     for step in range(config.steps):
         if step % config.eval_interval == 0:
             # A fresh, equally seeded generator scores the same batches each
             # time and leaves the training batches undisturbed.
             train_loss, val_loss = (
-                estimate_loss(
-                    model, split, config, torch.Generator().manual_seed(config.seed)
-                )
+                estimate_loss(model, split, config, _seeded(config.seed))
                 for split in (train_data, val_data)
             )
             print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
 
-        x, y = get_batch(train_data, config.batch_size, config.block_size, train_gen)
+        x, y = get_batch(
+            train_data, config.batch_size, config.context_length, train_gen
+        )
         x = x.to(config.device)
         y = y.to(config.device)
         loss = batch_loss(model, x, y)
@@ -114,9 +123,7 @@ def train(
         loss.backward()  # type: ignore[no-untyped-call]
         optimizer.step()
 
-    val_gen = torch.Generator()
-    val_gen.manual_seed(config.seed)
-    val_loss = estimate_loss(model, val_data, config, val_gen)
+    val_loss = estimate_loss(model, val_data, config, _seeded(config.seed))
     print(f"step {config.steps:>5}: val {val_loss:.4f}")
     return val_loss
 
@@ -128,6 +135,7 @@ def _git(*args: str) -> str:
 
 def write_run(
     config: Config,
+    model_config: ModelConfig,
     val_loss: float,
     seconds: float,
     sample: str,
@@ -137,6 +145,7 @@ def write_run(
     now = datetime.now(UTC)
     record = {
         "config": asdict(config),
+        "model_config": asdict(model_config),
         "git_commit": _git("rev-parse", "HEAD"),
         # Uncommitted changes mean the commit alone cannot reproduce the run.
         "uncommitted_changes": bool(_git("status", "--porcelain")),
@@ -151,14 +160,14 @@ def write_run(
 
 
 def main() -> None:
-    """Train the bigram model on tiny Shakespeare and record the run."""
+    """Train the transformer on tiny Shakespeare and record the run."""
     config = Config(
         data_path=Path("data/tinyshakespeare/input.txt"),
         seed=42,
         device="mps",
         batch_size=128,
-        block_size=1,
-        learning_rate=1e-2,
+        context_length=64,
+        learning_rate=1e-3,
         steps=3000,
         eval_interval=300,
         eval_batches=100,
@@ -168,11 +177,17 @@ def main() -> None:
 
     vocabulary, data = load_data(config.data_path)
 
-    TRAIN_VAL_SPLIT = 0.9
-    split_idx = int(len(data) * TRAIN_VAL_SPLIT)
+    split_idx = int(len(data) * TRAIN_FRACTION)
     train_data, val_data = data[:split_idx], data[split_idx:]
 
-    model = Bigram(len(vocabulary))
+    model_config = ModelConfig(
+        vocab_size=len(vocabulary),
+        context_length=config.context_length,
+        embed_dim=128,
+        num_heads=4,
+        num_layers=4,
+    )
+    model = Transformer(model_config)
     model.to(config.device)
 
     started = time.perf_counter()
@@ -182,7 +197,7 @@ def main() -> None:
     newline = torch.tensor([encode("\n", vocabulary)], device=config.device)
     sample = decode(model.generate(newline, 500)[0].tolist(), vocabulary)
     print(sample)
-    print(f"run record: {write_run(config, val_loss, seconds, sample)}")
+    print(f"run record: {write_run(config, model_config, val_loss, seconds, sample)}")
 
 
 if __name__ == "__main__":

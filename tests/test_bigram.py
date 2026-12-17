@@ -51,15 +51,15 @@ def test_generate_follows_the_last_token(model: Bigram, ids: torch.Tensor) -> No
     assert model.generate(ids, 3).tolist() == [[0, 1, 2, 3, 4, 0], [3, 4, 0, 1, 2, 3]]
 
 
-@pytest.mark.parametrize("block_size", [1, 2])
+@pytest.mark.parametrize("context_length", [1, 2])
 def test_generate_crops_to_the_context_length(
-    model: Bigram, ids: torch.Tensor, block_size: int
+    model: Bigram, ids: torch.Tensor, context_length: int
 ) -> None:
-    model.block_size = block_size
+    model.context_length = context_length
     seen: list[tuple[int, ...]] = []
     model.register_forward_pre_hook(lambda _, args: seen.append(args[0].shape))
 
     result = model.generate(ids, 2)
 
-    assert seen == [(2, block_size)] * 2
+    assert seen == [(2, context_length)] * 2
     assert torch.equal(result[:, :3], ids)

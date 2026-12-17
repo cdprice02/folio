@@ -1,1 +1,14 @@
 //! Tokenizer and inference for the Puck model.
+//!
+//! Everything works on bytes and strings, never paths, so the core can compile
+//! to Wasm. The exported files come from `folio.export` in the Python package.
+
+pub mod config;
+pub mod error;
+pub mod tokenizer;
+pub mod weights;
+
+pub use config::Config;
+pub use error::Error;
+pub use tokenizer::Vocabulary;
+pub use weights::Tensor;

@@ -16,6 +16,7 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
+from folio.export import export
 from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
 from folio.transformer import ModelConfig, Transformer
 
@@ -197,7 +198,9 @@ def main() -> None:
     newline = torch.tensor([encode("\n", vocabulary)], device=config.device)
     sample = decode(model.generate(newline, 500)[0].tolist(), vocabulary)
     print(sample)
-    print(f"run record: {write_run(config, model_config, val_loss, seconds, sample)}")
+    record_path = write_run(config, model_config, val_loss, seconds, sample)
+    export(model, model_config, vocabulary, record_path.with_suffix(""))
+    print(f"run record: {record_path}")
 
 
 if __name__ == "__main__":

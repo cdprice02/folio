@@ -14,6 +14,7 @@ import torch
 from torch import Tensor, nn
 
 from folio.export import export
+from folio.reference import greedy_continuation
 from folio.tokenizer import Vocabulary
 from folio.transformer import ModelConfig, Transformer
 
@@ -58,11 +59,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
     # Guards against this walk-through drifting from `Transformer.forward`.
     torch.testing.assert_close(logits, model(batch))
 
-    greedy = batch
-    for _ in range(GREEDY_TOKENS):
-        window = greedy[:, -CONFIG.context_length :]
-        next_id = model(window)[:, -1].argmax(dim=-1, keepdim=True)
-        greedy = torch.cat((greedy, next_id), dim=1)
+    greedy = greedy_continuation(model, ids, GREEDY_TOKENS, CONFIG.context_length)
 
     return {
         "ids": ids,
@@ -70,7 +67,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
         "blocks": [block[0].tolist() for block in blocks],
         "norm": normed[0].tolist(),
         "logits": logits[0].tolist(),
-        "greedy": greedy[0].tolist(),
+        "greedy": greedy,
     }
 
 

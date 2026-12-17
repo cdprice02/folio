@@ -5,8 +5,8 @@ it. The first model, **Puck**, trains on Shakespeare and replies in play
 dialogue.
 
 Status: a character-level transformer of about 800,000 parameters trains on tiny
-Shakespeare, next to a bigram baseline. Training on the complete works and
-inference in Rust are still to come.
+Shakespeare, next to a bigram baseline, and a hand-written Rust forward pass
+matches its outputs. Training on the complete works is still to come.
 
 ## Layout
 
@@ -34,6 +34,20 @@ To train the transformer on MPS and write a run record:
 
 ```sh
 uv run python -m folio.train
+```
+
+To continue a prompt with a recorded run's model in Rust:
+
+```sh
+cargo run --release -p puck --example generate -- runs/<stamp> "ROMEO:" 200
+```
+
+To check the Rust forward pass against Python on a recorded run, whose weights
+CI does not fetch, write its reference and run the ignored tests:
+
+```sh
+uv run python -m folio.reference runs/<stamp>
+cargo test -p puck -- --ignored recorded_run
 ```
 
 To run the checks that CI runs:

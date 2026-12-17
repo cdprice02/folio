@@ -27,8 +27,11 @@ class Head(nn.Module):
         self.key = nn.Linear(embed_dim, head_size, bias=False)
         self.value = nn.Linear(embed_dim, head_size, bias=False)
 
+        # Derived from context_length alone, so it stays out of the saved weights.
         self.register_buffer(
-            "mask", torch.tril(torch.ones(context_length, context_length))
+            "mask",
+            torch.tril(torch.ones(context_length, context_length)),
+            persistent=False,
         )
 
     def forward(self, x: Tensor) -> Tensor:

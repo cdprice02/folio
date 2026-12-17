@@ -1,31 +1,15 @@
 //! How `Model::new` reports weights that do not fit the config.
 //!
-//! Each test starts from the tiny fixture and breaks one thing. They are
-//! ignored until `Model::new` exists: remove each `ignore` as you go.
+//! Each test starts from the tiny fixture and breaks one thing.
 
-use std::collections::HashMap;
-use std::error::Error as StdError;
+mod common;
+
 use std::fs;
 use std::path::PathBuf;
 
+use common::{TestResult, parts};
 use puck::weights::read_tensors;
 use puck::{Config, Error, Model, Tensor};
-
-type TestResult = Result<(), Box<dyn StdError>>;
-
-fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/tiny")
-        .join(name)
-}
-
-/// The fixture's config (11 tokens, context 8, width 8, 2 heads, 2 layers)
-/// and its 38 tensors.
-fn parts() -> Result<(Config, HashMap<String, Tensor>), Box<dyn StdError>> {
-    let config = Config::from_json(&fs::read_to_string(fixture("config.json"))?)?;
-    let tensors = read_tensors(&fs::read(fixture("model.safetensors"))?)?;
-    Ok((config, tensors))
-}
 
 #[test]
 fn new_accepts_the_fixture() -> TestResult {

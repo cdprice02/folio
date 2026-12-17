@@ -11,6 +11,21 @@ use std::path::PathBuf;
 use puck::weights::read_tensors;
 use puck::{Config, Model, Tensor};
 
+/// Check every element of `actual` against `expected`, within `tolerance`.
+///
+/// Summation order differs between `PyTorch` and these loops, so values are
+/// close, not equal.
+pub fn assert_close(stage: &str, actual: &Tensor, expected: &[Vec<f32>], tolerance: f32) {
+    let expected: Vec<f32> = expected.iter().flatten().copied().collect();
+    assert_eq!(actual.data.len(), expected.len(), "{stage}: element count");
+    for (index, (a, e)) in actual.data.iter().zip(&expected).enumerate() {
+        assert!(
+            (a - e).abs() <= tolerance,
+            "{stage}: element {index} is {a}, Python has {e}"
+        );
+    }
+}
+
 pub type TestResult = Result<(), Box<dyn Error>>;
 
 /// A file of the fixture written by `folio.fixture`.

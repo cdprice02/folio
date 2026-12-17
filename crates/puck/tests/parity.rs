@@ -11,8 +11,6 @@ use common::{TestResult, fixture, model as load_model};
 use puck::Tensor;
 use serde::Deserialize;
 
-/// Summation order differs between `PyTorch` and these loops, so values are
-/// close, not equal.
 const TOLERANCE: f32 = 1e-4;
 
 #[derive(Deserialize)]
@@ -37,14 +35,7 @@ fn load_cases() -> Result<Vec<Case>, Box<dyn Error>> {
 }
 
 fn assert_close(stage: &str, actual: &Tensor, expected: &[Vec<f32>]) {
-    let expected: Vec<f32> = expected.iter().flatten().copied().collect();
-    assert_eq!(actual.data.len(), expected.len(), "{stage}: element count");
-    for (index, (a, e)) in actual.data.iter().zip(&expected).enumerate() {
-        assert!(
-            (a - e).abs() <= TOLERANCE,
-            "{stage}: element {index} is {a}, Python has {e}"
-        );
-    }
+    common::assert_close(stage, actual, expected, TOLERANCE);
 }
 
 #[test]

@@ -5,6 +5,7 @@
 
 pub mod config;
 pub mod error;
+pub mod ops;
 pub mod tokenizer;
 pub mod weights;
 

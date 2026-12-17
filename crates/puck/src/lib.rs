@@ -5,11 +5,13 @@
 
 pub mod config;
 pub mod error;
+pub mod model;
 pub mod ops;
 pub mod tokenizer;
 pub mod weights;
 
 pub use config::Config;
 pub use error::Error;
+pub use model::Model;
 pub use tokenizer::Vocabulary;
 pub use weights::Tensor;

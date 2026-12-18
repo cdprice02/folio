@@ -230,7 +230,7 @@ enum Stage {
 
 /// Every stage of a forward pass, each (T, C) except `logits`, which is (T, V).
 ///
-/// The stages mirror `reference` in `folio.fixture`, so a mismatch shows where
+/// The stages mirror `reference` in `folio.parity.fixture`, so a mismatch shows where
 /// the two implementations first differ.
 #[derive(Debug)]
 pub struct Trace {

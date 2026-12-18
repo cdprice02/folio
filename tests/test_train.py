@@ -9,6 +9,7 @@ import torch
 
 from folio import train
 from folio.bigram import Bigram
+from folio.tokenizer import decode
 from folio.transformer import ModelConfig
 
 VOCAB_SIZE = 5
@@ -34,6 +35,55 @@ def config() -> train.Config:
         eval_interval=50,
         eval_batches=5,
     )
+
+
+def _write(path: Path, text: str) -> Path:
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_one_file_is_split_at_the_train_fraction(tmp_path: Path) -> None:
+    text = "abcab" * 40
+    path = _write(tmp_path / "all.txt", text)
+
+    vocabulary, train_data, val_data = train.load_data(path)
+
+    cut = int(len(text) * train.TRAIN_FRACTION)
+    assert len(train_data) == cut
+    assert len(val_data) == len(text) - cut
+    assert decode(torch.cat((train_data, val_data)).tolist(), vocabulary) == text
+
+
+def test_two_files_are_the_two_splits(tmp_path: Path) -> None:
+    train_path = _write(tmp_path / "train.txt", "abab" * 10)
+    val_path = _write(tmp_path / "val.txt", "baba" * 3)
+
+    vocabulary, train_data, val_data = train.load_data(train_path, val_path)
+
+    assert decode(train_data.tolist(), vocabulary) == "abab" * 10
+    assert decode(val_data.tolist(), vocabulary) == "baba" * 3
+
+
+def test_a_character_only_the_validation_file_uses_is_in_the_vocabulary(
+    tmp_path: Path,
+) -> None:
+    train_path = _write(tmp_path / "train.txt", "abab")
+    val_path = _write(tmp_path / "val.txt", "abz")
+
+    vocabulary, _, val_data = train.load_data(train_path, val_path)
+
+    assert decode(val_data.tolist(), vocabulary) == "abz"
+    assert len(vocabulary) == 3
+
+
+def test_both_files_share_one_set_of_ids(tmp_path: Path) -> None:
+    train_path = _write(tmp_path / "train.txt", "zab")
+    val_path = _write(tmp_path / "val.txt", "abz")
+
+    _, train_data, val_data = train.load_data(train_path, val_path)
+
+    assert train_data.tolist() == [2, 0, 1]
+    assert val_data.tolist() == [0, 1, 2]
 
 
 def _generator() -> torch.Generator:

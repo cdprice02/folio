@@ -3,7 +3,7 @@
 The tiny fixture runs in CI; a recorded run's weights live in Git LFS, which CI
 does not fetch, so its check is run by hand. After training or exporting a model:
 
-    uv run python -m folio.reference runs/<stamp>
+    uv run python -m folio.parity.reference runs/<stamp>
 
 then `cargo test -p puck -- --ignored recorded_run`.
 """
@@ -14,11 +14,9 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from torch import Tensor
 
 from folio.export import load
 from folio.tokenizer import decode, encode
-from folio.transformer import Transformer
 
 REFERENCE_FILE = "reference.json"
 PROMPT = "ROMEO:"
@@ -26,31 +24,18 @@ TOKENS = 40
 
 
 @torch.no_grad()
-def greedy_continuation(
-    model: Transformer, ids: list[int], count: int, context_length: int
-) -> list[int]:
-    """Extend `ids` by `count` most likely tokens, looking at the last window."""
-    sequence: Tensor = torch.tensor([ids])
-    for _ in range(count):
-        window = sequence[:, -context_length:]
-        next_id = model(window)[:, -1].argmax(dim=-1, keepdim=True)
-        sequence = torch.cat((sequence, next_id), dim=1)
-    return [int(i) for i in sequence[0]]
-
-
-@torch.no_grad()
 def reference(directory: Path, prompt: str, count: int) -> dict[str, Any]:
     """Return the prompt's logits and a greedy continuation for an export."""
-    model, config, vocabulary = load(directory)
+    model, _, vocabulary = load(directory)
     ids = encode(prompt, vocabulary)
     logits = model(torch.tensor([ids]))[0]
-    greedy = greedy_continuation(model, ids, count, config.context_length)
+    continuation = model.generate(ids, count, temperature=0.0)
     return {
         "prompt": prompt,
         "ids": ids,
         "logits": logits.tolist(),
-        "greedy": greedy,
-        "text": decode(greedy, vocabulary),
+        "greedy": continuation,
+        "text": decode(continuation, vocabulary),
     }
 
 

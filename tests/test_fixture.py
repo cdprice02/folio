@@ -7,7 +7,7 @@ import pytest
 import torch
 
 from folio.export import load
-from folio.fixture import DIRECTORY, INPUTS, REFERENCE_FILE, reference
+from folio.parity.fixture import DIRECTORY, INPUTS, REFERENCE_FILE, reference
 
 ROOT = Path(__file__).parents[1]
 

@@ -46,7 +46,7 @@ To check the Rust forward pass against Python on a recorded run, whose weights
 CI does not fetch, write its reference and run the ignored tests:
 
 ```sh
-uv run python -m folio.reference runs/<stamp>
+uv run python -m folio.parity.reference runs/<stamp>
 cargo test -p puck -- --ignored recorded_run
 ```
 

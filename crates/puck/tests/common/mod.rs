@@ -28,7 +28,7 @@ pub fn assert_close(stage: &str, actual: &Tensor, expected: &[Vec<f32>], toleran
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
-/// A file of the fixture written by `folio.fixture`.
+/// A file of the fixture written by `folio.parity.fixture`.
 pub fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/tiny")

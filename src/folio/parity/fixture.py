@@ -3,7 +3,7 @@
 The model is untrained but has random layer-norm scales and biases, so a
 forward pass that skips or mixes them up cannot match. Each reference case
 records every stage of the forward pass, so a mismatch shows where it starts.
-Run `uv run python -m folio.fixture` after any change to the model.
+Run `uv run python -m folio.parity.fixture` after any change to the model.
 """
 
 import json
@@ -14,7 +14,7 @@ import torch
 from torch import Tensor, nn
 
 from folio.export import export
-from folio.reference import greedy_continuation
+from folio.sample import greedy
 from folio.tokenizer import Vocabulary
 from folio.transformer import ModelConfig, Transformer
 
@@ -59,7 +59,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
     # Guards against this walk-through drifting from `Transformer.forward`.
     torch.testing.assert_close(logits, model(batch))
 
-    greedy = greedy_continuation(model, ids, GREEDY_TOKENS, CONFIG.context_length)
+    continuation = greedy(model, ids, GREEDY_TOKENS, CONFIG.context_length)
 
     return {
         "ids": ids,
@@ -67,7 +67,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
         "blocks": [block[0].tolist() for block in blocks],
         "norm": normed[0].tolist(),
         "logits": logits[0].tolist(),
-        "greedy": greedy,
+        "greedy": continuation,
     }
 
 

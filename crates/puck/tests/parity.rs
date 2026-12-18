@@ -1,6 +1,6 @@
 //! Checks the forward pass against Python's outputs for the tiny fixture.
 //!
-//! `uv run python -m folio.fixture` regenerates the fixture.
+//! `uv run python -m folio.parity.fixture` regenerates the fixture.
 
 mod common;
 

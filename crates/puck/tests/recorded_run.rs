@@ -2,7 +2,7 @@
 //!
 //! A run's weights live in Git LFS, which CI does not fetch, so these tests are
 //! ignored by default and fail loudly when the weights are missing. After
-//! `uv run python -m folio.reference runs/<stamp>`, run
+//! `uv run python -m folio.parity.reference runs/<stamp>`, run
 //! `cargo test -p puck -- --ignored recorded_run`.
 
 mod common;
@@ -69,7 +69,7 @@ fn recorded_runs() -> Result<Vec<Run>, Box<dyn Error>> {
 
     if loaded.is_empty() {
         return Err(
-            "no run has a reference.json; run `uv run python -m folio.reference runs/<stamp>`"
+            "no run has a reference.json; run `uv run python -m folio.parity.reference runs/<stamp>`"
                 .into(),
         );
     }

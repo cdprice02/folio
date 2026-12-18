@@ -1,4 +1,4 @@
-"""Train the transformer on tiny Shakespeare and record the run.
+"""Train the transformer on the complete works and record the run.
 
 Run with `python -m folio.train` from the repository root. Losses are mean
 cross-entropy per character, in nats. Data stays on the CPU and each batch is
@@ -38,13 +38,33 @@ class Config:
     steps: int
     eval_interval: int
     eval_batches: int
+    # Held-out text in its own file, or `None` to hold out the end of `data_path`.
+    val_path: Path | None = None
 
 
-def load_data(path: Path) -> tuple[Vocabulary, Tensor]:
-    """Return the vocabulary of the file at `path` and the file as token IDs."""
-    vocabulary = build_vocabulary([path])
-    encoded = encode(path.read_text(encoding="utf-8"), vocabulary)
-    return vocabulary, torch.tensor(encoded)
+def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
+    """Return the file at `path` as token IDs."""
+    return torch.tensor(encode(path.read_text(encoding="utf-8"), vocabulary))
+
+
+def load_data(
+    data_path: Path, val_path: Path | None = None
+) -> tuple[Vocabulary, Tensor, Tensor]:
+    """Return the vocabulary and the training and validation token IDs.
+
+    With a `val_path`, the two files are the splits. Without one, the first
+    `TRAIN_FRACTION` of `data_path` trains and the rest is held out. The
+    vocabulary covers every file read, so a character that only the validation
+    text uses still encodes.
+    """
+    paths = [p for p in [data_path, val_path] if p is not None]
+    vocabulary = build_vocabulary(paths)
+
+    ids = _encode_file(data_path, vocabulary)
+    if val_path is None:
+        cut = int(len(ids) * TRAIN_FRACTION)
+        return vocabulary, ids[:cut], ids[cut:]
+    return vocabulary, ids, _encode_file(val_path, vocabulary)
 
 
 def get_batch(
@@ -161,9 +181,10 @@ def write_run(
 
 
 def main() -> None:
-    """Train the transformer on tiny Shakespeare and record the run."""
+    """Train the transformer on the complete works and record the run."""
     config = Config(
-        data_path=Path("data/tinyshakespeare/input.txt"),
+        data_path=Path("data/shakespeare/train.txt"),
+        val_path=Path("data/shakespeare/val.txt"),
         seed=42,
         device="mps",
         batch_size=128,
@@ -176,10 +197,7 @@ def main() -> None:
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)
 
-    vocabulary, data = load_data(config.data_path)
-
-    split_idx = int(len(data) * TRAIN_FRACTION)
-    train_data, val_data = data[:split_idx], data[split_idx:]
+    vocabulary, train_data, val_data = load_data(config.data_path, config.val_path)
 
     model_config = ModelConfig(
         vocab_size=len(vocabulary),

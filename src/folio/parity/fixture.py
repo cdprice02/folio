@@ -14,7 +14,6 @@ import torch
 from torch import Tensor, nn
 
 from folio.export import export
-from folio.sample import greedy
 from folio.tokenizer import Vocabulary
 from folio.transformer import ModelConfig, Transformer
 
@@ -59,7 +58,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
     # Guards against this walk-through drifting from `Transformer.forward`.
     torch.testing.assert_close(logits, model(batch))
 
-    continuation = greedy(model, ids, GREEDY_TOKENS, CONFIG.context_length)
+    continuation = model.generate(ids, GREEDY_TOKENS, temperature=0.0)
 
     return {
         "ids": ids,

@@ -31,35 +31,3 @@ def test_logits_depend_only_on_the_current_token(
     logits = model(ids)
     assert logits.shape == (2, 3, VOCAB_SIZE)
     assert torch.equal(logits, model.table.weight[ids])
-
-
-@pytest.mark.parametrize("max_new_tokens", [0, 4])
-def test_generate_appends_to_each_sequence(
-    model: Bigram, ids: torch.Tensor, max_new_tokens: int
-) -> None:
-    result = model.generate(ids, max_new_tokens)
-    assert result.shape == (2, 3 + max_new_tokens)
-    assert torch.equal(result[:, :3], ids)
-    assert result.min() >= 0
-    assert result.max() < VOCAB_SIZE
-
-
-def test_generate_follows_the_last_token(model: Bigram, ids: torch.Tensor) -> None:
-    # Make "the next ID, wrapping round" all but certain after every token.
-    with torch.no_grad():
-        model.table.weight.copy_(torch.eye(VOCAB_SIZE).roll(1, dims=1) * 1000)
-    assert model.generate(ids, 3).tolist() == [[0, 1, 2, 3, 4, 0], [3, 4, 0, 1, 2, 3]]
-
-
-@pytest.mark.parametrize("context_length", [1, 2])
-def test_generate_crops_to_the_context_length(
-    model: Bigram, ids: torch.Tensor, context_length: int
-) -> None:
-    model.context_length = context_length
-    seen: list[tuple[int, ...]] = []
-    model.register_forward_pre_hook(lambda _, args: seen.append(args[0].shape))
-
-    result = model.generate(ids, 2)
-
-    assert seen == [(2, context_length)] * 2
-    assert torch.equal(result[:, :3], ids)

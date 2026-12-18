@@ -1,8 +1,60 @@
-"""Tests for `folio.model`. Sampling is covered through `Bigram`."""
+"""Tests for `folio.model`, with models whose next token is easy to predict."""
+
+from pathlib import Path
 
 import pytest
+import torch
+import torch.nn.functional as F
+from torch import Tensor
 
+from folio.export import load
 from folio.model import LanguageModel
+from folio.parity.fixture import DIRECTORY, INPUTS
+
+ROOT = Path(__file__).parents[1]
+VOCAB_SIZE = 5
+CONTEXT_LENGTH = 4
+
+
+class Counting(LanguageModel):
+    """Predicts that each token is followed by the next ID, wrapping around.
+
+    The logits are sharp, so even a temperature of 1 follows the count. Inputs
+    longer than the context are an error, like the real models.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(CONTEXT_LENGTH)
+
+    def forward(self, ids: Tensor) -> Tensor:
+        if ids.shape[1] > CONTEXT_LENGTH:
+            raise ValueError("input longer than the context")
+        return 100 * F.one_hot((ids + 1) % VOCAB_SIZE, VOCAB_SIZE).float()
+
+
+class Flat(LanguageModel):
+    """Gives every token the same odds, whatever came before."""
+
+    def __init__(self) -> None:
+        super().__init__(CONTEXT_LENGTH)
+
+    def forward(self, ids: Tensor) -> Tensor:
+        return torch.zeros(*ids.shape, VOCAB_SIZE)
+
+
+class Leaning(LanguageModel):
+    """Prefers token 0, then 1, then 2, whatever came before."""
+
+    def __init__(self) -> None:
+        super().__init__(CONTEXT_LENGTH)
+
+    def forward(self, ids: Tensor) -> Tensor:
+        logits = torch.tensor([2.0, 1.0, 0.0, -50.0, -50.0])
+        return logits.expand(*ids.shape, VOCAB_SIZE)
+
+
+def _generator(seed: int = 0) -> torch.Generator:
+    return torch.Generator().manual_seed(seed)
 
 
 @pytest.mark.parametrize("context_length", [0, -1])
@@ -13,3 +65,116 @@ def test_context_length_must_be_positive(context_length: int) -> None:
 
 def test_context_length_is_kept() -> None:
     assert LanguageModel(1).context_length == 1
+
+
+def test_temperature_zero_follows_the_most_likely_token() -> None:
+    assert Counting().generate([0], 6, temperature=0.0) == [0, 1, 2, 3, 4, 0, 1]
+
+
+def test_each_token_depends_only_on_the_window_before_it() -> None:
+    model, _, _ = load(ROOT / DIRECTORY)
+    ids = INPUTS[0]
+
+    full = model.generate(ids, 5, temperature=0.0)
+    # A second call starting from the first call's output must agree: each
+    # token depends only on the window before it.
+    again = model.generate(full[:-2], 2, temperature=0.0)
+
+    assert len(full) == len(ids) + 5
+    assert again == full
+
+
+def test_the_result_starts_with_the_prompt_and_adds_count_tokens() -> None:
+    result = Flat().generate([1, 2], 7, generator=_generator())
+
+    assert result[:2] == [1, 2]
+    assert len(result) == 2 + 7
+    assert all(0 <= token < VOCAB_SIZE for token in result)
+
+
+def test_sharp_odds_follow_the_model_even_at_temperature_one() -> None:
+    result = Counting().generate([0], 6, generator=_generator())
+
+    assert result == [0, 1, 2, 3, 4, 0, 1]
+
+
+def test_the_same_seed_gives_the_same_tokens_and_another_seed_does_not() -> None:
+    first = Flat().generate([0], 30, generator=_generator(1))
+    again = Flat().generate([0], 30, generator=_generator(1))
+    other = Flat().generate([0], 30, generator=_generator(2))
+
+    assert first == again
+    assert first != other
+
+
+def test_a_low_temperature_picks_the_likeliest_token_and_a_high_one_spreads() -> None:
+    cold = Leaning().generate([0], 40, temperature=0.01, generator=_generator())
+    hot = Leaning().generate([0], 40, temperature=100.0, generator=_generator())
+
+    assert set(cold[1:]) == {0}
+    assert {0, 1, 2} <= set(hot[1:])
+
+
+def test_a_prompt_longer_than_the_context_is_cropped() -> None:
+    ids = [0, 1, 2, 3, 4, 0, 1]
+
+    result = Counting().generate(ids, 2, generator=_generator())
+
+    assert result == [*ids, 2, 3]
+
+
+def test_generation_ends_before_the_stop_tokens() -> None:
+    result = Counting().generate([0], 20, stop=[3, 4], generator=_generator())
+
+    assert result == [0, 1, 2]
+
+
+def test_a_stop_that_never_appears_leaves_the_count_in_charge() -> None:
+    result = Counting().generate([0], 6, stop=[4, 3], generator=_generator())
+
+    assert result == [0, 1, 2, 3, 4, 0, 1]
+
+
+def test_a_stop_cannot_start_inside_the_prompt() -> None:
+    # The prompt ends in 3 and the model adds 4, which would complete [3, 4] if
+    # the prompt counted. The first match made of new tokens comes a lap later.
+    result = Counting().generate([2, 3], 20, stop=[3, 4], generator=_generator())
+
+    assert result == [2, 3, 4, 0, 1, 2]
+
+
+def test_a_stop_ends_generation_on_the_first_token_it_can() -> None:
+    result = Counting().generate([2], 20, stop=[3], generator=_generator())
+
+    assert result == [2]
+
+
+@pytest.mark.parametrize("temperature", [-1.0, -0.001])
+def test_a_negative_temperature_is_an_error(temperature: float) -> None:
+    with pytest.raises(ValueError, match="temperature"):
+        Counting().generate([0], 1, temperature=temperature)
+
+
+def test_an_empty_prompt_is_an_error() -> None:
+    with pytest.raises(ValueError, match="empty"):
+        Counting().generate([], 1)
+
+
+def test_temperature_zero_always_takes_the_likeliest_token() -> None:
+    result = Leaning().generate([4], 10, temperature=0.0)
+
+    assert result == [4, *[0] * 10]
+
+
+def test_temperature_zero_breaks_a_tie_towards_the_lowest_id() -> None:
+    # Rust's `argmax` also keeps the first of equal values.
+    assert Flat().generate([3], 3, temperature=0.0) == [3, 0, 0, 0]
+
+
+def test_temperature_zero_stops_before_the_stop_tokens() -> None:
+    assert Counting().generate([0], 20, temperature=0.0, stop=[3, 4]) == [0, 1, 2]
+
+
+def test_temperature_zero_rejects_an_empty_prompt() -> None:
+    with pytest.raises(ValueError, match="empty"):
+        Counting().generate([], 1, temperature=0.0)

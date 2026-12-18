@@ -213,8 +213,7 @@ def main() -> None:
     val_loss = train(model, train_data, val_data, config)
     seconds = time.perf_counter() - started
 
-    newline = torch.tensor([encode("\n", vocabulary)], device=config.device)
-    sample = decode(model.generate(newline, 500)[0].tolist(), vocabulary)
+    sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
     print(sample)
     record_path = write_run(config, model_config, val_loss, seconds, sample)
     export(model, model_config, vocabulary, record_path.with_suffix(""))

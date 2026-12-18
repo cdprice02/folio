@@ -1,0 +1,27 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "2bb457aa14e657ca71c157a71015d6efb1197dcb",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 1.4086090326309204,
+  "seconds": 162.55424862500513,
+  "sample": "\nMilicely, and give me no care, say I am\nIn aim'd place back.\u2014\n'Tis the long man, whom come unwork's that.\n\nDRUMAN:\nBe well awhiles should come, and would parder your royal&s;\nOr whones.\n\nPROM:\nCome, my lord\u2014\nO, my doors will be bound further is,\nAnd begins you'r to\nking for held\u2014now I will so; give means you knew\nLespise him far troubles to Lordonger you\nHave been my phies army fair husbanded\nAnd I give my stufff God uf\nall, and controthing she edged tees to't; and to Burgundy\nBut whose grace th"
+}

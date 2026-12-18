@@ -4,6 +4,8 @@ A model maps token IDs (B, T) to next-token logits (B, T, V), where B is batch
 size, T is sequence length and V is vocabulary size.
 """
 
+from collections.abc import Iterator
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -22,7 +24,6 @@ class LanguageModel(nn.Module):
             raise ValueError(f"context_length must be at least 1, got {context_length}")
         self.context_length = context_length
 
-    @torch.no_grad()
     def generate(
         self,
         ids: list[int],
@@ -32,7 +33,26 @@ class LanguageModel(nn.Module):
         stop: list[int] | None = None,
         generator: torch.Generator | None = None,
     ) -> list[int]:
-        """Extend `ids` by up to `count` tokens, each drawn from the model's odds.
+        """Extend `ids` by up to `count` tokens; see `stream` for the options.
+
+        Returns `ids` followed by the new tokens.
+        """
+        new = self.stream(
+            ids, count, temperature=temperature, stop=stop, generator=generator
+        )
+        return [*ids, *new]
+
+    @torch.no_grad()
+    def stream(
+        self,
+        ids: list[int],
+        count: int,
+        *,
+        temperature: float = 1.0,
+        stop: list[int] | None = None,
+        generator: torch.Generator | None = None,
+    ) -> Iterator[int]:
+        """Yield up to `count` new tokens after `ids`, each drawn from the model's odds.
 
         The logits are divided by `temperature` before the softmax, so values
         below 1 favour the likeliest tokens and values above 1 flatten the
@@ -40,8 +60,12 @@ class LanguageModel(nn.Module):
         in the Rust `argmax`), the limit of ever lower temperatures. Draws use
         `generator`, so the same seed gives the same tokens. If `stop` is
         given, generation ends once the newly generated tokens end with it, and
-        the result stops before it. A match that reaches back into `ids` does
-        not count.
+        the stop tokens are never yielded. A match that reaches back into `ids`
+        does not count.
+
+        Tokens are yielded as soon as they cannot be part of a stop, so a
+        stop of N tokens delays each token by N - 1 steps. The checks run when
+        the first token is requested, not when `stream` is called.
 
         Raises `ValueError` if `ids` is empty or `temperature` is negative.
         """
@@ -53,6 +77,10 @@ class LanguageModel(nn.Module):
         # A model with no parameters has no device, so fall back to the CPU.
         device = next(self.parameters(), torch.empty(0)).device
         sequence = torch.tensor([ids], device=device)
+        new: list[int] = []
+        yielded = 0
+        # Tokens that could still turn out to be the start of the stop wait.
+        holdback = len(stop) - 1 if stop else 0
         for _ in range(count):
             window = sequence[:, -self.context_length :]
             logits = self(window)[:, -1]
@@ -62,13 +90,13 @@ class LanguageModel(nn.Module):
                 probs = F.softmax(logits / temperature, dim=-1)
                 next_id = torch.multinomial(probs, 1, generator=generator)
             sequence = torch.cat((sequence, next_id), dim=1)
+            new.append(int(next_id))
 
-            generated = sequence.shape[1] - len(ids)
-            if (
-                stop
-                and generated >= len(stop)
-                and sequence[0, -len(stop) :].tolist() == stop
-            ):
-                return sequence[0, : -len(stop)].tolist()
+            if stop and new[-len(stop) :] == stop:
+                yield from new[yielded : -len(stop)]
+                return
+            while yielded < len(new) - holdback:
+                yield new[yielded]
+                yielded += 1
 
-        return sequence[0].tolist()
+        yield from new[yielded:]

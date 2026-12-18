@@ -68,6 +68,15 @@ def load_data(
     return vocabulary, ids, _encode_file(val_path, vocabulary)
 
 
+def _windows(
+    data: Tensor, starts: Tensor, context_length: int
+) -> tuple[Tensor, Tensor]:
+    """Cut an input and its shifted target (each `context_length` long) at each start."""
+    x = torch.stack([data[start : start + context_length] for start in starts])
+    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
+    return x, y
+
+
 def get_batch(
     data: Tensor, batch_size: int, context_length: int, generator: torch.Generator
 ) -> tuple[Tensor, Tensor]:
@@ -78,9 +87,7 @@ def get_batch(
     starts = torch.randint(
         len(data) - context_length, (batch_size,), generator=generator
     )
-    x = torch.stack([data[start : start + context_length] for start in starts])
-    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
-    return x, y
+    return _windows(data, starts, context_length)
 
 
 def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
@@ -90,24 +97,33 @@ def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
 
 
 @torch.no_grad()
-def estimate_loss(
-    model: nn.Module, data: Tensor, config: Config, generator: torch.Generator
-) -> float:
-    """Return the loss on `data`, averaged over `eval_batches` random batches."""
+def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
+    """Return the loss on `data`, over the same windows every time.
+
+    The windows do not overlap and are evenly spaced, at most `eval_batches`
+    batches of them. Nothing here is random, so every seed and every run is
+    scored on the same text and a difference in loss is a difference in models.
+    """
+    length = config.context_length
+    if len(data) <= length:
+        raise ValueError(f"need more than {length} tokens to score, got {len(data)}")
+
     model.eval()
 
-    losses = torch.zeros(config.eval_batches)
-    for batch in range(config.eval_batches):
-        x, y = get_batch(
-            data, config.batch_size, config.context_length, generator=generator
-        )
-        x = x.to(config.device)
-        y = y.to(config.device)
-        losses[batch] = batch_loss(model, x, y).item()
+    starts = torch.arange(0, len(data) - length, length)
+    limit = config.eval_batches * config.batch_size
+    starts = starts[:: -(-len(starts) // limit)]
+
+    total = 0.0
+    for first in range(0, len(starts), config.batch_size):
+        chunk = starts[first : first + config.batch_size]
+        x, y = _windows(data, chunk, length)
+        loss = batch_loss(model, x.to(config.device), y.to(config.device))
+        total += loss.item() * len(chunk)
 
     model.train()
 
-    return losses.mean().item()
+    return total / len(starts)
 
 
 def _seeded(seed: int) -> torch.Generator:
@@ -127,11 +143,8 @@ def train(
 
     for step in range(config.steps):
         if step % config.eval_interval == 0:
-            # A fresh, equally seeded generator scores the same batches each
-            # time and leaves the training batches undisturbed.
             train_loss, val_loss = (
-                estimate_loss(model, split, config, _seeded(config.seed))
-                for split in (train_data, val_data)
+                estimate_loss(model, split, config) for split in (train_data, val_data)
             )
             print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
 
@@ -145,7 +158,7 @@ def train(
         loss.backward()  # type: ignore[no-untyped-call]
         optimizer.step()
 
-    val_loss = estimate_loss(model, val_data, config, _seeded(config.seed))
+    val_loss = estimate_loss(model, val_data, config)
     print(f"step {config.steps:>5}: val {val_loss:.4f}")
     return val_loss
 

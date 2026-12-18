@@ -1,5 +1,6 @@
 """Tests for `folio.train`. Run on the CPU with small inline text: CI has no GPU."""
 
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -128,11 +129,60 @@ def test_estimate_averages_without_training(
     data: torch.Tensor, config: train.Config
 ) -> None:
     model = _uniform_model()
-    loss = train.estimate_loss(model, data, config, _generator())
+    loss = train.estimate_loss(model, data, config)
     assert isinstance(loss, float)
     assert loss == pytest.approx(math.log(VOCAB_SIZE))
     assert model.training
     assert model.table.weight.grad is None
+
+
+def _starts_seen(config: train.Config, tokens: int) -> list[int]:
+    """The first token of every input window `estimate_loss` scores."""
+    # Every token is its own ID, so a window's first token is its start.
+    model = Bigram(tokens)
+    seen: list[int] = []
+    model.register_forward_pre_hook(lambda _, args: seen.extend(args[0][:, 0].tolist()))
+
+    train.estimate_loss(model, torch.arange(tokens), config)
+
+    return seen
+
+
+def test_estimate_scores_every_window_once_without_overlap(
+    config: train.Config,
+) -> None:
+    # Four-token inputs from 100 tokens: starts 0, 4, ... 92, then 96 would
+    # have no target left.
+    seen = _starts_seen(dataclasses.replace(config, eval_batches=100), 100)
+
+    assert seen == list(range(0, 96, 4))
+
+
+def test_estimate_spaces_windows_evenly_when_there_are_too_many(
+    config: train.Config,
+) -> None:
+    # One batch of 16 windows from 24 candidates: every second one.
+    seen = _starts_seen(dataclasses.replace(config, eval_batches=1), 100)
+
+    assert seen == list(range(0, 96, 8))
+
+
+def test_estimate_does_not_depend_on_the_seed(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    torch.manual_seed(1)
+    model = Bigram(VOCAB_SIZE)
+    first = train.estimate_loss(model, data, dataclasses.replace(config, seed=1))
+    second = train.estimate_loss(model, data, dataclasses.replace(config, seed=2))
+
+    assert first == second
+
+
+def test_estimate_needs_room_for_one_window_and_its_target(
+    config: train.Config,
+) -> None:
+    with pytest.raises(ValueError, match="more than 4 tokens"):
+        train.estimate_loss(_uniform_model(), torch.arange(4), config)
 
 
 def test_training_learns_a_predictable_sequence(

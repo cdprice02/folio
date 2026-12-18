@@ -23,3 +23,8 @@ sweep needs no commits between its runs.
 Conventions for a comparison: change one setting at a time, keep the steps (or
 tokens) and the validation file fixed, and read a difference against the spread
 over seeds, not against a single run.
+
+Validation loss is scored on the same evenly spaced, non-overlapping windows of
+the validation file for every run and seed. Records written before this used
+random windows seeded by the run's seed; re-scoring two of those models this way
+moved their loss by 0.001 to 0.002 (1.4086 to 1.4097 and 1.3241 to 1.3259).

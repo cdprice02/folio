@@ -156,3 +156,18 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["val_loss"] == 2.5
     assert record["seconds"] == 1.5
     assert record["sample"] == "sample\n"
+
+
+def test_the_default_sizes_are_the_original_small_model() -> None:
+    args = train.parse_args([])
+
+    assert (args.embed_dim, args.num_heads, args.num_layers) == (128, 4, 4)
+    assert args.context_length == 64
+
+
+def test_sizes_can_be_chosen_on_the_command_line() -> None:
+    args = train.parse_args(
+        ["--embed-dim", "384", "--num-heads", "6", "--num-layers", "6"]
+    )
+
+    assert (args.embed_dim, args.num_heads, args.num_layers) == (384, 6, 6)

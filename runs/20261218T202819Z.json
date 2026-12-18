@@ -1,0 +1,27 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "8fd5c245048148e71f9d5f158e5749696f64b08e",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 1.3241355419158936,
+  "seconds": 1373.102855791978,
+  "sample": "\nMill lies. My good lady moves my honour\nIn aim a place back.\u2014Come, good watch.\nBy good short what excellent wretches,\nSecure that my pandfall,\nAnd in prayers every abroad &ffence\nIs dear a tomb, Duke of York\nProve downy with will toad upon him?\n\nVALENTINE:\nMy lord will\nSee the Prince, upon their eyes and councies\nLessis of reason.\n\nPAROLLES:\nThou givest with me. Lady, how is my father than I do change\nThis pregnant house that in pain this which I had telled it. Show use they she now.\n\nBASSET:\nHa"
+}

@@ -1,0 +1,86 @@
+"""Tests for `folio.compare`, on made-up run records."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from folio import compare
+
+
+def _record(
+    seed: int, val_loss: float, embed_dim: int = 8, parameters: int | None = 100
+) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "config": {"data_path": "data/x.txt", "seed": seed, "steps": 10},
+        "model_config": {"embed_dim": embed_dim, "num_layers": 2},
+        "seed": seed,
+        "val_loss": val_loss,
+        "seconds": 10.0,
+    }
+    if parameters is not None:
+        record["parameters"] = parameters
+    return record
+
+
+def test_runs_that_differ_only_by_seed_form_one_group() -> None:
+    groups = compare.group_runs([_record(1, 1.5), _record(2, 1.7), _record(3, 1.6)])
+
+    assert len(groups) == 1
+    assert groups[0].seeds == [1, 2, 3]
+    assert groups[0].mean == pytest.approx(1.6)
+    assert groups[0].spread == pytest.approx(0.1)
+
+
+def test_a_single_run_has_no_spread() -> None:
+    assert compare.group_runs([_record(1, 1.5)])[0].spread is None
+
+
+def test_runs_with_a_different_setting_are_different_groups_best_first() -> None:
+    groups = compare.group_runs(
+        [_record(1, 1.5, embed_dim=8), _record(1, 1.2, embed_dim=16)]
+    )
+
+    assert [group.settings["model_config.embed_dim"] for group in groups] == [16, 8]
+
+
+def test_the_table_names_only_the_settings_that_differ() -> None:
+    groups = compare.group_runs(
+        [_record(1, 1.5, embed_dim=8), _record(1, 1.2, embed_dim=16)]
+    )
+
+    header, *rows = compare.table(groups).splitlines()
+
+    assert header.split() == [
+        "embed_dim",
+        "params",
+        "seeds",
+        "val",
+        "loss",
+        "spread",
+        "seconds",
+    ]
+    assert "num_layers" not in header
+    assert len(rows) == 2
+
+
+def test_a_record_without_a_parameter_count_shows_a_dash() -> None:
+    row = compare.table(compare.group_runs([_record(1, 1.5, parameters=None)]))
+
+    assert "-" in row.splitlines()[1].split()
+
+
+def test_records_without_a_model_config_still_group() -> None:
+    record = _record(1, 1.5)
+    del record["model_config"]
+
+    assert len(compare.group_runs([record])) == 1
+
+
+def test_load_runs_reads_each_json_file_in_order(tmp_path: Path) -> None:
+    (tmp_path / "20260102.json").write_text(json.dumps(_record(2, 1.0)))
+    (tmp_path / "20260101.json").write_text(json.dumps(_record(1, 2.0)))
+    (tmp_path / "20260101").mkdir()
+
+    assert [r["seed"] for r in compare.load_runs(tmp_path)] == [1, 2]

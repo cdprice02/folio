@@ -1,0 +1,27 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 288,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "8ef286b0a3308149e4e79f9d0de901571953267a",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 1.3303250074386597,
+  "seconds": 870.9879687919747,
+  "sample": "\nMill his battle; when I might put give to this sap,\nPeace wont manmasker, there, foolish,\nWith the worlds that the court could a scruple, who,\nThink our gentleman, a that &countermand,\nThat bloody burnutted right forth\nThan to be that heavy again. This is the world\nWill fight again up upon their eyes,\nOffer every Londid of refuse.\n\nPORTIA:\nWould you go off me be maken him in my father\nBegin to the marriage of what news.\n\nQUEEN:\nHis districe shall be Gargerial, and grant the precious force\nOf Eng"
+}

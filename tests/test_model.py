@@ -178,3 +178,52 @@ def test_temperature_zero_stops_before_the_stop_tokens() -> None:
 def test_temperature_zero_rejects_an_empty_prompt() -> None:
     with pytest.raises(ValueError, match="empty"):
         Counting().generate([], 1, temperature=0.0)
+
+
+def test_stream_yields_only_the_new_tokens() -> None:
+    assert list(Counting().stream([2, 3], 4, temperature=0.0)) == [4, 0, 1, 2]
+
+
+def test_generate_is_the_prompt_followed_by_the_stream() -> None:
+    ids = [1, 2]
+
+    streamed = list(Flat().stream(ids, 12, generator=_generator(3)))
+    generated = Flat().generate(ids, 12, generator=_generator(3))
+
+    assert generated == [*ids, *streamed]
+
+
+def test_stream_never_yields_any_of_the_stop_tokens() -> None:
+    # The 3 could be the start of the stop [3, 4], so it waits and is dropped
+    # with the 4 rather than being yielded first.
+    new = list(Counting().stream([0], 20, temperature=0.0, stop=[3, 4]))
+
+    assert new == [1, 2]
+
+
+def test_stream_yields_a_held_back_token_once_it_cannot_be_a_stop() -> None:
+    # [1, 2, 3] never completes the stop [3, 3]; the 3 is released at the end.
+    new = list(Counting().stream([0], 3, temperature=0.0, stop=[3, 3]))
+
+    assert new == [1, 2, 3]
+
+
+def test_stream_draws_a_token_only_when_asked_for_it() -> None:
+    model = Counting()
+    calls: list[int] = []
+    model.register_forward_pre_hook(lambda _, args: calls.append(args[0].shape[1]))
+
+    stream = model.stream([0], 10, temperature=0.0)
+    assert calls == []
+
+    assert next(stream) == 1
+    assert len(calls) == 1
+    assert next(stream) == 2
+    assert len(calls) == 2
+
+
+def test_stream_checks_its_arguments_when_the_first_token_is_requested() -> None:
+    stream = Counting().stream([], 3)
+
+    with pytest.raises(ValueError, match="empty"):
+        next(stream)

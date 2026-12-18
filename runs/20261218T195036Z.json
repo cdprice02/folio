@@ -1,0 +1,27 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 42,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 192,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "73b1aaa8ae7901ba34f0aa87567b8fb14242272d",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "val_loss": 1.347550392150879,
+  "seconds": 438.29079895903124,
+  "sample": "\nMill lie, and give me to castles.\n\nKING\nIn aimen placed and still, a bald thread fame\nShall twenty to the virtues; couses the maysty of Prevention\nWith my cheek year, for &cog.\u2014persor,\nThe time is but Saint Sir Robin.\n\nPRINCESS:\nYou have bad'st that betide you was wont\nSet the Pontague is setting!\n\nKING JOHN:\nFear thine own wive;\nConsistorious honour and Harry Piscoverhip,\nThat fair husband's part, and then the fiend up\nPlittery is troth's her ned gentleman;\nHis honoured pay innocences,\nThat for"
+}

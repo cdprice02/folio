@@ -1,10 +1,11 @@
 """Train the transformer on the complete works and record the run.
 
-Run with `python -m folio.train` from the repository root. Losses are mean
-cross-entropy per character, in nats. Data stays on the CPU and each batch is
-moved to the model's device.
+Run with `python -m folio.train` from the repository root; `--help` lists the
+model sizes you can choose. Losses are mean cross-entropy per character, in
+nats. Data stays on the CPU and each batch is moved to the model's device.
 """
 
+import argparse
 import json
 import subprocess
 import time
@@ -180,15 +181,26 @@ def write_run(
     return path
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Read the model sizes to train; the defaults are the original small model."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--embed-dim", type=int, default=128)
+    parser.add_argument("--num-heads", type=int, default=4)
+    parser.add_argument("--num-layers", type=int, default=4)
+    parser.add_argument("--context-length", type=int, default=64)
+    return parser.parse_args(argv)
+
+
 def main() -> None:
     """Train the transformer on the complete works and record the run."""
+    args = parse_args()
     config = Config(
         data_path=Path("data/shakespeare/train.txt"),
         val_path=Path("data/shakespeare/val.txt"),
         seed=42,
         device="mps",
         batch_size=128,
-        context_length=64,
+        context_length=args.context_length,
         learning_rate=1e-3,
         steps=3000,
         eval_interval=300,
@@ -202,9 +214,9 @@ def main() -> None:
     model_config = ModelConfig(
         vocab_size=len(vocabulary),
         context_length=config.context_length,
-        embed_dim=128,
-        num_heads=4,
-        num_layers=4,
+        embed_dim=args.embed_dim,
+        num_heads=args.num_heads,
+        num_layers=args.num_layers,
     )
     model = Transformer(model_config)
     model.to(config.device)

@@ -1,0 +1,7 @@
+{
+  "vocab_size": 77,
+  "context_length": 64,
+  "embed_dim": 192,
+  "num_heads": 6,
+  "num_layers": 6
+}

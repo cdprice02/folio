@@ -150,6 +150,15 @@ def train(
     return val_loss
 
 
+@dataclass(frozen=True)
+class Evaluation:
+    """The training and validation loss measured at one step."""
+
+    step: int
+    train_loss: float
+    val_loss: float
+
+
 def _git(*args: str) -> str:
     result = subprocess.run(["git", *args], capture_output=True, text=True, check=True)
     return result.stdout.strip()
@@ -161,19 +170,28 @@ def write_run(
     val_loss: float,
     seconds: float,
     sample: str,
+    parameters: int,
     directory: Path = Path("runs"),
 ) -> Path:
     """Write the record described in `runs/README.md` and return its path."""
     now = datetime.now(UTC)
+    tokens_seen = config.steps * config.batch_size * config.context_length
     record = {
         "config": asdict(config),
         "model_config": asdict(model_config),
         "git_commit": _git("rev-parse", "HEAD"),
         # Uncommitted changes mean the commit alone cannot reproduce the run.
-        "uncommitted_changes": bool(_git("status", "--porcelain")),
+        # Other runs' records do not count, so a sweep needs no commits between
+        # its runs.
+        "uncommitted_changes": bool(
+            _git("status", "--porcelain", "--", ".", ":(exclude)runs")
+        ),
         "seed": config.seed,
         "val_loss": val_loss,
         "seconds": seconds,
+        "parameters": parameters,
+        "tokens_seen": tokens_seen,
+        "tokens_per_second": tokens_seen / seconds,
         "sample": sample,
     }
     path = directory / f"{now:%Y%m%dT%H%M%SZ}.json"
@@ -188,6 +206,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--num-heads", type=int, default=4)
     parser.add_argument("--num-layers", type=int, default=4)
     parser.add_argument("--context-length", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument(
+        "--no-export",
+        action="store_true",
+        help="record the run without saving its weights, for seed sweeps",
+    )
     return parser.parse_args(argv)
 
 
@@ -197,12 +222,12 @@ def main() -> None:
     config = Config(
         data_path=Path("data/shakespeare/train.txt"),
         val_path=Path("data/shakespeare/val.txt"),
-        seed=42,
+        seed=args.seed,
         device="mps",
         batch_size=128,
         context_length=args.context_length,
         learning_rate=1e-3,
-        steps=3000,
+        steps=args.steps,
         eval_interval=300,
         eval_batches=100,
     )
@@ -227,8 +252,10 @@ def main() -> None:
 
     sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
     print(sample)
-    record_path = write_run(config, model_config, val_loss, seconds, sample)
-    export(model, model_config, vocabulary, record_path.with_suffix(""))
+    parameters = sum(p.numel() for p in model.parameters())
+    record_path = write_run(config, model_config, val_loss, seconds, sample, parameters)
+    if not args.no_export:
+        export(model, model_config, vocabulary, record_path.with_suffix(""))
     print(f"run record: {record_path}")
 
 

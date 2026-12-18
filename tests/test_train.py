@@ -143,11 +143,26 @@ def test_training_learns_a_predictable_sequence(
     assert loss < 0.1
 
 
+@pytest.mark.skip(reason="implement the evaluation history in train")
+def test_training_returns_the_evaluation_history(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    # Remove the ignore once `train` returns the history; mypy then flags it.
+    history: list[train.Evaluation] = train.train(  # type: ignore[assignment]
+        Bigram(VOCAB_SIZE), data, data, config
+    )
+
+    # One entry every `eval_interval` steps, and one after the last step.
+    assert [e.step for e in history] == [0, 50, 100, 150, 200]
+    assert history[0].train_loss > history[-1].train_loss
+    assert history[-1].val_loss == pytest.approx(history[-1].train_loss, rel=0.2)
+
+
 def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:
     model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
-    path = train.write_run(config, model_config, 2.5, 1.5, "sample\n", tmp_path)
+    path = train.write_run(config, model_config, 2.5, 1.5, "sample\n", 1234, tmp_path)
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"]["steps"] == config.steps
     assert record["model_config"]["embed_dim"] == 8
@@ -155,6 +170,10 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5
     assert record["seconds"] == 1.5
+    assert record["parameters"] == 1234
+    tokens = config.steps * config.batch_size * config.context_length
+    assert record["tokens_seen"] == tokens
+    assert record["tokens_per_second"] == tokens / 1.5
     assert record["sample"] == "sample\n"
 
 
@@ -171,3 +190,11 @@ def test_sizes_can_be_chosen_on_the_command_line() -> None:
     )
 
     assert (args.embed_dim, args.num_heads, args.num_layers) == (384, 6, 6)
+
+
+def test_seed_steps_and_export_can_be_chosen_on_the_command_line() -> None:
+    defaults = train.parse_args([])
+    chosen = train.parse_args(["--seed", "7", "--steps", "50", "--no-export"])
+
+    assert (defaults.seed, defaults.steps, defaults.no_export) == (42, 3000, False)
+    assert (chosen.seed, chosen.steps, chosen.no_export) == (7, 50, True)

@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "val_loss": 1.4053188236940066,
+  "seconds": 153.8209269589861,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 159770.19828097124,
+  "sample": "\n\nELEANO:\nIn damn a fine that nothing: minner\nOf reits?\n\nULYSSES:\nI thank we to thee ord.\n\nCONSTABLE:\nNo, gnod ask you, let alive from me of Emilia,\nLainty only. But is not marriage! Sirrah, he.\nGrace mighty friends! Right you areshes to his food, infinity I have played.\n\nDUKE:\nI am that boy, and a flow honour money;\nBeing winched supper out. Yet shall Page\nTill at once doth shall the face is out\u2014killing,\nA wits you shall lend will in a little\nRebering vassion. And sworn with you?\n\nBENVOLIO:\nWoul",
+  "evaluation": "fixed windows"
+}

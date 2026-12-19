@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 6,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 6,
+  "val_loss": 1.410171522483872,
+  "seconds": 166.48126533301547,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 147620.2139071936,
+  "sample": "\nBERTRA:\nNow, my husband;\nThough the glady on it, for my nue,\nShould want to seem thee.\nNo body, or fair a marriage.\n\nLUCENTIO:\nThen, for them she hath here paid my lady\nI bacondage thee ented the haw.\n\nCASSIUS:\nNow, look so now I will with thy consum and a maid;\nWeaven 'tis by prevailed, since to be not.\n\nSALARINO:\nShe sue spent from Lear; surrely near as I am not to me. Read my majesty blows\nsuch a life thurned. He! Shym come well.\n\nPULET:\nBill one usus in that fear of my hunder on.\n\nHECTOR:\nBu",
+  "evaluation": "fixed windows"
+}

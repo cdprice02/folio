@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 8,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 8,
+  "val_loss": 1.4095729365350749,
+  "seconds": 167.98629979096586,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 146297.64469234218,
+  "sample": "\nBut, and for you!\n\nPAROLLES:\nHa, peace, to say what beggars crown, that chews\nAnd if let be more into thy stone.\nWere very father honour.\nI have this off\nHeve gave to be a king could more despise and hours\nTo remember him, and silent in boast, but there in thy queen.\n\nISABELLA:\n'Tis his civil so you.\n\nFOOL:\nMany sped and says too nurse.\nCarwis your words, an I priting there.\n\nBENVOLIO:\nBut they have been and 'gainst is it.\n\nJULIER:\nSwore one\nThat I do happy to arriv'd the speechery conceively.\n\n",
+  "evaluation": "fixed windows"
+}

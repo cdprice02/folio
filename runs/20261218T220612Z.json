@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 7,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 7,
+  "val_loss": 1.4121977738680622,
+  "seconds": 168.47760345798451,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 145871.02080977097,
+  "sample": "\n\nSUFFOLK:\nFor Clardence Mesol!\nBut I never like to ask is not for in male,\nSo no gentle beasts or course,\nVer gallanted good patch your soland your mocked.\nAway! He, lady Froth, Rowle Jove! No! \"If I saw to do itself, for some and with excelet,\nMore coverta rainsome with greating vant\nPardon. 'Twixt our death, be so.\nSo marr'st thou alter pity a gentle clother,\nAnd nor ground, private kest they for, with, we know\nThat I know from soundle the virtue. As which the queen, as thou came fools.\nIf you",
+  "evaluation": "fixed windows"
+}

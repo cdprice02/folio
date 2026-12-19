@@ -84,3 +84,10 @@ def test_load_runs_reads_each_json_file_in_order(tmp_path: Path) -> None:
     (tmp_path / "20260101").mkdir()
 
     assert [r["seed"] for r in compare.load_runs(tmp_path)] == [1, 2]
+
+
+def test_runs_scored_differently_are_not_grouped() -> None:
+    old = _record(1, 1.5)
+    new = {**_record(1, 1.5), "evaluation": "fixed windows"}
+
+    assert len(compare.group_runs([old, new])) == 2

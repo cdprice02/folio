@@ -28,3 +28,22 @@ Validation loss is scored on the same evenly spaced, non-overlapping windows of
 the validation file for every run and seed. Records written before this used
 random windows seeded by the run's seed; re-scoring two of those models this way
 moved their loss by 0.001 to 0.002 (1.4086 to 1.4097 and 1.3241 to 1.3259).
+
+## Noise floor
+
+The same configuration over different seeds (same data, steps and validation
+windows; only the initial weights and training batches change), 3000 steps on
+the complete works:
+
+| Model | Seeds | Mean val loss | Spread (std) | Range |
+|---|---|---|---|---|
+| 0.82M (4 layers, width 128) | 8 | 1.4080 | 0.0024 | 1.4053 to 1.4122 |
+| 10.72M (6 layers, width 384) | 5 | 1.3246 | 0.0014 | 1.3231 to 1.3260 |
+
+The difference between two single runs is itself noisy, with a standard
+deviation of about 1.4 times the spread: read a single-run difference under
+about 0.007 (0.82M) or 0.004 (10.72M) as noise. With 3 seeds on each side the
+means differ by noise of about 0.004 (0.82M) or 0.002 (10.72M) at two standard
+errors, so use at least 3 seeds before believing a difference of that size.
+The seed 42 records from before the fixed windows are scored differently and
+are kept apart by `folio.compare`.

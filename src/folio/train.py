@@ -200,6 +200,9 @@ def write_run(
             _git("status", "--porcelain", "--", ".", ":(exclude)runs")
         ),
         "seed": config.seed,
+        # Losses scored differently are not comparable; older records have no
+        # such field and were scored on random windows.
+        "evaluation": "fixed windows",
         "val_loss": val_loss,
         "seconds": seconds,
         "parameters": parameters,

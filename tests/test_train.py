@@ -221,6 +221,7 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["val_loss"] == 2.5
     assert record["seconds"] == 1.5
     assert record["parameters"] == 1234
+    assert record["evaluation"] == "fixed windows"
     tokens = config.steps * config.batch_size * config.context_length
     assert record["tokens_seen"] == tokens
     assert record["tokens_per_second"] == tokens / 1.5

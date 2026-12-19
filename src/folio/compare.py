@@ -63,7 +63,13 @@ def flatten(settings: dict[str, Any], prefix: str = "") -> dict[str, Any]:
 
 def _settings(record: dict[str, Any]) -> dict[str, Any]:
     config = {k: v for k, v in record["config"].items() if k not in SEED_FIELDS}
-    return flatten({"config": config, "model_config": record.get("model_config", {})})
+    return flatten(
+        {
+            "config": config,
+            "model_config": record.get("model_config", {}),
+            "evaluation": record.get("evaluation", "random windows"),
+        }
+    )
 
 
 def group_runs(records: list[dict[str, Any]]) -> list[Group]:

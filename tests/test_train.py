@@ -204,6 +204,67 @@ def test_training_returns_the_evaluation_history(
     assert history[-1].val_loss == pytest.approx(history[-1].train_loss, rel=0.2)
 
 
+SCHEDULE = "implement train.learning_rate_at"
+
+
+@pytest.mark.skip(reason=SCHEDULE)
+def test_the_default_schedule_is_a_constant_rate(config: train.Config) -> None:
+    rates = {train.learning_rate_at(step, config) for step in range(config.steps)}
+    assert rates == {config.learning_rate}
+
+
+@pytest.mark.skip(reason=SCHEDULE)
+def test_warmup_rises_linearly_to_the_peak(config: train.Config) -> None:
+    warm = dataclasses.replace(config, warmup_steps=10)
+    rates = [train.learning_rate_at(step, warm) for step in range(11)]
+    assert rates[0] == pytest.approx(0.0)
+    assert rates[5] == pytest.approx(config.learning_rate / 2)
+    assert rates[10] == pytest.approx(config.learning_rate)
+
+
+@pytest.mark.skip(reason=SCHEDULE)
+def test_cosine_decay_follows_half_a_cosine_to_the_floor(
+    config: train.Config,
+) -> None:
+    decay = dataclasses.replace(config, warmup_steps=20, min_lr_ratio=0.1)
+    mid = (20 + config.steps) // 2
+    assert train.learning_rate_at(20, decay) == pytest.approx(config.learning_rate)
+    assert train.learning_rate_at(mid, decay) == pytest.approx(
+        config.learning_rate * 0.55
+    )
+    assert train.learning_rate_at(config.steps, decay) == pytest.approx(
+        config.learning_rate * 0.1
+    )
+
+
+@pytest.mark.skip(reason=SCHEDULE)
+def test_the_rate_never_rises_after_warmup(config: train.Config) -> None:
+    decay = dataclasses.replace(config, warmup_steps=20, min_lr_ratio=0.1)
+    rates = [train.learning_rate_at(step, decay) for step in range(20, config.steps)]
+    assert rates == sorted(rates, reverse=True)
+
+
+@pytest.mark.skip(reason="use learning_rate_at in train")
+def test_training_applies_the_schedule_to_the_optimizer(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    # The only step runs at rate 0 (the start of warmup), so nothing may move;
+    # at the constant peak rate of 0.1 the weights would change.
+    model = Bigram(VOCAB_SIZE)
+    before = [p.clone() for p in model.parameters()]
+    one_step = dataclasses.replace(config, steps=1, warmup_steps=1)
+    train.train(model, data, data, one_step)
+    assert all(
+        torch.equal(a, b) for a, b in zip(before, model.parameters(), strict=True)
+    )
+
+
+def test_schedule_options_default_to_a_constant_rate() -> None:
+    args = train.parse_args([])
+    assert args.warmup_steps == 0
+    assert args.min_lr_ratio == 1.0
+
+
 def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:

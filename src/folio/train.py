@@ -41,6 +41,11 @@ class Config:
     eval_batches: int
     # Held-out text in its own file, or `None` to hold out the end of `data_path`.
     val_path: Path | None = None
+    # The rate rises linearly from 0 to `learning_rate` over this many steps.
+    warmup_steps: int = 0
+    # After warmup the rate follows half a cosine down to this share of the
+    # peak at the last step. 1.0 keeps the rate constant.
+    min_lr_ratio: float = 1.0
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -124,6 +129,16 @@ def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
     model.train()
 
     return total / len(starts)
+
+
+def learning_rate_at(step: int, config: Config) -> float:
+    """Return the learning rate to use at `step` (counting from 0).
+
+    TODO(owner): linear warmup over `config.warmup_steps`, then cosine decay
+    to `min_lr_ratio * learning_rate` at `config.steps`. With the defaults
+    (no warmup, ratio 1.0) this must return `config.learning_rate` at every step.
+    """
+    raise NotImplementedError
 
 
 def _seeded(seed: int) -> torch.Generator:
@@ -234,6 +249,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--context-length", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument("--warmup-steps", type=int, default=0)
+    parser.add_argument(
+        "--min-lr-ratio",
+        type=float,
+        default=1.0,
+        help="share of the peak rate left at the last step; 1.0 is constant",
+    )
     parser.add_argument(
         "--no-export",
         action="store_true",
@@ -256,6 +278,8 @@ def main() -> None:
         steps=args.steps,
         eval_interval=300,
         eval_batches=100,
+        warmup_steps=args.warmup_steps,
+        min_lr_ratio=args.min_lr_ratio,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

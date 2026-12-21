@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 4,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "57308ec0c39c08f376010a8a74c0b041e6282648",
+  "uncommitted_changes": false,
+  "seed": 4,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3187604255330838,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489935185484986,
+      "val_loss": 4.4886239999564115
+    },
+    {
+      "step": 300,
+      "train_loss": 1.789764031937452,
+      "val_loss": 1.795795209940454
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5638583491918947,
+      "val_loss": 1.5746492438097872
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4639457570181953,
+      "val_loss": 1.4802506347011273
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.41031757176407,
+      "val_loss": 1.4315760277593308
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3722205394221085,
+      "val_loss": 1.396759739871411
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3407148278287218,
+      "val_loss": 1.3697635605780236
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.316780320781787,
+      "val_loss": 1.349371953064694
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3000472675494061,
+      "val_loss": 1.3343744564739526
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.287917860801304,
+      "val_loss": 1.3248244050967242
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2801424643103885,
+      "val_loss": 1.3187604255330838
+    }
+  ],
+  "seconds": 1399.5120908329845,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17560.405630631212,
+  "sample": "\nShall suffer yourself insuch dwals us.\n\nPALAMON:\nWill you rest a villain?\n\nRODERIGO:\nOut is, Master.\n\nBRAKENBURY:\nI can tell thee whom God thy will study clerge\nWere come to be assurance, and many heart\nWell cannot a hove dispose, and we will\nAnd doubt not carry the gods.\n\nLINGADSHILL:\nAfter the world's sword, why, led judging'd the tiger?\n\nKING:\nSirs, I'll make you home of your news adrow.\nWhy, sirrah, my father's countryman! O, he is true!\nThou lost'st needful man, well, weep how whipping,\nSom"
+}

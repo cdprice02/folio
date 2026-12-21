@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "57308ec0c39c08f376010a8a74c0b041e6282648",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "val_loss": 1.318822583583162,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.493478698351411,
+      "val_loss": 4.494115325047658
+    },
+    {
+      "step": 300,
+      "train_loss": 1.785090135795745,
+      "val_loss": 1.7922135811912834
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5651275507479825,
+      "val_loss": 1.5763321770963064
+    },
+    {
+      "step": 900,
+      "train_loss": 1.464877967244349,
+      "val_loss": 1.4802617537103677
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.408077392130148,
+      "val_loss": 1.4298602779872804
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3709977874264807,
+      "val_loss": 1.3970787787472885
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3393074662166344,
+      "val_loss": 1.3692477574492166
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.3168319881985397,
+      "val_loss": 1.3492408353165204
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.298357412593259,
+      "val_loss": 1.3343163784621035
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2865851204139,
+      "val_loss": 1.3251953488637473
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2787424931358193,
+      "val_loss": 1.318822583583162
+    }
+  ],
+  "seconds": 1399.1407162920223,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17565.06669688727,
+  "sample": "\nHe wanting of his hand.\nI'll plead him for your scratch.\nAnd you shall look upon his subjects have been\nLook his further. Have you took him, in good morrow, and him fight out\u2014\n\nPAINTER:\n'Tis to my soul. My gracious more, carze, I never I will be\nWhich thether and gracepted, nor you cannot die to you.\n\nPALAMON:\nAn in mend money!\n\nCLOWN:\nI will night: France,\nI cry not denied, he is a kiss, and make our soul\nAnd tumble should quietbed my chain delight the true liberty\nOf us: the most girl, burning"
+}

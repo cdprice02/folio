@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 5,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "57308ec0c39c08f376010a8a74c0b041e6282648",
+  "uncommitted_changes": false,
+  "seed": 5,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3206012144912367,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.524223283183607,
+      "val_loss": 4.524039261082343
+    },
+    {
+      "step": 300,
+      "train_loss": 1.777840981013945,
+      "val_loss": 1.7857469630927745
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5573638701934263,
+      "val_loss": 1.5674095848699343
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4637702480133525,
+      "val_loss": 1.4804115141544942
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.4093209861309117,
+      "val_loss": 1.430627477202871
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3701991055608334,
+      "val_loss": 1.3956230588983338
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3414441510160011,
+      "val_loss": 1.3693379534307502
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.318580105181955,
+      "val_loss": 1.3496170275307038
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3006637503891887,
+      "val_loss": 1.335966259986263
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.288274056263194,
+      "val_loss": 1.3248824190168642
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2815710240478653,
+      "val_loss": 1.3206012144912367
+    }
+  ],
+  "seconds": 1385.3218186660088,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17740.282199312634,
+  "sample": "\nEither mak'st warrant for the tyranny peril.\n\nHOLOFERNES:\nO mother, fie!\n\nCAPTAIN:\nNot a man we shall be suffron.\n\nDUKE:\nSet Antony, \"Lucius, cowardican, I have sent him way.\n\nMACBETH:\nLet me seem them a most runnance? Duke of him, I am a sun.\n\nSECOND LORD:\nWithin him, in what will I give the men happy royal three-heir-soldiers said,\nWithal calm Martius. For many\nRegan\u2014\nThy course I do tell their trees? Heralf doth\nThou shalt needs me only and good? A what gion\nWas the kin\nThat we the dush, thou"
+}

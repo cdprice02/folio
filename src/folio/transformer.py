@@ -30,13 +30,14 @@ class FeedForward(nn.Module):
 
     layers: nn.Sequential
 
-    def __init__(self, embed_dim: int) -> None:
+    def __init__(self, embed_dim: int, dropout: float = 0.0) -> None:
         super().__init__()
 
         self.layers = nn.Sequential(
             nn.Linear(embed_dim, 4 * embed_dim),
             nn.GELU(),
             nn.Linear(4 * embed_dim, embed_dim),
+            nn.Dropout(dropout),
         )
 
     def forward(self, x: Tensor) -> Tensor:
@@ -53,13 +54,13 @@ class Block(nn.Module):
     norm1: nn.LayerNorm
     norm2: nn.LayerNorm
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, config: ModelConfig, dropout: float = 0.0) -> None:
         super().__init__()
 
         self.attention = MultiHeadAttention(
-            config.embed_dim, config.num_heads, config.context_length
+            config.embed_dim, config.num_heads, config.context_length, dropout
         )
-        self.feed_forward = FeedForward(config.embed_dim)
+        self.feed_forward = FeedForward(config.embed_dim, dropout)
         self.norm1 = nn.LayerNorm(config.embed_dim)
         self.norm2 = nn.LayerNorm(config.embed_dim)
 
@@ -76,6 +77,7 @@ class Transformer(LanguageModel):
 
     token_table: nn.Embedding
     position_table: nn.Embedding
+    dropout: nn.Dropout
     blocks: nn.Sequential
     norm: nn.LayerNorm
     output: nn.Linear
@@ -83,17 +85,22 @@ class Transformer(LanguageModel):
     def __init__(self, config: ModelConfig, dropout: float = 0.0) -> None:
         """Build the model; `dropout` is the share of activations zeroed in training.
 
-        TODO(owner): apply it to the embeddings, the attention weights and the
-        output of each attention and feed-forward branch, and raise `ValueError`
-        unless 0 <= dropout < 1. Dropout has no weights, so it must not change
-        the saved weights or the Rust forward pass (it is the identity in
-        evaluation mode).
+        Dropout acts on the embeddings, the attention weights and the output of
+        each attention and feed-forward branch. It has no weights and is the
+        identity in evaluation mode, so exports and the Rust forward pass do not
+        change.
         """
         super().__init__(config.context_length)
 
+        if not 0 <= dropout < 1:
+            raise ValueError(f"dropout must be at least 0 and below 1, got {dropout}")
+
         self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)
         self.position_table = nn.Embedding(config.context_length, config.embed_dim)
-        self.blocks = nn.Sequential(*(Block(config) for _ in range(config.num_layers)))
+        self.dropout = nn.Dropout(dropout)
+        self.blocks = nn.Sequential(
+            *(Block(config, dropout) for _ in range(config.num_layers))
+        )
         self.norm = nn.LayerNorm(config.embed_dim)
         self.output = nn.Linear(config.embed_dim, config.vocab_size)
 
@@ -105,6 +112,7 @@ class Transformer(LanguageModel):
         tokens = self.token_table(ids)
         positions = self.position_table(torch.arange(ids.shape[1], device=ids.device))
         x = tokens + positions
+        x = self.dropout(x)
         x = self.blocks(x)
         x = self.norm(x)
         logits: Tensor = self.output(x)

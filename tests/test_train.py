@@ -189,18 +189,14 @@ def test_training_learns_a_predictable_sequence(
     data: torch.Tensor, config: train.Config
 ) -> None:
     torch.manual_seed(config.seed)
-    loss = train.train(Bigram(VOCAB_SIZE), data, data, config)
-    assert loss < 0.1
+    history = train.train(Bigram(VOCAB_SIZE), data, data, config)
+    assert history[-1].val_loss < 0.1
 
 
-@pytest.mark.skip(reason="implement the evaluation history in train")
 def test_training_returns_the_evaluation_history(
     data: torch.Tensor, config: train.Config
 ) -> None:
-    # Remove the ignore once `train` returns the history; mypy then flags it.
-    history: list[train.Evaluation] = train.train(  # type: ignore[assignment]
-        Bigram(VOCAB_SIZE), data, data, config
-    )
+    history = train.train(Bigram(VOCAB_SIZE), data, data, config)
 
     # One entry every `eval_interval` steps, and one after the last step.
     assert [e.step for e in history] == [0, 50, 100, 150, 200]
@@ -212,13 +208,20 @@ def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:
     model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
-    path = train.write_run(config, model_config, 2.5, 1.5, "sample\n", 1234, tmp_path)
+    history = [train.Evaluation(0, 4.0, 4.1), train.Evaluation(200, 2.4, 2.5)]
+    path = train.write_run(
+        config, model_config, history, 1.5, "sample\n", 1234, tmp_path
+    )
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"]["steps"] == config.steps
     assert record["model_config"]["embed_dim"] == 8
     assert len(record["git_commit"]) == 40
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5
+    assert record["history"] == [
+        {"step": 0, "train_loss": 4.0, "val_loss": 4.1},
+        {"step": 200, "train_loss": 2.4, "val_loss": 2.5},
+    ]
     assert record["seconds"] == 1.5
     assert record["parameters"] == 1234
     assert record["evaluation"] == "fixed windows"

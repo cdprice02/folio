@@ -130,23 +130,42 @@ def _seeded(seed: int) -> torch.Generator:
     return torch.Generator().manual_seed(seed)
 
 
+@dataclass(frozen=True)
+class Evaluation:
+    """The training and validation loss measured at one step."""
+
+    step: int
+    train_loss: float
+    val_loss: float
+
+
+def _evaluate(
+    model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config, step: int
+) -> Evaluation:
+    """Score `model` on both splits and print the losses."""
+    train_loss, val_loss = (
+        estimate_loss(model, split, config) for split in (train_data, val_data)
+    )
+    print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
+    return Evaluation(step, train_loss, val_loss)
+
+
 def train(
     model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config
-) -> float:
-    """Train `model` in place and return its final validation loss.
+) -> list[Evaluation]:
+    """Train `model` in place and return its losses over the run.
 
-    Prints the training and validation loss every `eval_interval` steps.
+    The model is scored every `eval_interval` steps and once more after the
+    last step, so the final entry holds its final validation loss.
     """
     optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
 
     train_gen = _seeded(config.seed)
+    history = []
 
     for step in range(config.steps):
         if step % config.eval_interval == 0:
-            train_loss, val_loss = (
-                estimate_loss(model, split, config) for split in (train_data, val_data)
-            )
-            print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
+            history.append(_evaluate(model, train_data, val_data, config, step))
 
         x, y = get_batch(
             train_data, config.batch_size, config.context_length, train_gen
@@ -158,18 +177,8 @@ def train(
         loss.backward()  # type: ignore[no-untyped-call]
         optimizer.step()
 
-    val_loss = estimate_loss(model, val_data, config)
-    print(f"step {config.steps:>5}: val {val_loss:.4f}")
-    return val_loss
-
-
-@dataclass(frozen=True)
-class Evaluation:
-    """The training and validation loss measured at one step."""
-
-    step: int
-    train_loss: float
-    val_loss: float
+    history.append(_evaluate(model, train_data, val_data, config, config.steps))
+    return history
 
 
 def _git(*args: str) -> str:
@@ -180,7 +189,7 @@ def _git(*args: str) -> str:
 def write_run(
     config: Config,
     model_config: ModelConfig,
-    val_loss: float,
+    history: list[Evaluation],
     seconds: float,
     sample: str,
     parameters: int,
@@ -203,7 +212,8 @@ def write_run(
         # Losses scored differently are not comparable; older records have no
         # such field and were scored on random windows.
         "evaluation": "fixed windows",
-        "val_loss": val_loss,
+        "val_loss": history[-1].val_loss,
+        "history": [asdict(evaluation) for evaluation in history],
         "seconds": seconds,
         "parameters": parameters,
         "tokens_seen": tokens_seen,
@@ -263,13 +273,13 @@ def main() -> None:
     model.to(config.device)
 
     started = time.perf_counter()
-    val_loss = train(model, train_data, val_data, config)
+    history = train(model, train_data, val_data, config)
     seconds = time.perf_counter() - started
 
     sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
     print(sample)
     parameters = sum(p.numel() for p in model.parameters())
-    record_path = write_run(config, model_config, val_loss, seconds, sample, parameters)
+    record_path = write_run(config, model_config, history, seconds, sample, parameters)
     if not args.no_export:
         export(model, model_config, vocabulary, record_path.with_suffix(""))
     print(f"run record: {record_path}")

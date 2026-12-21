@@ -1,5 +1,6 @@
 """Tests for `folio.model`, with models whose next token is easy to predict."""
 
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
@@ -238,7 +239,6 @@ def _dropout_model() -> Transformer:
     return Transformer(config, dropout=0.5)
 
 
-@pytest.mark.skip(reason="implement dropout in the transformer")
 def test_generate_does_not_sample_with_dropout_on() -> None:
     model = _dropout_model()
     expected = model.eval().generate([0, 1], 20, temperature=0)
@@ -247,7 +247,6 @@ def test_generate_does_not_sample_with_dropout_on() -> None:
     assert model.generate([0, 1], 20, temperature=0) == expected
 
 
-@pytest.mark.skip(reason="implement dropout in the transformer")
 @pytest.mark.parametrize("training", [True, False])
 def test_generate_leaves_the_model_in_the_mode_it_found(training: bool) -> None:
     model = _dropout_model().train(training)
@@ -255,10 +254,28 @@ def test_generate_leaves_the_model_in_the_mode_it_found(training: bool) -> None:
     assert model.training == training
 
 
-@pytest.mark.skip(reason="implement dropout in the transformer")
 def test_stream_does_not_sample_with_dropout_on() -> None:
     model = _dropout_model()
     expected = list(model.eval().stream([0, 1], 20, temperature=0))
 
     model.train()
     assert list(model.stream([0, 1], 20, temperature=0)) == expected
+
+
+@pytest.mark.parametrize("training", [True, False])
+def test_a_stream_closed_early_restores_the_mode(training: bool) -> None:
+    model = _dropout_model().train(training)
+    tokens = model.stream([0, 1], 20, temperature=0)
+    assert isinstance(tokens, Generator)
+    next(tokens)
+    assert not model.training
+    tokens.close()
+    assert model.training == training
+
+
+def test_a_stream_that_hits_its_stop_restores_the_mode() -> None:
+    model = _dropout_model().train()
+    first = model.eval().generate([0, 1], 1, temperature=0)[-1]
+    model.train()
+    model.generate([0, 1], 20, temperature=0, stop=[first])
+    assert model.training

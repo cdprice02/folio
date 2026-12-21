@@ -266,7 +266,6 @@ def test_estimate_leaves_the_model_in_the_mode_it_found(
         assert model.training == training
 
 
-@pytest.mark.skip(reason="implement dropout in the transformer")
 def test_estimate_scores_without_dropout(
     data: torch.Tensor, config: train.Config
 ) -> None:

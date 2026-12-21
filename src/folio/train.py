@@ -7,6 +7,7 @@ nats. Data stays on the CPU and each batch is moved to the model's device.
 
 import argparse
 import json
+import math
 import subprocess
 import time
 from dataclasses import asdict, dataclass
@@ -41,6 +42,11 @@ class Config:
     eval_batches: int
     # Held-out text in its own file, or `None` to hold out the end of `data_path`.
     val_path: Path | None = None
+    # The rate rises linearly from 0 to `learning_rate` over this many steps.
+    warmup_steps: int = 0
+    # After warmup the rate follows half a cosine down to this share of the
+    # peak at the last step. 1.0 keeps the rate constant.
+    min_lr_ratio: float = 1.0
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -126,6 +132,26 @@ def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
     return total / len(starts)
 
 
+def learning_rate_at(step: int, config: Config) -> float:
+    """Return the learning rate to use at `step` (counting from 0).
+
+    The rate rises linearly from 0 to the peak over the warmup, so Adam's
+    first, noisy steps stay small. It then follows half a cosine down to
+    `min_lr_ratio * learning_rate` at step `steps`, and stays there after.
+    With the defaults (no warmup, ratio 1.0) it is constant.
+    """
+    peak, warmup, steps = config.learning_rate, config.warmup_steps, config.steps
+    if warmup >= steps:
+        raise ValueError(f"warmup ({warmup}) must be shorter than the run ({steps})")
+    if step < warmup:
+        return peak * step / warmup
+
+    progress = min((step - warmup) / (steps - warmup), 1.0)
+    cosine = 0.5 * (1 + math.cos(math.pi * progress))
+    floor = config.min_lr_ratio * peak
+    return floor + (peak - floor) * cosine
+
+
 def _seeded(seed: int) -> torch.Generator:
     return torch.Generator().manual_seed(seed)
 
@@ -164,6 +190,9 @@ def train(
     history = []
 
     for step in range(config.steps):
+        rate = learning_rate_at(step, config)
+        for group in optimizer.param_groups:
+            group["lr"] = rate
         if step % config.eval_interval == 0:
             history.append(_evaluate(model, train_data, val_data, config, step))
 
@@ -234,6 +263,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--context-length", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument("--warmup-steps", type=int, default=0)
+    parser.add_argument(
+        "--min-lr-ratio",
+        type=float,
+        default=1.0,
+        help="share of the peak rate left at the last step; 1.0 is constant",
+    )
     parser.add_argument(
         "--no-export",
         action="store_true",
@@ -256,6 +292,8 @@ def main() -> None:
         steps=args.steps,
         eval_interval=300,
         eval_batches=100,
+        warmup_steps=args.warmup_steps,
+        min_lr_ratio=args.min_lr_ratio,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

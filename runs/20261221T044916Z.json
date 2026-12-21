@@ -1,0 +1,90 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "37e580c7fbed07a3965d123b4a67ca22718bf155",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2988540275239642,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.493478698351411,
+      "val_loss": 4.494115325047658
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7451136765656647,
+      "val_loss": 1.7516273368708362
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5159562204588397,
+      "val_loss": 1.5321892896428722
+    },
+    {
+      "step": 900,
+      "train_loss": 1.425279728097752,
+      "val_loss": 1.4470833107851246
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3728141955243862,
+      "val_loss": 1.4030104024714112
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3341070672037803,
+      "val_loss": 1.3713420703453314
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3028246222472772,
+      "val_loss": 1.3470937349712837
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2749994674456906,
+      "val_loss": 1.327397298194183
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2525051042424094,
+      "val_loss": 1.3123907461764441
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2357422717972284,
+      "val_loss": 1.3037994724300233
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2251012443096225,
+      "val_loss": 1.2988540275239642
+    }
+  ],
+  "seconds": 1387.1021839999594,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17717.512295403263,
+  "sample": "\nMy cousin Caesar speech of airs, \"King Richard \"At like to Cupid.\"\nHis facult\" For. As night as I could to tell\nNo, give you to the King. I'll cannot make hinder.\n\nKING RICHARD:\nAway, and what fond glass you neither.\n\nBARDOLPH:\nA praise that would obey me.\nI do ablog this hate assume: if there be\nOn root and liberal voice flesh with feast,\nAnd kiss the fool messages. We shall not,\nMarry, how, Green, it is wonder and sorrow cause\nTill his behavioUS:\nI know him well.\n\nCADE:\nApproaching would fetch"
+}

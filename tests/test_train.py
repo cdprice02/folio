@@ -4,6 +4,7 @@ import dataclasses
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import pytest
 import torch
@@ -204,6 +205,64 @@ def test_training_returns_the_evaluation_history(
     assert history[-1].val_loss == pytest.approx(history[-1].train_loss, rel=0.2)
 
 
+def test_the_default_schedule_is_a_constant_rate(config: train.Config) -> None:
+    rates = {train.learning_rate_at(step, config) for step in range(config.steps)}
+    assert rates == {config.learning_rate}
+
+
+def test_warmup_rises_linearly_to_the_peak(config: train.Config) -> None:
+    warm = dataclasses.replace(config, warmup_steps=10)
+    rates = [train.learning_rate_at(step, warm) for step in range(11)]
+    assert rates[0] == pytest.approx(0.0)
+    assert rates[5] == pytest.approx(config.learning_rate / 2)
+    assert rates[10] == pytest.approx(config.learning_rate)
+
+
+def test_cosine_decay_follows_half_a_cosine_to_the_floor(
+    config: train.Config,
+) -> None:
+    decay = dataclasses.replace(config, warmup_steps=20, min_lr_ratio=0.1)
+    mid = (20 + config.steps) // 2
+    assert train.learning_rate_at(20, decay) == pytest.approx(config.learning_rate)
+    assert train.learning_rate_at(mid, decay) == pytest.approx(
+        config.learning_rate * 0.55
+    )
+    assert train.learning_rate_at(config.steps, decay) == pytest.approx(
+        config.learning_rate * 0.1
+    )
+
+
+def test_the_rate_never_rises_after_warmup(config: train.Config) -> None:
+    decay = dataclasses.replace(config, warmup_steps=20, min_lr_ratio=0.1)
+    rates = [train.learning_rate_at(step, decay) for step in range(20, config.steps)]
+    assert rates == sorted(rates, reverse=True)
+
+
+def test_training_applies_the_schedule_to_the_optimizer(
+    data: torch.Tensor, config: train.Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rates: list[float] = []
+    step = torch.optim.AdamW.step
+
+    def spy(self: torch.optim.AdamW, *args: Any, **kwargs: Any) -> Any:
+        rates.append(self.param_groups[0]["lr"])
+        return step(self, *args, **kwargs)
+
+    monkeypatch.setattr(torch.optim.AdamW, "step", spy)
+    warm = dataclasses.replace(config, steps=8, warmup_steps=4)
+    train.train(Bigram(VOCAB_SIZE), data, data, warm)
+
+    peak = config.learning_rate
+    warmup = [peak * i / 4 for i in range(4)]
+    assert rates == pytest.approx(warmup + [peak] * 4)
+
+
+def test_schedule_options_default_to_a_constant_rate() -> None:
+    args = train.parse_args([])
+    assert args.warmup_steps == 0
+    assert args.min_lr_ratio == 1.0
+
+
 def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:
@@ -252,3 +311,16 @@ def test_seed_steps_and_export_can_be_chosen_on_the_command_line() -> None:
 
     assert (defaults.seed, defaults.steps, defaults.no_export) == (42, 3000, False)
     assert (chosen.seed, chosen.steps, chosen.no_export) == (7, 50, True)
+
+
+def test_the_rate_stays_at_the_floor_after_the_last_step(config: train.Config) -> None:
+    decay = dataclasses.replace(config, warmup_steps=20, min_lr_ratio=0.1)
+    assert train.learning_rate_at(config.steps + 50, decay) == pytest.approx(
+        config.learning_rate * 0.1
+    )
+
+
+def test_warmup_must_be_shorter_than_the_run(config: train.Config) -> None:
+    long_warmup = dataclasses.replace(config, warmup_steps=config.steps)
+    with pytest.raises(ValueError, match="warmup"):
+        train.learning_rate_at(0, long_warmup)

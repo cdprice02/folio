@@ -1,0 +1,90 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "37e580c7fbed07a3965d123b4a67ca22718bf155",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3008496745049365,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7343730603884013,
+      "val_loss": 1.7416811435186215
+    },
+    {
+      "step": 600,
+      "train_loss": 1.520720755741633,
+      "val_loss": 1.5369197007433306
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4311998309158698,
+      "val_loss": 1.4531146087007178
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3771686612752072,
+      "val_loss": 1.408056310873319
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3403360958452577,
+      "val_loss": 1.3749750708708781
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3079601207076696,
+      "val_loss": 1.3497882550399776
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2807402399928052,
+      "val_loss": 1.3305482527165335
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2573967604348546,
+      "val_loss": 1.3147672867191726
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2407808944569478,
+      "val_loss": 1.305773552631523
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2304832196817166,
+      "val_loss": 1.3008496745049365
+    }
+  ],
+  "seconds": 1275.2867426250014,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 19270.96015239185,
+  "sample": "\nDo see me the heavens; if too thy other ears,\nAnd was as your fault as I do, I'll correg it.\nFor this book of France, that treason had\nWhen their caughty promises.\u2014Here loves all prosperous perty of commands have\nbeen subject to Bella, of Andronicus!\n\nKING:\nHow is the apparel where I contend? Peter here well.\nMethinks should say, thou didst not cease you.\n\nCHARD:\nArcider, and you the truth.\n\nCOURTESAN:\nTake the alter were their man in an ambition\nHath full been military.\n\nHORATIO:\nWhat need I?\n\n"
+}

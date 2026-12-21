@@ -1,0 +1,90 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "37e580c7fbed07a3965d123b4a67ca22718bf155",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2993945508474336,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545
+    },
+    {
+      "step": 300,
+      "train_loss": 1.733560287015548,
+      "val_loss": 1.741178296114693
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5165536963412,
+      "val_loss": 1.5324927240888047
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4281371951641644,
+      "val_loss": 1.4514651037677107
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3725934296334878,
+      "val_loss": 1.403479257005665
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3343896390515184,
+      "val_loss": 1.3728178858289783
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3013626669588236,
+      "val_loss": 1.347062492857174
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.273551274638189,
+      "val_loss": 1.329036092174941
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.250263799044498,
+      "val_loss": 1.3139840311449207
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2329236559105436,
+      "val_loss": 1.304238084120144
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2229137222941329,
+      "val_loss": 1.2993945508474336
+    }
+  ],
+  "seconds": 1382.4001281249803,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17777.77613008014,
+  "sample": "\n\nELBOW:\nWhat a man finds him, my master into the better?\n\nKENT:\nDo not I, the move, gracious clothes, thinks, and\nThat shall success of truth, most talking of welcomish keen\nTo alter it, and thanks her given his moat.\nBasie is base a deal; and \"have it live\".\nJuno fertile and rate Perabel!\" Do you fail hence?\nHow comes these child me dining. Yet thou shalt\nTill at once do but require this heroical; coddly to her change. When I\nmight not sweat it doth, vassally, yet so sleep.\n\nROSALIND:\nSee, to t"
+}

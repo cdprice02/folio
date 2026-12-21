@@ -1,0 +1,90 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 4,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "37e580c7fbed07a3965d123b4a67ca22718bf155",
+  "uncommitted_changes": false,
+  "seed": 4,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3010682383007675,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489935185484986,
+      "val_loss": 4.4886239999564115
+    },
+    {
+      "step": 300,
+      "train_loss": 1.74673578276113,
+      "val_loss": 1.7519124717966321
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5198856453693117,
+      "val_loss": 1.533472165044441
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4316341324765722,
+      "val_loss": 1.4536020688260467
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.378053841724413,
+      "val_loss": 1.4082229185110815
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3402553846519492,
+      "val_loss": 1.375660447047069
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.307112451125182,
+      "val_loss": 1.3498719498376166
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2787480556975643,
+      "val_loss": 1.3297210938383686
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2571983700091491,
+      "val_loss": 1.31500930426201
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2408897369965413,
+      "val_loss": 1.305653772220078
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2298601883644442,
+      "val_loss": 1.3010682383007675
+    }
+  ],
+  "seconds": 1595.682322083041,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 15401.561864718733,
+  "sample": "\nBORACHIO:\nI think he shall have him way, there come nine,\nThe death of Margaret, the Earl competer to my soul,\nWhich has care to them endure, not sense the field was loath'd,\nAnd not withal to good ambitious tooo.\nProve him, for he would be masterpiece.\n\nDESDEMONA:\nWho nought goes news,\nA man that had reason had main; and never\nThe rude we are a boach: unhappiness discord, for your sides;\nFirstle and very will, o' die! Olyquire me,\nWho hath a quarrel piece thou speak'st for your head?\nOr four as"
+}

@@ -1,0 +1,90 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 5,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "37e580c7fbed07a3965d123b4a67ca22718bf155",
+  "uncommitted_changes": false,
+  "seed": 5,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3004028059241095,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.524223283183607,
+      "val_loss": 4.524039261082343
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7356702753737259,
+      "val_loss": 1.7442329906421603
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5131593180650402,
+      "val_loss": 1.5295871111618085
+    },
+    {
+      "step": 900,
+      "train_loss": 1.424893517524354,
+      "val_loss": 1.4501603367457858
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3716353638062309,
+      "val_loss": 1.4030632790012414
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3328285688307226,
+      "val_loss": 1.3712655219987915
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.300740173838649,
+      "val_loss": 1.3458984383281332
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2740128278516927,
+      "val_loss": 1.3275173461055383
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2520342435509424,
+      "val_loss": 1.3145667590520111
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.234626212438809,
+      "val_loss": 1.3043636270496777
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2237007046133521,
+      "val_loss": 1.3004028059241095
+    }
+  ],
+  "seconds": 1261.5843832920073,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 19480.26650097778,
+  "sample": "\nProceed, with goodly better consent,\nAnd do swear to her court and scapes.\n\nDUCHORS:\nYou do a right cabin touch of my prival glove,\nIf he loved my hammered sorts. Go affright her Valentinus is,\nNothing more of his heirs of several wear\nDurst negacy. My hands so pains too long hood\nTo keep his jug against the stomach.\n\nGENTLEMAN:\nAnd I am till going,\nHis own secret quiet upon some suit?\nNay, is't poppies, and so thou wast off'st!\n\nCLOWN:\nAnd thou didst that the wardens Caesar, whose beautiful bod"
+}

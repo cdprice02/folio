@@ -47,3 +47,18 @@ means differ by noise of about 0.004 (0.82M) or 0.002 (10.72M) at two standard
 errors, so use at least 3 seeds before believing a difference of that size.
 The seed 42 records from before the fixed windows are scored differently and
 are kept apart by `folio.compare`.
+
+## Training recipe
+
+Each piece of the recipe against the constant-rate baseline above, on the
+10.72M model (complete works, 3000 steps, fixed windows). The difference is the
+mean over seeds minus the baseline mean of 1.3246; its noise is about 0.001.
+
+| Change | Seeds | Mean val loss | Spread | Difference |
+|---|---|---|---|---|
+| none (constant rate 1e-3) | 5 | 1.3246 | 0.0014 | |
+| warmup 150 steps, cosine decay to 10% of the peak | 5 | 1.3001 | 0.0010 | -0.0245 |
+
+With the schedule the train loss ends lower and the gap to validation is wider
+(about 0.074, against about 0.053 for the seed 42 run before it), which is what
+a rate that settles at the end looks like and is the case for dropout next.

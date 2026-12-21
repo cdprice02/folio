@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 4,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 4,
+  "val_loss": 1.4068753253384076,
+  "seconds": 156.08087520801928,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 157456.83106431804,
+  "sample": "\nBoward nothing, in happier, we been word\u2014there! Mercy so,\nThe devil, beauder'd of you werecome to faith?\n\nPALAMON:\nNo,T no, good mind eleven, \"Rome,\" one by my news, lack.\nCome mingle longed those rames of father's tongue,\nThough perfect o' th' mona, shall bece\nTo his enough, good meeting that\nbeholden the leave. Yield thine?\nFor the devil and do sacrocript you arms of you first; for Sicia, owel the house\ntimes, and confin'd betray begin: last\nI'd bagging. Gious gentleman!\n\nBENVOLIO:\nWhich they ",
+  "evaluation": "fixed windows"
+}

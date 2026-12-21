@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "val_loss": 1.3230962093850538,
+  "seconds": 1874.0101237500203,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 13114.123391618488,
+  "sample": "\n\nELBOW:\nA valour at it, that never lived no right in your thue\nWhere I is the moon, or first will in stripnil and\npraise and such taught of Emilon, thou blowedst by the woman.\n\nOLIVIA:\nWhat, thou are mighty friends? Romans! look so.\n\nIAGO:\nMarry, it is like to depent home,\nYorror's crab brains, and the honour money\nWhen he in the subsever thankful man at the proach,\nNor London do the face had but,\nAs doth twasse than proclaim which the law with brain\nThat obligately. The Gorders and men.\n\nFIRST ",
+  "evaluation": "fixed windows"
+}

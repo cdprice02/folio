@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "val_loss": 1.3248243790282512,
+  "seconds": 1876.082815916976,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 13099.634936951305,
+  "sample": "\nIn that. We are well purchased in moved,\nThat I, away, and but in this faculties.\n\nLAUDIO:\n'Tis not forced, Christ, give grace me; let me go:\nI see, my cousin Well, and to a lish iron o' th' earth,\nThat was good from the first or working of nature,\nA safe dog fall of countenance awhile,\nOur ratter's royal from off judgement\nHe loves thee happiness. Thou mayst stand\nThat suddenly distress to Claudio.\n\nLAFEW:\nI would have that happened him that have most says that.\n\nLUCIO:\nMaster, I'll well.\n\nBUCK",
+  "evaluation": "fixed windows"
+}

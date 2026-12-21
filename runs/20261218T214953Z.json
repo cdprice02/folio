@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "val_loss": 1.4070155324444833,
+  "seconds": 153.93877775000874,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 159647.88313384284,
+  "sample": "\nDo I kn: thank thee!\n\nCHARMIAN:\nHeart them thou undone so with my mother is I comecorted in the strast,\nmany, and that not tread you have subborn \"Bugging manage\nTo your fanlies hates case your from commands have been will before.\nCan, or made Sufford so heark the reports me.\n\nALL:\nThat I doubt fly he persuaded the first;\nFor all the funeral.\n\nAPTIVIST:\nWhateck your word, one of all carriage\nThe Mewron, and the alll the otheric,\nIn glad a most heart that Achient. Are love\nThat is eathly sick'd a",
+  "evaluation": "fixed windows"
+}

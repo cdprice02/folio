@@ -1,5 +1,6 @@
 """Tests for `folio.train`. Run on the CPU with small inline text: CI has no GPU."""
 
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -128,33 +129,105 @@ def test_estimate_averages_without_training(
     data: torch.Tensor, config: train.Config
 ) -> None:
     model = _uniform_model()
-    loss = train.estimate_loss(model, data, config, _generator())
+    loss = train.estimate_loss(model, data, config)
     assert isinstance(loss, float)
     assert loss == pytest.approx(math.log(VOCAB_SIZE))
     assert model.training
     assert model.table.weight.grad is None
 
 
+def _starts_seen(config: train.Config, tokens: int) -> list[int]:
+    """The first token of every input window `estimate_loss` scores."""
+    # Every token is its own ID, so a window's first token is its start.
+    model = Bigram(tokens)
+    seen: list[int] = []
+    model.register_forward_pre_hook(lambda _, args: seen.extend(args[0][:, 0].tolist()))
+
+    train.estimate_loss(model, torch.arange(tokens), config)
+
+    return seen
+
+
+def test_estimate_scores_every_window_once_without_overlap(
+    config: train.Config,
+) -> None:
+    # Four-token inputs from 100 tokens: starts 0, 4, ... 92, then 96 would
+    # have no target left.
+    seen = _starts_seen(dataclasses.replace(config, eval_batches=100), 100)
+
+    assert seen == list(range(0, 96, 4))
+
+
+def test_estimate_spaces_windows_evenly_when_there_are_too_many(
+    config: train.Config,
+) -> None:
+    # One batch of 16 windows from 24 candidates: every second one.
+    seen = _starts_seen(dataclasses.replace(config, eval_batches=1), 100)
+
+    assert seen == list(range(0, 96, 8))
+
+
+def test_estimate_does_not_depend_on_the_seed(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    torch.manual_seed(1)
+    model = Bigram(VOCAB_SIZE)
+    first = train.estimate_loss(model, data, dataclasses.replace(config, seed=1))
+    second = train.estimate_loss(model, data, dataclasses.replace(config, seed=2))
+
+    assert first == second
+
+
+def test_estimate_needs_room_for_one_window_and_its_target(
+    config: train.Config,
+) -> None:
+    with pytest.raises(ValueError, match="more than 4 tokens"):
+        train.estimate_loss(_uniform_model(), torch.arange(4), config)
+
+
 def test_training_learns_a_predictable_sequence(
     data: torch.Tensor, config: train.Config
 ) -> None:
     torch.manual_seed(config.seed)
-    loss = train.train(Bigram(VOCAB_SIZE), data, data, config)
-    assert loss < 0.1
+    history = train.train(Bigram(VOCAB_SIZE), data, data, config)
+    assert history[-1].val_loss < 0.1
+
+
+def test_training_returns_the_evaluation_history(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    history = train.train(Bigram(VOCAB_SIZE), data, data, config)
+
+    # One entry every `eval_interval` steps, and one after the last step.
+    assert [e.step for e in history] == [0, 50, 100, 150, 200]
+    assert history[0].train_loss > history[-1].train_loss
+    assert history[-1].val_loss == pytest.approx(history[-1].train_loss, rel=0.2)
 
 
 def test_run_record_holds_what_the_readme_lists(
     tmp_path: Path, config: train.Config
 ) -> None:
     model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
-    path = train.write_run(config, model_config, 2.5, 1.5, "sample\n", tmp_path)
+    history = [train.Evaluation(0, 4.0, 4.1), train.Evaluation(200, 2.4, 2.5)]
+    path = train.write_run(
+        config, model_config, history, 1.5, "sample\n", 1234, tmp_path
+    )
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"]["steps"] == config.steps
     assert record["model_config"]["embed_dim"] == 8
     assert len(record["git_commit"]) == 40
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5
+    assert record["history"] == [
+        {"step": 0, "train_loss": 4.0, "val_loss": 4.1},
+        {"step": 200, "train_loss": 2.4, "val_loss": 2.5},
+    ]
     assert record["seconds"] == 1.5
+    assert record["parameters"] == 1234
+    assert record["evaluation"] == "fixed windows"
+    tokens = config.steps * config.batch_size * config.context_length
+    assert record["tokens_seen"] == tokens
+    assert record["tokens_per_second"] == tokens / 1.5
     assert record["sample"] == "sample\n"
 
 
@@ -171,3 +244,11 @@ def test_sizes_can_be_chosen_on_the_command_line() -> None:
     )
 
     assert (args.embed_dim, args.num_heads, args.num_layers) == (384, 6, 6)
+
+
+def test_seed_steps_and_export_can_be_chosen_on_the_command_line() -> None:
+    defaults = train.parse_args([])
+    chosen = train.parse_args(["--seed", "7", "--steps", "50", "--no-export"])
+
+    assert (defaults.seed, defaults.steps, defaults.no_export) == (42, 3000, False)
+    assert (chosen.seed, chosen.steps, chosen.no_export) == (7, 50, True)

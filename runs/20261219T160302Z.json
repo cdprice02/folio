@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 5,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 5,
+  "val_loss": 1.325928832892067,
+  "seconds": 1843.36574774998,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 13332.134455681173,
+  "sample": "\nProclaimed peace to your titles ere I have now\nWould help to safely stayed by. Had I\nBeard to his roctby and bootless?\n\nTIMON:\nHer fathers give my hand tells us.\n\nGRUMIO:\nWhat! I am the purpose?\n\nGLOUCESTER:\nI will conceive my lady you not these copes.\nThen I'll after you may hood\nThe black new giving so the sword: if thou canst swear a villain\ntheir fierceness, my kinstures none but look o'erweep\nThe greatness that who comes them. For Scotlander\nIn what care, who offenders he took his with.\nTo ",
+  "evaluation": "fixed windows"
+}

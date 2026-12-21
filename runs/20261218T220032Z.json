@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 5,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 5,
+  "val_loss": 1.407439114806104,
+  "seconds": 162.27470129198628,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 151446.8971708633,
+  "sample": "\nProctor, with goodly better.\n\nMACBETH:\nOf may be at rheligions errands, should care thining a river,\nAbout it. Then your common throw; he is your day.\n\nTIMON:\nSweeter forcing her Volemnion? An, my honour\nThat do those rude several fearer fortune\ncopes. Then I bear him with Maine,\nGiven he his just hounds the stomac, proud,\nWhereby me then in domine,\nUnwives seeming an hour in your sings. Sir, we\nThat was ever; it is work of his villainy;\nTherefore travelled me without Caesar's too.\n\nWATCHIMTMUNK",
+  "evaluation": "fixed windows"
+}

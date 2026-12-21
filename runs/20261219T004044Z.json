@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "val_loss": 1.3259609489444786,
+  "seconds": 1518.5341229999904,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 16184.028812897579,
+  "sample": "\nDo I knew your pace!\n\nCHARMIAN:\nHeart with the way by aspirit,\u2014\n\nCORBUS:\nIs't not correg?\nLove nothis bombai, I pray thee burn of any\nWill be but \"angething, and not adulterately presents\nThe word while approv'd the wisdaes doth set Demons here, or a rather\nwould prove thy brawl ready to Rivers fly!\n\nJESSICA:\nIt gracious husband, thou didst not cetting: further.\nWith derival, all these fit, I would obey a jewel all,\nNever turing and leave me overtaken full but\nThis felt I can dispersely sickle a",
+  "evaluation": "fixed windows"
+}

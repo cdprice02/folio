@@ -68,6 +68,15 @@ def load_data(
     return vocabulary, ids, _encode_file(val_path, vocabulary)
 
 
+def _windows(
+    data: Tensor, starts: Tensor, context_length: int
+) -> tuple[Tensor, Tensor]:
+    """Cut an input and its shifted target (each `context_length` long) at each start."""
+    x = torch.stack([data[start : start + context_length] for start in starts])
+    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
+    return x, y
+
+
 def get_batch(
     data: Tensor, batch_size: int, context_length: int, generator: torch.Generator
 ) -> tuple[Tensor, Tensor]:
@@ -78,9 +87,7 @@ def get_batch(
     starts = torch.randint(
         len(data) - context_length, (batch_size,), generator=generator
     )
-    x = torch.stack([data[start : start + context_length] for start in starts])
-    y = torch.stack([data[start + 1 : start + context_length + 1] for start in starts])
-    return x, y
+    return _windows(data, starts, context_length)
 
 
 def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
@@ -90,50 +97,75 @@ def batch_loss(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
 
 
 @torch.no_grad()
-def estimate_loss(
-    model: nn.Module, data: Tensor, config: Config, generator: torch.Generator
-) -> float:
-    """Return the loss on `data`, averaged over `eval_batches` random batches."""
+def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
+    """Return the loss on `data`, over the same windows every time.
+
+    The windows do not overlap and are evenly spaced, at most `eval_batches`
+    batches of them. Nothing here is random, so every seed and every run is
+    scored on the same text and a difference in loss is a difference in models.
+    """
+    length = config.context_length
+    if len(data) <= length:
+        raise ValueError(f"need more than {length} tokens to score, got {len(data)}")
+
     model.eval()
 
-    losses = torch.zeros(config.eval_batches)
-    for batch in range(config.eval_batches):
-        x, y = get_batch(
-            data, config.batch_size, config.context_length, generator=generator
-        )
-        x = x.to(config.device)
-        y = y.to(config.device)
-        losses[batch] = batch_loss(model, x, y).item()
+    starts = torch.arange(0, len(data) - length, length)
+    limit = config.eval_batches * config.batch_size
+    starts = starts[:: -(-len(starts) // limit)]
+
+    total = 0.0
+    for first in range(0, len(starts), config.batch_size):
+        chunk = starts[first : first + config.batch_size]
+        x, y = _windows(data, chunk, length)
+        loss = batch_loss(model, x.to(config.device), y.to(config.device))
+        total += loss.item() * len(chunk)
 
     model.train()
 
-    return losses.mean().item()
+    return total / len(starts)
 
 
 def _seeded(seed: int) -> torch.Generator:
     return torch.Generator().manual_seed(seed)
 
 
+@dataclass(frozen=True)
+class Evaluation:
+    """The training and validation loss measured at one step."""
+
+    step: int
+    train_loss: float
+    val_loss: float
+
+
+def _evaluate(
+    model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config, step: int
+) -> Evaluation:
+    """Score `model` on both splits and print the losses."""
+    train_loss, val_loss = (
+        estimate_loss(model, split, config) for split in (train_data, val_data)
+    )
+    print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
+    return Evaluation(step, train_loss, val_loss)
+
+
 def train(
     model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config
-) -> float:
-    """Train `model` in place and return its final validation loss.
+) -> list[Evaluation]:
+    """Train `model` in place and return its losses over the run.
 
-    Prints the training and validation loss every `eval_interval` steps.
+    The model is scored every `eval_interval` steps and once more after the
+    last step, so the final entry holds its final validation loss.
     """
     optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
 
     train_gen = _seeded(config.seed)
+    history = []
 
     for step in range(config.steps):
         if step % config.eval_interval == 0:
-            # A fresh, equally seeded generator scores the same batches each
-            # time and leaves the training batches undisturbed.
-            train_loss, val_loss = (
-                estimate_loss(model, split, config, _seeded(config.seed))
-                for split in (train_data, val_data)
-            )
-            print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
+            history.append(_evaluate(model, train_data, val_data, config, step))
 
         x, y = get_batch(
             train_data, config.batch_size, config.context_length, train_gen
@@ -145,9 +177,8 @@ def train(
         loss.backward()  # type: ignore[no-untyped-call]
         optimizer.step()
 
-    val_loss = estimate_loss(model, val_data, config, _seeded(config.seed))
-    print(f"step {config.steps:>5}: val {val_loss:.4f}")
-    return val_loss
+    history.append(_evaluate(model, train_data, val_data, config, config.steps))
+    return history
 
 
 def _git(*args: str) -> str:
@@ -158,22 +189,35 @@ def _git(*args: str) -> str:
 def write_run(
     config: Config,
     model_config: ModelConfig,
-    val_loss: float,
+    history: list[Evaluation],
     seconds: float,
     sample: str,
+    parameters: int,
     directory: Path = Path("runs"),
 ) -> Path:
     """Write the record described in `runs/README.md` and return its path."""
     now = datetime.now(UTC)
+    tokens_seen = config.steps * config.batch_size * config.context_length
     record = {
         "config": asdict(config),
         "model_config": asdict(model_config),
         "git_commit": _git("rev-parse", "HEAD"),
         # Uncommitted changes mean the commit alone cannot reproduce the run.
-        "uncommitted_changes": bool(_git("status", "--porcelain")),
+        # Other runs' records do not count, so a sweep needs no commits between
+        # its runs.
+        "uncommitted_changes": bool(
+            _git("status", "--porcelain", "--", ".", ":(exclude)runs")
+        ),
         "seed": config.seed,
-        "val_loss": val_loss,
+        # Losses scored differently are not comparable; older records have no
+        # such field and were scored on random windows.
+        "evaluation": "fixed windows",
+        "val_loss": history[-1].val_loss,
+        "history": [asdict(evaluation) for evaluation in history],
         "seconds": seconds,
+        "parameters": parameters,
+        "tokens_seen": tokens_seen,
+        "tokens_per_second": tokens_seen / seconds,
         "sample": sample,
     }
     path = directory / f"{now:%Y%m%dT%H%M%SZ}.json"
@@ -188,6 +232,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--num-heads", type=int, default=4)
     parser.add_argument("--num-layers", type=int, default=4)
     parser.add_argument("--context-length", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument(
+        "--no-export",
+        action="store_true",
+        help="record the run without saving its weights, for seed sweeps",
+    )
     return parser.parse_args(argv)
 
 
@@ -197,12 +248,12 @@ def main() -> None:
     config = Config(
         data_path=Path("data/shakespeare/train.txt"),
         val_path=Path("data/shakespeare/val.txt"),
-        seed=42,
+        seed=args.seed,
         device="mps",
         batch_size=128,
         context_length=args.context_length,
         learning_rate=1e-3,
-        steps=3000,
+        steps=args.steps,
         eval_interval=300,
         eval_batches=100,
     )
@@ -222,13 +273,15 @@ def main() -> None:
     model.to(config.device)
 
     started = time.perf_counter()
-    val_loss = train(model, train_data, val_data, config)
+    history = train(model, train_data, val_data, config)
     seconds = time.perf_counter() - started
 
     sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
     print(sample)
-    record_path = write_run(config, model_config, val_loss, seconds, sample)
-    export(model, model_config, vocabulary, record_path.with_suffix(""))
+    parameters = sum(p.numel() for p in model.parameters())
+    record_path = write_run(config, model_config, history, seconds, sample, parameters)
+    if not args.no_export:
+        export(model, model_config, vocabulary, record_path.with_suffix(""))
     print(f"run record: {record_path}")
 
 

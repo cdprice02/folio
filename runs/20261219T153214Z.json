@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 4,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 4,
+  "val_loss": 1.3233684531288028,
+  "seconds": 1832.9432862499962,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 13407.943488682533,
+  "sample": "\nBoward naval, for her fieur's! I know you well! Methinks, generous robes; that is your father; the mouth, be but ashame ever women.\n\nTROILUS:\nWe must do thy master fill. This is my fitle\nambitious. Fair Miranda, occupare a gullder turn, and\nThe mophysic study; and his enough keeps new,\nAnd threw his ears malice impious toiled\nFormark yourself have actors his imparming or the ring.\nCan be brief, and chose no more of him,\nAnd woe but negligilaber with anon adultery.\n\nMARIANA:\nNear, so many foul as",
+  "evaluation": "fixed windows"
+}

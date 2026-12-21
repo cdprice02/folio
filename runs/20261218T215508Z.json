@@ -1,0 +1,31 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt"
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 128,
+    "num_heads": 4,
+    "num_layers": 4
+  },
+  "git_commit": "44b8aa738272b5e840b8603c6d92cbb883fe106e",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "val_loss": 1.405709555268626,
+  "seconds": 156.5376436660299,
+  "parameters": 819789,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 156997.38046672294,
+  "sample": "\nMy cousin enjoin-bleed? My consent\nAnd lie have made me to Cunio. So swear to Lood. As never a\ncast flight, Charmian, as I am for glerious light;\nThis is Chandinal leapen!\n\nJULIET:\nAy an I have been canops again; told this, and our affection\nAnd I cannot suffer a logue of heavy such a prince at just rose\nQueen of her late flesh words.\n\nLYSANDER:\nWithout my very need. We shall not,\nMay faint, the false of our own accasion.\nThere I is delight, my leip.\nSinges this a-worth were he done.\n\nSIR TOBY:\n",
+  "evaluation": "fixed windows"
+}

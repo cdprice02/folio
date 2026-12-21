@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 0,
+    "min_lr_ratio": 1.0,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "6f5a343a8d67a1753ff7ec6331deb1c1fb97593b",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.328653273525746,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7344352341387437,
+      "val_loss": 1.7416390665545143
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5415532974692865,
+      "val_loss": 1.5533128969893937
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4553306391568688,
+      "val_loss": 1.4733623777600395
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.4054359140757946,
+      "val_loss": 1.4274779209366906
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3719123653603118,
+      "val_loss": 1.3979360691710636
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3479994791094634,
+      "val_loss": 1.3791977634847543
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.3290590969419953,
+      "val_loss": 1.3618626947386199
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3132806725402941,
+      "val_loss": 1.349628875909391
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.3001037772970363,
+      "val_loss": 1.3388364469864864
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2887632139114613,
+      "val_loss": 1.328653273525746
+    }
+  ],
+  "seconds": 1392.778177374974,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17645.308060698793,
+  "sample": "\nHis father's honour's loves shall instant out\nAnd so trace of twain, are we unarm'd with the public shird\nTo betray what it hath offent' caskets,\nSeeing as how am strangeler becalls it in hate,\nOr if he doth white crown me, she'll leave you; pray\nof this well but that wound my eyes are to shall fish\nAnd lose Sir Talbot's ear; where the father of Tartar's dead\nMourns me the virginite another of myself,\nAnd lay us, like lords, a scorn but to do asleep.\n\nFALSTAFF:\nTalk, Mistress Unregard, sir.\n\nLEO"
+}

@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 0,
+    "min_lr_ratio": 1.0,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "6f5a343a8d67a1753ff7ec6331deb1c1fb97593b",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.33059592373646,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7309458893273688,
+      "val_loss": 1.7366133135450033
+    },
+    {
+      "step": 600,
+      "train_loss": 1.533872198477024,
+      "val_loss": 1.54693843418077
+    },
+    {
+      "step": 900,
+      "train_loss": 1.452844919507958,
+      "val_loss": 1.4703635343233787
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.4050363772822159,
+      "val_loss": 1.4297368393699645
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.375357077395259,
+      "val_loss": 1.4002454254752577
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3484333164323636,
+      "val_loss": 1.376972184114834
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.332084885651503,
+      "val_loss": 1.3641087161413574
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3173904273783503,
+      "val_loss": 1.3504731189013977
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.3023584269572726,
+      "val_loss": 1.3391341095535252
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2923760651465246,
+      "val_loss": 1.33059592373646
+    }
+  ],
+  "seconds": 1342.3928898749873,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18307.605906858375,
+  "sample": "\nBe think for aughty brave and neighbours in thine own could but you,\nsome mebosing or stand followers to hunt,\nFor in that very hard of that overtal hrast,\nOr damn'd for such closer, that alter deprieved\nTo make me for beasts, nor tame and behaviour,\nWhat we must be as that to sit to change this business?\n\nBRAKENBURY:\nFaith, anaoom!\n\nKATHERINA:\nExample it, in\nOur prisoner, Butland, what living on't I greet?\n\nHOLOFERNES:\nI am a profit.\n\nQUINTUS:\n'Tis good.\n\nKING EDWARD:\nArthur set on his good-voi"
+}

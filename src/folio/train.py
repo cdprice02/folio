@@ -7,6 +7,7 @@ nats. Data stays on the CPU and each batch is moved to the model's device.
 
 import argparse
 import json
+import math
 import subprocess
 import time
 from dataclasses import asdict, dataclass
@@ -134,11 +135,21 @@ def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
 def learning_rate_at(step: int, config: Config) -> float:
     """Return the learning rate to use at `step` (counting from 0).
 
-    TODO(owner): linear warmup over `config.warmup_steps`, then cosine decay
-    to `min_lr_ratio * learning_rate` at `config.steps`. With the defaults
-    (no warmup, ratio 1.0) this must return `config.learning_rate` at every step.
+    The rate rises linearly from 0 to the peak over the warmup, so Adam's
+    first, noisy steps stay small. It then follows half a cosine down to
+    `min_lr_ratio * learning_rate` at step `steps`, and stays there after.
+    With the defaults (no warmup, ratio 1.0) it is constant.
     """
-    raise NotImplementedError
+    peak, warmup, steps = config.learning_rate, config.warmup_steps, config.steps
+    if warmup >= steps:
+        raise ValueError(f"warmup ({warmup}) must be shorter than the run ({steps})")
+    if step < warmup:
+        return peak * step / warmup
+
+    progress = min((step - warmup) / (steps - warmup), 1.0)
+    cosine = 0.5 * (1 + math.cos(math.pi * progress))
+    floor = config.min_lr_ratio * peak
+    return floor + (peak - floor) * cosine
 
 
 def _seeded(seed: int) -> torch.Generator:
@@ -179,6 +190,9 @@ def train(
     history = []
 
     for step in range(config.steps):
+        rate = learning_rate_at(step, config)
+        for group in optimizer.param_groups:
+            group["lr"] = rate
         if step % config.eval_interval == 0:
             history.append(_evaluate(model, train_data, val_data, config, step))
 

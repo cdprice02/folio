@@ -83,3 +83,44 @@ def test_stacks_the_configured_number_of_blocks(num_layers: int) -> None:
     assert len(blocks) == num_layers
     # Each block has weights of its own.
     assert len({id(block.norm1.weight) for block in blocks}) == num_layers
+
+
+def test_the_default_has_no_dropout(ids: torch.Tensor) -> None:
+    torch.manual_seed(0)
+    model = Transformer(CONFIG).train()
+    assert torch.equal(model(ids), model(ids))
+
+
+def test_dropout_adds_no_weights() -> None:
+    plain = Transformer(CONFIG).state_dict().keys()
+    assert Transformer(CONFIG, dropout=0.5).state_dict().keys() == plain
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+def test_dropout_acts_in_training_and_not_in_evaluation(ids: torch.Tensor) -> None:
+    torch.manual_seed(0)
+    model = Transformer(CONFIG, dropout=0.5)
+
+    model.train()
+    assert not torch.equal(model(ids), model(ids))
+
+    model.eval()
+    assert torch.equal(model(ids), model(ids))
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+def test_evaluation_outputs_do_not_depend_on_the_dropout(ids: torch.Tensor) -> None:
+    # Same weights, different dropout: evaluation must be unaffected, which is
+    # also what keeps the Rust forward pass valid.
+    torch.manual_seed(0)
+    plain = Transformer(CONFIG).eval()
+    torch.manual_seed(0)
+    dropped = Transformer(CONFIG, dropout=0.5).eval()
+    assert torch.equal(plain(ids), dropped(ids))
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+@pytest.mark.parametrize("dropout", [-0.1, 1.0, 1.5])
+def test_dropout_must_be_at_least_zero_and_below_one(dropout: float) -> None:
+    with pytest.raises(ValueError, match="dropout"):
+        Transformer(CONFIG, dropout=dropout)

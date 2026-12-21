@@ -10,6 +10,7 @@ from torch import Tensor
 from folio.export import load
 from folio.model import LanguageModel
 from folio.parity.fixture import DIRECTORY, INPUTS
+from folio.transformer import ModelConfig, Transformer
 
 ROOT = Path(__file__).parents[1]
 VOCAB_SIZE = 5
@@ -227,3 +228,37 @@ def test_stream_checks_its_arguments_when_the_first_token_is_requested() -> None
 
     with pytest.raises(ValueError, match="empty"):
         next(stream)
+
+
+def _dropout_model() -> Transformer:
+    torch.manual_seed(0)
+    config = ModelConfig(
+        vocab_size=5, context_length=6, embed_dim=8, num_heads=2, num_layers=2
+    )
+    return Transformer(config, dropout=0.5)
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+def test_generate_does_not_sample_with_dropout_on() -> None:
+    model = _dropout_model()
+    expected = model.eval().generate([0, 1], 20, temperature=0)
+
+    model.train()
+    assert model.generate([0, 1], 20, temperature=0) == expected
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+@pytest.mark.parametrize("training", [True, False])
+def test_generate_leaves_the_model_in_the_mode_it_found(training: bool) -> None:
+    model = _dropout_model().train(training)
+    model.generate([0, 1], 3, temperature=0)
+    assert model.training == training
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+def test_stream_does_not_sample_with_dropout_on() -> None:
+    model = _dropout_model()
+    expected = list(model.eval().stream([0, 1], 20, temperature=0))
+
+    model.train()
+    assert list(model.stream([0, 1], 20, temperature=0)) == expected

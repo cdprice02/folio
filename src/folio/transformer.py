@@ -80,7 +80,15 @@ class Transformer(LanguageModel):
     norm: nn.LayerNorm
     output: nn.Linear
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, config: ModelConfig, dropout: float = 0.0) -> None:
+        """Build the model; `dropout` is the share of activations zeroed in training.
+
+        TODO(owner): apply it to the embeddings, the attention weights and the
+        output of each attention and feed-forward branch, and raise `ValueError`
+        unless 0 <= dropout < 1. Dropout has no weights, so it must not change
+        the saved weights or the Rust forward pass (it is the identity in
+        evaluation mode).
+        """
         super().__init__(config.context_length)
 
         self.token_table = nn.Embedding(config.vocab_size, config.embed_dim)

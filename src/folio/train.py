@@ -47,6 +47,8 @@ class Config:
     # After warmup the rate follows half a cosine down to this share of the
     # peak at the last step. 1.0 keeps the rate constant.
     min_lr_ratio: float = 1.0
+    # The share of activations the model zeroes while training, never while scoring.
+    dropout: float = 0.0
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -114,6 +116,7 @@ def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
     if len(data) <= length:
         raise ValueError(f"need more than {length} tokens to score, got {len(data)}")
 
+    was_training = model.training
     model.eval()
 
     starts = torch.arange(0, len(data) - length, length)
@@ -127,7 +130,7 @@ def estimate_loss(model: nn.Module, data: Tensor, config: Config) -> float:
         loss = batch_loss(model, x.to(config.device), y.to(config.device))
         total += loss.item() * len(chunk)
 
-    model.train()
+    model.train(was_training)
 
     return total / len(starts)
 
@@ -263,6 +266,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--context-length", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument(
         "--min-lr-ratio",
@@ -294,6 +298,7 @@ def main() -> None:
         eval_batches=100,
         warmup_steps=args.warmup_steps,
         min_lr_ratio=args.min_lr_ratio,
+        dropout=args.dropout,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)
@@ -307,7 +312,7 @@ def main() -> None:
         num_heads=args.num_heads,
         num_layers=args.num_layers,
     )
-    model = Transformer(model_config)
+    model = Transformer(model_config, config.dropout)
     model.to(config.device)
 
     started = time.perf_counter()

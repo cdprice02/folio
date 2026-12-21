@@ -12,7 +12,7 @@ import torch
 from folio import train
 from folio.bigram import Bigram
 from folio.tokenizer import decode
-from folio.transformer import ModelConfig
+from folio.transformer import ModelConfig, Transformer
 
 VOCAB_SIZE = 5
 
@@ -255,6 +255,33 @@ def test_training_applies_the_schedule_to_the_optimizer(
     peak = config.learning_rate
     warmup = [peak * i / 4 for i in range(4)]
     assert rates == pytest.approx(warmup + [peak] * 4)
+
+
+def test_estimate_leaves_the_model_in_the_mode_it_found(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    for training in (True, False):
+        model = Bigram(VOCAB_SIZE).train(training)
+        train.estimate_loss(model, data, config)
+        assert model.training == training
+
+
+@pytest.mark.skip(reason="implement dropout in the transformer")
+def test_estimate_scores_without_dropout(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    torch.manual_seed(0)
+    model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
+    model = Transformer(model_config, dropout=0.5)
+
+    expected = train.estimate_loss(model.eval(), data, config)
+    model.train()
+    assert train.estimate_loss(model, data, config) == expected
+
+
+def test_dropout_defaults_to_none_and_can_be_chosen() -> None:
+    assert train.parse_args([]).dropout == 0.0
+    assert train.parse_args(["--dropout", "0.2"]).dropout == 0.2
 
 
 def test_schedule_options_default_to_a_constant_rate() -> None:

@@ -284,7 +284,6 @@ def test_dropout_defaults_to_none_and_can_be_chosen() -> None:
     assert train.parse_args(["--dropout", "0.2"]).dropout == 0.2
 
 
-CLIP = "implement gradient clipping in train"
 LIMIT = 0.2
 
 
@@ -306,7 +305,6 @@ def _gradient_norms(
     return norms
 
 
-@pytest.mark.skip(reason=CLIP)
 def test_clipping_bounds_the_gradient_norm_at_every_step(
     data: torch.Tensor, config: train.Config, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -337,7 +335,6 @@ def test_a_limit_above_every_norm_changes_nothing(
     )
 
 
-@pytest.mark.skip(reason=CLIP)
 @pytest.mark.parametrize("limit", [None, LIMIT])
 def test_history_records_the_norm_before_clipping(
     data: torch.Tensor,
@@ -345,23 +342,24 @@ def test_history_records_the_norm_before_clipping(
     monkeypatch: pytest.MonkeyPatch,
     limit: float | None,
 ) -> None:
-    every_step = dataclasses.replace(config, eval_interval=1, max_grad_norm=limit)
+    def fresh_model() -> Bigram:
+        torch.manual_seed(0)
+        return Bigram(VOCAB_SIZE)
+
+    one_step = dataclasses.replace(config, steps=1)
     first = _gradient_norms(
-        monkeypatch,
-        lambda: train.train(
-            Bigram(VOCAB_SIZE), data, data, dataclasses.replace(config, steps=1)
-        ),
+        monkeypatch, lambda: train.train(fresh_model(), data, data, one_step)
     )[0]
 
-    history = train.train(Bigram(VOCAB_SIZE), data, data, every_step)
+    every_step = dataclasses.replace(config, eval_interval=1, max_grad_norm=limit)
+    history = train.train(fresh_model(), data, data, every_step)
 
-    assert history[0].grad_norm == 0.0
+    assert history[0].peak_grad_norm == 0.0
     # The entry at step 1 covers step 0 alone, which clipping has not touched yet.
-    assert history[1].grad_norm == pytest.approx(first, rel=1e-4)
-    assert all(e.grad_norm > 0 for e in history[1:])
+    assert history[1].peak_grad_norm == pytest.approx(first, rel=1e-4)
+    assert all(e.peak_grad_norm > 0 for e in history[1:])
 
 
-@pytest.mark.skip(reason=CLIP)
 @pytest.mark.parametrize("limit", [0.0, -1.0])
 def test_the_limit_must_be_positive(
     data: torch.Tensor, config: train.Config, limit: float
@@ -397,8 +395,8 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5
     assert record["history"] == [
-        {"step": 0, "train_loss": 4.0, "val_loss": 4.1, "grad_norm": 0.0},
-        {"step": 200, "train_loss": 2.4, "val_loss": 2.5, "grad_norm": 0.0},
+        {"step": 0, "train_loss": 4.0, "val_loss": 4.1, "peak_grad_norm": 0.0},
+        {"step": 200, "train_loss": 2.4, "val_loss": 2.5, "peak_grad_norm": 0.0},
     ]
     assert record["seconds"] == 1.5
     assert record["parameters"] == 1234

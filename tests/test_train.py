@@ -374,7 +374,6 @@ def test_clipping_is_off_unless_asked_for() -> None:
     assert train.parse_args(["--max-grad-norm", "1.0"]).max_grad_norm == 1.0
 
 
-GROUPS = "implement train.parameter_groups"
 DECAY_CONFIG = ModelConfig(VOCAB_SIZE, 4, 8, 2, 1)
 
 
@@ -382,7 +381,6 @@ def _decay_config(config: train.Config, **changes: object) -> train.Config:
     return dataclasses.replace(config, weight_decay=0.1, **changes)  # type: ignore[arg-type]
 
 
-@pytest.mark.skip(reason=GROUPS)
 def test_by_default_one_group_holds_every_parameter(config: train.Config) -> None:
     model = Transformer(DECAY_CONFIG)
     (group,) = train.parameter_groups(model, _decay_config(config))
@@ -390,7 +388,6 @@ def test_by_default_one_group_holds_every_parameter(config: train.Config) -> Non
     assert {id(p) for p in group["params"]} == {id(p) for p in model.parameters()}
 
 
-@pytest.mark.skip(reason=GROUPS)
 def test_every_parameter_is_in_exactly_one_group(config: train.Config) -> None:
     model = Transformer(DECAY_CONFIG)
     groups = train.parameter_groups(
@@ -400,7 +397,6 @@ def test_every_parameter_is_in_exactly_one_group(config: train.Config) -> None:
     assert sorted(listed) == sorted(id(p) for p in model.parameters())
 
 
-@pytest.mark.skip(reason=GROUPS)
 def test_matrices_decay_and_biases_and_norms_do_not(config: train.Config) -> None:
     model = Transformer(DECAY_CONFIG)
     groups = train.parameter_groups(
@@ -412,6 +408,8 @@ def test_matrices_decay_and_biases_and_norms_do_not(config: train.Config) -> Non
         if any(p is q for g in groups if g["weight_decay"] > 0 for q in g["params"])
     }
     assert "output.weight" in decay
+    assert "token_table.weight" in decay
+    assert "position_table.weight" in decay
     assert "blocks.0.attention.project.weight" in decay
     assert "output.bias" not in decay
     assert "norm.weight" not in decay
@@ -419,7 +417,6 @@ def test_matrices_decay_and_biases_and_norms_do_not(config: train.Config) -> Non
     assert all(model.get_parameter(name).ndim >= 2 for name in decay)
 
 
-@pytest.mark.skip(reason="use parameter_groups and the betas in train")
 def test_training_gives_the_optimizer_the_groups_and_beta2(
     data: torch.Tensor, config: train.Config, monkeypatch: pytest.MonkeyPatch
 ) -> None:

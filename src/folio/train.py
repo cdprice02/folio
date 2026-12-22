@@ -60,8 +60,9 @@ class Config:
     # AdamW's decay and second-moment beta; the defaults are the library's.
     weight_decay: float = 0.01
     beta2: float = 0.999
-    # Decay only the weight matrices (parameters with two or more dimensions),
-    # not biases or LayerNorm parameters. Off decays every parameter.
+    # Decay only the parameters with two or more dimensions (weight matrices and
+    # embedding tables), not biases or LayerNorm parameters. Off decays every
+    # parameter.
     decay_matrices_only: bool = False
 
 
@@ -172,12 +173,22 @@ def learning_rate_at(step: int, config: Config) -> float:
 def parameter_groups(model: nn.Module, config: Config) -> list[dict[str, Any]]:
     """Split `model`'s parameters into the groups the optimizer is given.
 
-    TODO(owner): with `decay_matrices_only` off, one group of every parameter
-    with `config.weight_decay`. With it on, two groups: parameters with
-    `ndim >= 2` decay at `config.weight_decay`, the rest (biases and LayerNorm
-    parameters) at 0.0. Every parameter must be in exactly one group.
+    With `decay_matrices_only` off, every parameter is in one group that decays
+    at `config.weight_decay`. With it on, the parameters with two or more
+    dimensions decay and the rest (biases and LayerNorm parameters) do not.
+    The embedding tables have two dimensions, so they decay too, as in nanoGPT.
     """
-    raise NotImplementedError
+    parameters = list(model.parameters())
+    if not config.decay_matrices_only:
+        return [{"params": parameters, "weight_decay": config.weight_decay}]
+
+    matrices = [p for p in parameters if p.ndim >= 2]
+    others = [p for p in parameters if p.ndim < 2]
+    groups = [
+        {"params": matrices, "weight_decay": config.weight_decay},
+        {"params": others, "weight_decay": 0.0},
+    ]
+    return [group for group in groups if group["params"]]
 
 
 def _seeded(seed: int) -> torch.Generator:
@@ -223,7 +234,9 @@ def train(
     if config.max_grad_norm is not None and config.max_grad_norm <= 0:
         raise ValueError(f"max_grad_norm must be positive, got {config.max_grad_norm}")
 
-    optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
+    optimizer = torch.optim.AdamW(
+        parameter_groups(model, config), config.learning_rate, betas=(0.9, config.beta2)
+    )
     clip_norm = float("inf") if config.max_grad_norm is None else config.max_grad_norm
 
     train_gen = _seeded(config.seed)

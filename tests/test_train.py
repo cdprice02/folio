@@ -483,7 +483,7 @@ def test_run_record_holds_what_the_readme_lists(
     model_config = ModelConfig(VOCAB_SIZE, 4, 8, 2, 2)
     history = [train.Evaluation(0, 4.0, 4.1), train.Evaluation(200, 2.4, 2.5)]
     path = train.write_run(
-        config, model_config, history, 1.5, "sample\n", 1234, tmp_path
+        config, model_config, history, 1.5, "sample\n", 1234, 1.0, tmp_path
     )
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"]["steps"] == config.steps
@@ -498,6 +498,7 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["seconds"] == 1.5
     assert record["parameters"] == 1234
     assert record["evaluation"] == "fixed windows"
+    assert record["characters_per_token"] == 1.0
     tokens = config.steps * config.batch_size * config.context_length
     assert record["tokens_seen"] == tokens
     assert record["tokens_per_second"] == tokens / 1.5

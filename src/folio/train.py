@@ -284,6 +284,7 @@ def write_run(
     seconds: float,
     sample: str,
     parameters: int,
+    characters_per_token: float,
     directory: Path = Path("runs"),
 ) -> Path:
     """Write the record described in `runs/README.md` and return its path."""
@@ -303,6 +304,9 @@ def write_run(
         # Losses scored differently are not comparable; older records have no
         # such field and were scored on random windows.
         "evaluation": "fixed windows",
+        # Losses are per token; dividing by this gives loss per character,
+        # which stays comparable between tokenizers.
+        "characters_per_token": characters_per_token,
         "val_loss": history[-1].val_loss,
         "history": [asdict(evaluation) for evaluation in history],
         "seconds": seconds,
@@ -437,7 +441,10 @@ def main() -> None:
     sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
     print(sample)
     parameters = sum(p.numel() for p in model.parameters())
-    record_path = write_run(config, model_config, history, seconds, sample, parameters)
+    # One character per token; a subword tokenizer passes its own ratio.
+    record_path = write_run(
+        config, model_config, history, seconds, sample, parameters, 1.0
+    )
     if not args.no_export:
         export(model, model_config, vocabulary, record_path.with_suffix(""))
     print(f"run record: {record_path}")

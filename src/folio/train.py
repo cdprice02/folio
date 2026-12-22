@@ -13,6 +13,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -56,6 +57,12 @@ class Config:
     # Gradients are scaled down to this global norm before each update, or left
     # alone when `None`. Their size is recorded either way.
     max_grad_norm: float | None = None
+    # AdamW's decay and second-moment beta; the defaults are the library's.
+    weight_decay: float = 0.01
+    beta2: float = 0.999
+    # Decay only the weight matrices (parameters with two or more dimensions),
+    # not biases or LayerNorm parameters. Off decays every parameter.
+    decay_matrices_only: bool = False
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -160,6 +167,17 @@ def learning_rate_at(step: int, config: Config) -> float:
     cosine = 0.5 * (1 + math.cos(math.pi * progress))
     floor = config.min_lr_ratio * peak
     return floor + (peak - floor) * cosine
+
+
+def parameter_groups(model: nn.Module, config: Config) -> list[dict[str, Any]]:
+    """Split `model`'s parameters into the groups the optimizer is given.
+
+    TODO(owner): with `decay_matrices_only` off, one group of every parameter
+    with `config.weight_decay`. With it on, two groups: parameters with
+    `ndim >= 2` decay at `config.weight_decay`, the rest (biases and LayerNorm
+    parameters) at 0.0. Every parameter must be in exactly one group.
+    """
+    raise NotImplementedError
 
 
 def _seeded(seed: int) -> torch.Generator:
@@ -312,6 +330,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="clip gradients to this global norm; unset leaves them alone",
     )
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--beta2", type=float, default=0.999)
+    parser.add_argument(
+        "--decay-matrices-only",
+        action="store_true",
+        help="apply weight decay to weight matrices, not biases or LayerNorm",
+    )
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument(
         "--min-lr-ratio",
@@ -361,6 +386,9 @@ def main() -> None:
         min_lr_ratio=args.min_lr_ratio,
         dropout=args.dropout,
         max_grad_norm=args.max_grad_norm,
+        weight_decay=args.weight_decay,
+        beta2=args.beta2,
+        decay_matrices_only=args.decay_matrices_only,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

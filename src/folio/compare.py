@@ -7,12 +7,15 @@ standard deviation over seeds, the number to compare a difference against.
 """
 
 import argparse
+import dataclasses
 import json
 import statistics
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from folio.train import Config
 
 RUNS = Path("runs")
 # Settings that change from run to run without changing what was run.
@@ -61,8 +64,19 @@ def flatten(settings: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     return flat
 
 
+def _config_defaults() -> dict[str, Any]:
+    """The default of every `Config` field that has one."""
+    return {
+        field.name: field.default
+        for field in dataclasses.fields(Config)
+        if field.default is not dataclasses.MISSING
+    }
+
+
 def _settings(record: dict[str, Any]) -> dict[str, Any]:
-    config = {k: v for k, v in record["config"].items() if k not in SEED_FIELDS}
+    # A record from before a setting existed ran with that setting's default.
+    config = _config_defaults() | record["config"]
+    config = {k: v for k, v in config.items() if k not in SEED_FIELDS}
     return flatten(
         {
             "config": config,

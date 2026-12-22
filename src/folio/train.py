@@ -53,6 +53,9 @@ class Config:
     min_lr_ratio: float = 1.0
     # The share of activations the model zeroes while training, never while scoring.
     dropout: float = 0.0
+    # Gradients are scaled down to this global norm before each update, or left
+    # alone when `None`. Their size is recorded either way.
+    max_grad_norm: float | None = None
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -170,17 +173,25 @@ class Evaluation:
     step: int
     train_loss: float
     val_loss: float
+    # The largest gradient norm, before any clipping, over the steps since the
+    # previous evaluation; 0.0 at step 0, when there are none.
+    peak_grad_norm: float = 0.0
 
 
 def _evaluate(
-    model: nn.Module, train_data: Tensor, val_data: Tensor, config: Config, step: int
+    model: nn.Module,
+    train_data: Tensor,
+    val_data: Tensor,
+    config: Config,
+    step: int,
+    peak_grad_norm: float,
 ) -> Evaluation:
     """Score `model` on both splits and print the losses."""
     train_loss, val_loss = (
         estimate_loss(model, split, config) for split in (train_data, val_data)
     )
     print(f"step {step:>5}: train {train_loss:.4f}, val {val_loss:.4f}")
-    return Evaluation(step, train_loss, val_loss)
+    return Evaluation(step, train_loss, val_loss, peak_grad_norm)
 
 
 def train(
@@ -191,17 +202,25 @@ def train(
     The model is scored every `eval_interval` steps and once more after the
     last step, so the final entry holds its final validation loss.
     """
+    if config.max_grad_norm is not None and config.max_grad_norm <= 0:
+        raise ValueError(f"max_grad_norm must be positive, got {config.max_grad_norm}")
+
     optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
+    clip_norm = float("inf") if config.max_grad_norm is None else config.max_grad_norm
 
     train_gen = _seeded(config.seed)
     history = []
+    peak_grad_norm = 0.0
 
     for step in range(config.steps):
         rate = learning_rate_at(step, config)
         for group in optimizer.param_groups:
             group["lr"] = rate
         if step % config.eval_interval == 0:
-            history.append(_evaluate(model, train_data, val_data, config, step))
+            history.append(
+                _evaluate(model, train_data, val_data, config, step, peak_grad_norm)
+            )
+            peak_grad_norm = 0.0
 
         x, y = get_batch(
             train_data, config.batch_size, config.context_length, train_gen
@@ -211,9 +230,14 @@ def train(
         loss = batch_loss(model, x, y)
         optimizer.zero_grad()
         loss.backward()  # type: ignore[no-untyped-call]
+        # Returns the norm from before the gradients were scaled down.
+        step_grad_norm = nn.utils.clip_grad_norm_(model.parameters(), clip_norm)
+        peak_grad_norm = max(peak_grad_norm, float(step_grad_norm))
         optimizer.step()
 
-    history.append(_evaluate(model, train_data, val_data, config, config.steps))
+    history.append(
+        _evaluate(model, train_data, val_data, config, config.steps, peak_grad_norm)
+    )
     return history
 
 
@@ -282,6 +306,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--dropout", type=float, default=0.0)
+    parser.add_argument(
+        "--max-grad-norm",
+        type=float,
+        default=None,
+        help="clip gradients to this global norm; unset leaves them alone",
+    )
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument(
         "--min-lr-ratio",
@@ -330,6 +360,7 @@ def main() -> None:
         warmup_steps=args.warmup_steps,
         min_lr_ratio=args.min_lr_ratio,
         dropout=args.dropout,
+        max_grad_norm=args.max_grad_norm,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

@@ -60,6 +60,7 @@ mean over seeds minus the baseline mean of 1.3246; its noise is about 0.001.
 | warmup 150 steps, cosine decay to 10% of the peak | 5 | 1.3001 | 0.0010 | -0.0245 |
 | dropout 0.1 | 2 | 1.3297 | 0.0013 | +0.0051 |
 | schedule and dropout 0.1 | 5 | 1.3197 | 0.0014 | +0.0196 against the schedule alone |
+| schedule and clipping at 1.0 | 2 | 1.2966 | 0.0000 | -0.0035 against the schedule alone |
 
 With the schedule the train loss ends lower and the gap to validation is wider
 (about 0.074, against about 0.053 for the seed 42 run before it), which is what
@@ -71,3 +72,11 @@ not enough to overfit, so regularising only slows it. The train/val gap does
 shrink (about 0.04, against 0.074 for the schedule alone). Dropout is for runs
 that overfit, such as tiny Shakespeare in the nanoGPT comparison, so its default
 stays 0.
+
+Gradient clipping at 1.0 on top of the schedule helps a little. The largest
+norm per 300 steps of an unclipped schedule run (seed 1) was 1.98 for the first
+300 steps, then 0.50 falling to 0.34, so a limit of 1.0 only acts early, in
+the first few hundred steps. Seed for seed it gives 1.2966 against 1.3008 and 1.2966
+against 1.2994. That is about 0.0035 over two runs with a seed noise of about
+0.001, so it is a real but small gain at no cost in time. The unclipped run matches the schedule-only seed 1
+loss (1.3008), and a test pins that the option off changes no weight. Clipping stays off by default until the combined recipe.

@@ -1,0 +1,94 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "weight_decay": 0.1,
+    "beta2": 0.999,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "7f51f35e98ed4804de9f6f356c6d5f43112c7463",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2965784378834133,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7353049373239036,
+      "val_loss": 1.742919426896247
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5170230812281236,
+      "val_loss": 1.5319880297706328
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4276426091103696,
+      "val_loss": 1.4509516924937877
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3733590284983317,
+      "val_loss": 1.4039031043860184
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3357718642595768,
+      "val_loss": 1.3739681258557987
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.302099337961185,
+      "val_loss": 1.3474250219692845
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2737756330469436,
+      "val_loss": 1.3271409719598375
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2497243553857709,
+      "val_loss": 1.312969955161933
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2322186891302507,
+      "val_loss": 1.302317623963854
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2206916293908372,
+      "val_loss": 1.2965784378834133
+    }
+  ],
+  "seconds": 1493.9712462919997,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 16450.11579774178,
+  "sample": "\n\nELBOW:\nA vantage of the happier than enemy itself to?\n\nULYSSES:\nI will\nUpon our voice fit with poisons innocent\nAnd the hand by lately to th' moon?\nLook you, methinks I'll tryman you.\n\nARVIRAGUS:\nI come with you touch as your best.\n\nISABELLA:\n\"Caesar!\" By Jove, my friend, or rather, and the plain flow honest,\nman-water willings o'er even these quarters.\nThough a wooden, though I am Rome discover,\nAs doth the sea had put the marching bold,\nAnd be remain with thy sword and son then,\nLord Saturnin"
+}

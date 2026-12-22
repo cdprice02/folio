@@ -1,8 +1,9 @@
 """Train the transformer on the complete works and record the run.
 
 Run with `python -m folio.train` from the repository root; `--help` lists the
-model sizes you can choose. Losses are mean cross-entropy per character, in
-nats. Data stays on the CPU and each batch is moved to the model's device.
+model sizes you can choose. Losses are mean cross-entropy per token, in nats;
+`folio.compare` also shows them per character. Data stays on the CPU and each
+batch is moved to the model's device.
 """
 
 import argparse
@@ -19,8 +20,9 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
+from folio.bpe import BYTE_TOKENS, BytePairTokenizer, train_merges
 from folio.export import export
-from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
+from folio.tokenizer import CharacterTokenizer, Tokenizer, build_vocabulary
 from folio.transformer import ModelConfig, Transformer
 
 # The leading share of the text used for training; the rest is held out.
@@ -47,6 +49,9 @@ class Config:
     eval_batches: int
     # Held-out text in its own file, or `None` to hold out the end of `data_path`.
     val_path: Path | None = None
+    # The tokens of a byte-pair vocabulary (256 bytes plus merges), or `None`
+    # for one token per character.
+    vocab_size: int | None = None
     # The rate rises linearly from 0 to `learning_rate` over this many steps.
     warmup_steps: int = 0
     # After warmup the rate follows half a cosine down to this share of the
@@ -66,29 +71,47 @@ class Config:
     decay_matrices_only: bool = False
 
 
-def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
-    """Return the file at `path` as token IDs."""
-    return torch.tensor(encode(path.read_text(encoding="utf-8"), vocabulary))
-
-
 def load_data(
-    data_path: Path, val_path: Path | None = None
-) -> tuple[Vocabulary, Tensor, Tensor]:
-    """Return the vocabulary and the training and validation token IDs.
+    data_path: Path, val_path: Path | None = None, vocab_size: int | None = None
+) -> tuple[Tokenizer, Tensor, Tensor]:
+    """Return the tokenizer and the training and validation token IDs.
 
     With a `val_path`, the two files are the splits. Without one, the first
-    `TRAIN_FRACTION` of `data_path` trains and the rest is held out. The
-    vocabulary covers every file read, so a character that only the validation
-    text uses still encodes.
-    """
-    paths = [p for p in [data_path, val_path] if p is not None]
-    vocabulary = build_vocabulary(paths)
+    `TRAIN_FRACTION` of `data_path` trains and the rest is held out.
 
-    ids = _encode_file(data_path, vocabulary)
+    Without a `vocab_size` the tokenizer is characters, and its vocabulary
+    covers every file read, so a character that only the validation text uses
+    still encodes. With one, it is byte-pair encoding with that many tokens
+    (256 bytes plus merges), learned from the training text alone so that
+    nothing is learned from the validation text.
+    """
+    text = data_path.read_text(encoding="utf-8")
     if val_path is None:
-        cut = int(len(ids) * TRAIN_FRACTION)
-        return vocabulary, ids[:cut], ids[cut:]
-    return vocabulary, ids, _encode_file(val_path, vocabulary)
+        cut = int(len(text) * TRAIN_FRACTION)
+        train_text, val_text = text[:cut], text[cut:]
+    else:
+        train_text, val_text = text, val_path.read_text(encoding="utf-8")
+
+    tokenizer: Tokenizer
+    if vocab_size is None:
+        paths = [p for p in [data_path, val_path] if p is not None]
+        tokenizer = CharacterTokenizer(build_vocabulary(paths))
+    elif vocab_size < BYTE_TOKENS:
+        raise ValueError(f"vocab_size must be at least {BYTE_TOKENS}, the bytes")
+    else:
+        tokenizer = BytePairTokenizer(
+            train_merges(train_text, vocab_size - BYTE_TOKENS)
+        )
+    return (
+        tokenizer,
+        torch.tensor(tokenizer.encode(train_text)),
+        torch.tensor(tokenizer.encode(val_text)),
+    )
+
+
+def measure_characters_per_token(tokenizer: Tokenizer, ids: Tensor) -> float:
+    """Return how many characters of text each token in `ids` stands for."""
+    return len(tokenizer.decode(ids.tolist())) / len(ids)
 
 
 def _windows(
@@ -349,6 +372,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--val-data", type=Path, help="validation text, used with --data"
     )
+    parser.add_argument(
+        "--vocab-size",
+        type=int,
+        help="byte-pair vocabulary size, at least 256; without it, one token "
+        "per character",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--dropout", type=float, default=0.0)
@@ -403,6 +432,7 @@ def main() -> None:
     config = Config(
         data_path=data_path,
         val_path=val_path,
+        vocab_size=args.vocab_size,
         seed=args.seed,
         device="mps",
         batch_size=args.batch_size,
@@ -422,10 +452,12 @@ def main() -> None:
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)
 
-    vocabulary, train_data, val_data = load_data(config.data_path, config.val_path)
+    tokenizer, train_data, val_data = load_data(
+        config.data_path, config.val_path, config.vocab_size
+    )
 
     model_config = ModelConfig(
-        vocab_size=len(vocabulary),
+        vocab_size=len(tokenizer),
         context_length=config.context_length,
         embed_dim=args.embed_dim,
         num_heads=args.num_heads,
@@ -438,15 +470,21 @@ def main() -> None:
     history = train(model, train_data, val_data, config)
     seconds = time.perf_counter() - started
 
-    sample = decode(model.generate(encode("\n", vocabulary), 500), vocabulary)
+    ids = model.generate(tokenizer.encode("\n"), 500)
+    sample = "".join(tokenizer.decode_stream(ids))
     print(sample)
     parameters = sum(p.numel() for p in model.parameters())
-    # One character per token; a subword tokenizer passes its own ratio.
     record_path = write_run(
-        config, model_config, history, seconds, sample, parameters, 1.0
+        config,
+        model_config,
+        history,
+        seconds,
+        sample,
+        parameters,
+        measure_characters_per_token(tokenizer, val_data),
     )
     if not args.no_export:
-        export(model, model_config, vocabulary, record_path.with_suffix(""))
+        export(model, model_config, tokenizer, record_path.with_suffix(""))
     print(f"run record: {record_path}")
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from folio import data
-from folio.tokenizer import Vocabulary, build_vocabulary, decode, encode
+from folio.tokenizer import CharacterTokenizer, Vocabulary, build_vocabulary
 
 CORPUS = Path(__file__).parents[1] / "data" / "shakespeare"
 SOURCE = CORPUS / "pg100.txt"
@@ -44,6 +44,6 @@ def test_saved_vocabulary_matches_the_splits() -> None:
 @pytest.mark.parametrize("path", SPLITS, ids=lambda path: path.name)
 def test_split_round_trips(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    vocabulary = Vocabulary.load(VOCABULARY)
-    matches = decode(encode(text, vocabulary), vocabulary) == text
+    tokenizer = CharacterTokenizer(Vocabulary.load(VOCABULARY))
+    matches = tokenizer.decode(tokenizer.encode(text)) == text
     assert matches

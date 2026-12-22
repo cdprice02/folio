@@ -11,9 +11,13 @@ import itertools
 import json
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from dataclasses import dataclass
 from enum import Enum, auto
+from functools import cached_property
 from pathlib import Path
 from typing import NamedTuple
+
+from folio.tokenizer import Tokenizer
 
 BYTE_TOKENS = 256
 
@@ -240,69 +244,80 @@ def train_merges(text: str, count: int) -> list[Merge]:
     return merges
 
 
-def _merge_ranks(merges: list[Merge]) -> dict[Merge, int]:
-    """Map each merged pair to the position at which it was learned.
+@dataclass(frozen=True)
+class BytePairTokenizer(Tokenizer):
+    """The merges learned from a text: bytes, then one token per merge.
 
-    A pair listed twice keeps its first position: the first merge has already
-    removed every occurrence, so the second can never apply.
+    `merges` must be valid (see `check_merges`); `load_merges` checks them.
     """
-    ranks: dict[Merge, int] = {}
-    for rank, pair in enumerate(merges):
-        ranks.setdefault(pair, rank)
-    return ranks
 
+    merges: list[Merge]
 
-def _encode_piece(piece: str, ranks: dict[Merge, int]) -> list[int]:
-    """Return the tokens of one piece, merging the earliest-learned pair first.
+    def __len__(self) -> int:
+        """Return the number of tokens: the bytes plus one per merge."""
+        return BYTE_TOKENS + len(self.merges)
 
-    This is the same as applying every merge in the order it was learned: merge
-    `j` joins only tokens below `256 + j`, so a later merge never creates a
-    pair that an earlier one needs.
-    """
-    tokens = piece_tokens(piece)
-    while True:
-        best = min(
-            (pair for pair in _pairs_in(tokens) if pair in ranks),
-            key=lambda pair: ranks[pair],
-            default=None,
-        )
-        if best is None:
-            return tokens
-        tokens = merge_pair(tokens, best, BYTE_TOKENS + ranks[best])
+    @cached_property
+    def _ranks(self) -> dict[Merge, int]:
+        """Map each merged pair to the position at which it was learned.
 
+        A pair listed twice keeps its first position: the first merge has
+        already removed every occurrence, so the second can never apply.
+        """
+        ranks: dict[Merge, int] = {}
+        for rank, pair in enumerate(self.merges):
+            ranks.setdefault(pair, rank)
+        return ranks
 
-def encode(text: str, merges: list[Merge]) -> list[int]:
-    """Return the token ids for `text`, given valid `merges`.
+    @cached_property
+    def _byte_table(self) -> list[bytes]:
+        """The bytes each token id stands for, indexed by id."""
+        table = [bytes([i]) for i in range(BYTE_TOKENS)]
+        for left, right in self.merges:
+            table.append(table[left] + table[right])
+        return table
 
-    Each piece of `pretokenize(text)` is encoded alone, so no merge crosses a
-    piece. Pieces repeat constantly, so each distinct piece is encoded once and
-    its tokens are reused.
-    """
-    ranks = _merge_ranks(merges)
-    encoded: dict[str, list[int]] = {}
-    ids: list[int] = []
-    for piece in pretokenize(text):
-        if piece not in encoded:
-            encoded[piece] = _encode_piece(piece, ranks)
-        ids.extend(encoded[piece])
-    return ids
+    def _encode_piece(self, piece: str) -> list[int]:
+        """Return the tokens of one piece, merging the earliest-learned pair first.
 
-
-def decode(ids: list[int], merges: list[Merge]) -> str:
-    """Return the text for `ids`, given valid `merges`.
-
-    Raises `ValueError` for an id outside the vocabulary, and for ids that end
-    inside a multi-byte character, which is not yet text.
-    """
-    table = [bytes([i]) for i in range(BYTE_TOKENS)]
-    for left, right in merges:
-        table.append(table[left] + table[right])
-    for token_id in ids:
-        if not 0 <= token_id < len(table):
-            raise ValueError(
-                f"id {token_id} is outside the vocabulary of {len(table)} tokens"
+        This is the same as applying every merge in the order it was learned:
+        merge `j` joins only tokens below `256 + j`, so a later merge never
+        creates a pair that an earlier one needs.
+        """
+        ranks = self._ranks
+        tokens = piece_tokens(piece)
+        while True:
+            best = min(
+                (pair for pair in _pairs_in(tokens) if pair in ranks),
+                key=lambda pair: ranks[pair],
+                default=None,
             )
-    return b"".join(table[i] for i in ids).decode("utf-8")
+            if best is None:
+                return tokens
+            tokens = merge_pair(tokens, best, BYTE_TOKENS + ranks[best])
+
+    def encode(self, text: str) -> list[int]:
+        """Return the token ids for `text`.
+
+        Each piece of `pretokenize(text)` is encoded alone, so no merge crosses
+        a piece. Pieces repeat constantly, so each distinct piece is encoded
+        once and its tokens are reused.
+        """
+        encoded: dict[str, list[int]] = {}
+        ids: list[int] = []
+        for piece in pretokenize(text):
+            if piece not in encoded:
+                encoded[piece] = self._encode_piece(piece)
+            ids.extend(encoded[piece])
+        return ids
+
+    def token_bytes(self, token: int) -> bytes:
+        """Return the bytes `token` stands for, raising `ValueError` if none."""
+        if not 0 <= token < len(self._byte_table):
+            raise ValueError(
+                f"id {token} is outside the vocabulary of {len(self)} tokens"
+            )
+        return self._byte_table[token]
 
 
 def save_merges(merges: list[Merge], path: Path | str) -> None:

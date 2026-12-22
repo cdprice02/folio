@@ -12,7 +12,7 @@ import torch
 
 from folio import train
 from folio.bigram import Bigram
-from folio.tokenizer import decode
+from folio.bpe import BytePairTokenizer
 from folio.transformer import ModelConfig, Transformer
 
 VOCAB_SIZE = 5
@@ -49,22 +49,62 @@ def test_one_file_is_split_at_the_train_fraction(tmp_path: Path) -> None:
     text = "abcab" * 40
     path = _write(tmp_path / "all.txt", text)
 
-    vocabulary, train_data, val_data = train.load_data(path)
+    tokenizer, train_data, val_data = train.load_data(path)
 
     cut = int(len(text) * train.TRAIN_FRACTION)
     assert len(train_data) == cut
     assert len(val_data) == len(text) - cut
-    assert decode(torch.cat((train_data, val_data)).tolist(), vocabulary) == text
+    assert tokenizer.decode(torch.cat((train_data, val_data)).tolist()) == text
 
 
 def test_two_files_are_the_two_splits(tmp_path: Path) -> None:
     train_path = _write(tmp_path / "train.txt", "abab" * 10)
     val_path = _write(tmp_path / "val.txt", "baba" * 3)
 
-    vocabulary, train_data, val_data = train.load_data(train_path, val_path)
+    tokenizer, train_data, val_data = train.load_data(train_path, val_path)
 
-    assert decode(train_data.tolist(), vocabulary) == "abab" * 10
-    assert decode(val_data.tolist(), vocabulary) == "baba" * 3
+    assert tokenizer.decode(train_data.tolist()) == "abab" * 10
+    assert tokenizer.decode(val_data.tolist()) == "baba" * 3
+
+
+def test_a_vocab_size_selects_byte_pair_encoding(tmp_path: Path) -> None:
+    train_path = _write(tmp_path / "train.txt", "abab " * 20)
+    val_path = _write(tmp_path / "val.txt", "abab cdcd")
+
+    tokenizer, train_data, val_data = train.load_data(train_path, val_path, 258)
+
+    assert len(tokenizer) == 258
+    assert tokenizer.decode(train_data.tolist()) == "abab " * 20
+    assert tokenizer.decode(val_data.tolist()) == "abab cdcd"
+    assert len(train_data) < len("abab " * 20)
+
+
+def test_merges_are_learned_from_the_training_text_only(tmp_path: Path) -> None:
+    # "cd" is the most common pair in the validation text and absent from training.
+    train_path = _write(tmp_path / "train.txt", "ab " * 10)
+    val_path = _write(tmp_path / "val.txt", "cd " * 30)
+
+    tokenizer, _, _ = train.load_data(train_path, val_path, 257)
+
+    assert isinstance(tokenizer, BytePairTokenizer)
+    assert tokenizer.merges == [(97, 98)]
+
+
+def test_a_vocab_size_below_the_bytes_is_rejected(tmp_path: Path) -> None:
+    path = _write(tmp_path / "all.txt", "abab" * 10)
+    with pytest.raises(ValueError, match="256"):
+        train.load_data(path, vocab_size=255)
+
+
+def test_characters_per_token_counts_the_text_a_token_stands_for(
+    tmp_path: Path,
+) -> None:
+    path = _write(tmp_path / "all.txt", "abab " * 40)
+    characters, _, val = train.load_data(path)
+    merged, _, merged_val = train.load_data(path, vocab_size=260)
+
+    assert train.measure_characters_per_token(characters, val) == 1.0
+    assert train.measure_characters_per_token(merged, merged_val) > 1.0
 
 
 def test_a_character_only_the_validation_file_uses_is_in_the_vocabulary(
@@ -73,10 +113,10 @@ def test_a_character_only_the_validation_file_uses_is_in_the_vocabulary(
     train_path = _write(tmp_path / "train.txt", "abab")
     val_path = _write(tmp_path / "val.txt", "abz")
 
-    vocabulary, _, val_data = train.load_data(train_path, val_path)
+    tokenizer, _, val_data = train.load_data(train_path, val_path)
 
-    assert decode(val_data.tolist(), vocabulary) == "abz"
-    assert len(vocabulary) == 3
+    assert tokenizer.decode(val_data.tolist()) == "abz"
+    assert len(tokenizer) == 3
 
 
 def test_both_files_share_one_set_of_ids(tmp_path: Path) -> None:

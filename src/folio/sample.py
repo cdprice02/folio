@@ -11,7 +11,6 @@ from pathlib import Path
 import torch
 
 from folio.export import load
-from folio.tokenizer import decode, encode
 
 PROMPT = "ROMEO:\n"
 # About a whole play at roughly 250 characters a second for the 10M model.
@@ -44,19 +43,20 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    model, _, vocabulary = load(args.directory)
-    ids = encode(args.prompt, vocabulary)
-    stop = None if args.no_stop or not args.stop else encode(args.stop, vocabulary)
+    model, _, tokenizer = load(args.directory)
+    ids = tokenizer.encode(args.prompt)
+    stop = None if args.no_stop or not args.stop else tokenizer.encode(args.stop)
 
     print(args.prompt, end="", flush=True)
-    for token in model.stream(
+    tokens = model.stream(
         ids,
         args.tokens,
         temperature=args.temperature,
         stop=stop,
         generator=torch.Generator().manual_seed(args.seed),
-    ):
-        print(decode([token], vocabulary), end="", flush=True)
+    )
+    for text in tokenizer.decode_stream(tokens):
+        print(text, end="", flush=True)
     print()
 
 

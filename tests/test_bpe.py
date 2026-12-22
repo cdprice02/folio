@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 
 from folio import bpe
+from folio.bpe import BytePairTokenizer
 
+BYTES_ONLY = BytePairTokenizer([])
+E_ACUTE = "\N{LATIN SMALL LETTER E WITH ACUTE}"
 TEXT = "ROMEO:\nO, she doth teach the torches!\n\nJULIET:\nAy me, caf\N{LATIN SMALL LETTER E WITH ACUTE}."
 
 
@@ -161,16 +164,20 @@ def test_training_matches_a_recount_on_real_looking_text() -> None:
 
 
 def test_without_merges_text_is_its_utf8_bytes() -> None:
-    assert bpe.encode("h\N{LATIN SMALL LETTER E WITH ACUTE}", []) == [104, 195, 169]
+    assert BytePairTokenizer([]).encode("h\N{LATIN SMALL LETTER E WITH ACUTE}") == [
+        104,
+        195,
+        169,
+    ]
 
 
 def test_merges_apply_in_the_order_they_were_learned() -> None:
-    assert bpe.encode("abc", [(97, 98), (256, 99)]) == [257]
-    assert bpe.encode("abc", [(98, 99), (97, 98)]) == [97, 256]
+    assert BytePairTokenizer([(97, 98), (256, 99)]).encode("abc") == [257]
+    assert BytePairTokenizer([(98, 99), (97, 98)]).encode("abc") == [97, 256]
 
 
 def test_a_merge_does_not_cross_a_piece() -> None:
-    assert 256 not in bpe.encode("ab ba", [(98, 32)])
+    assert 256 not in BytePairTokenizer([(98, 32)]).encode("ab ba")
 
 
 def _slow_encode(text: str, merges: list[bpe.Merge]) -> list[int]:
@@ -192,11 +199,11 @@ def test_encoding_matches_applying_every_merge_in_order(seed: int) -> None:
     other = "".join(rng.choice(alphabet) for _ in range(300))
     merges = bpe.train_merges(train, 25)
     for text in (train, other):
-        assert bpe.encode(text, merges) == _slow_encode(text, merges)
+        assert BytePairTokenizer(merges).encode(text) == _slow_encode(text, merges)
 
 
 def test_a_repeated_merge_is_ignored() -> None:
-    assert bpe.encode("abab", [(97, 98), (97, 98)]) == [256, 256]
+    assert BytePairTokenizer([(97, 98), (97, 98)]).encode("abab") == [256, 256]
 
 
 @pytest.mark.parametrize(
@@ -204,23 +211,60 @@ def test_a_repeated_merge_is_ignored() -> None:
 )
 def test_any_text_round_trips(text: str) -> None:
     merges = bpe.train_merges(TEXT * 5, 30)
-    assert bpe.decode(bpe.encode(text, merges), merges) == text
+    tokenizer = BytePairTokenizer(merges)
+    assert tokenizer.decode(tokenizer.encode(text)) == text
 
 
 def test_more_merges_mean_fewer_tokens() -> None:
     text = TEXT * 20
-    sizes = [len(bpe.encode(text, bpe.train_merges(text, n))) for n in (0, 10, 40)]
+    sizes = [
+        len(BytePairTokenizer(bpe.train_merges(text, n)).encode(text))
+        for n in (0, 10, 40)
+    ]
     assert sizes[0] == len(text.encode()) > sizes[1] > sizes[2]
 
 
 def test_decoding_rejects_an_id_outside_the_vocabulary() -> None:
     with pytest.raises(ValueError, match="300"):
-        bpe.decode([300], [(97, 98)])
+        BytePairTokenizer([(97, 98)]).decode([300])
     with pytest.raises(ValueError, match="-1"):
-        bpe.decode([-1], [])
+        BYTES_ONLY.decode([-1])
 
 
 def test_decoding_rejects_ids_that_end_inside_a_character() -> None:
-    assert bpe.decode([195, 169], []) == "\N{LATIN SMALL LETTER E WITH ACUTE}"
+    assert BYTES_ONLY.decode([195, 169]) == "\N{LATIN SMALL LETTER E WITH ACUTE}"
     with pytest.raises(ValueError, match="utf-8"):
-        bpe.decode([195], [])
+        BYTES_ONLY.decode([195])
+
+
+def test_a_stream_holds_a_character_until_its_last_byte() -> None:
+    # 195 alone is half of an e-acute, so nothing is yielded for it.
+    assert list(BYTES_ONLY.decode_stream([97, 195, 169, 98])) == ["a", E_ACUTE, "b"]
+
+
+def test_a_stream_replaces_bytes_that_cannot_be_text() -> None:
+    # 169 is a continuation byte with nothing to continue.
+    text = "".join(BYTES_ONLY.decode_stream([169, 169, 97]))
+    assert text == "\N{REPLACEMENT CHARACTER}" * 2 + "a"
+
+
+def test_a_stream_ending_inside_a_character_ends_with_a_replacement() -> None:
+    assert "".join(BYTES_ONLY.decode_stream([97, 195])) == "a\N{REPLACEMENT CHARACTER}"
+
+
+def test_a_token_that_ends_inside_a_character_streams_whole() -> None:
+    # Token 256 is "a" plus the first byte of e-acute; 169 finishes the character.
+    stream = BytePairTokenizer([(97, 195)]).decode_stream([256, 169])
+    assert list(stream) == ["a", E_ACUTE]
+
+
+def test_a_stream_agrees_with_decode_on_valid_text() -> None:
+    merges = bpe.train_merges(TEXT, 20)
+    tokenizer = BytePairTokenizer(merges)
+    ids = tokenizer.encode(TEXT)
+    assert "".join(tokenizer.decode_stream(ids)) == tokenizer.decode(ids) == TEXT
+
+
+def test_a_stream_rejects_an_id_outside_the_vocabulary() -> None:
+    with pytest.raises(ValueError, match="300"):
+        list(BYTES_ONLY.decode_stream([97, 300]))

@@ -316,8 +316,19 @@ def write_run(
     return path
 
 
+def _clip_limit(text: str) -> float | None:
+    """Read `--max-grad-norm`: a positive number, or "none" to leave gradients alone."""
+    return None if text.lower() == "none" else float(text)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Read the model sizes to train; the defaults are the original small model."""
+    """Read the options to train with.
+
+    The model defaults are the original small model. The training defaults are
+    the recipe measured in `runs/README.md`; `Config`'s own defaults stay the
+    old neutral values, because `folio.compare` reads them for records written
+    before those fields existed.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--embed-dim", type=int, default=128)
     parser.add_argument("--num-heads", type=int, default=4)
@@ -339,22 +350,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument(
         "--max-grad-norm",
-        type=float,
-        default=None,
-        help="clip gradients to this global norm; unset leaves them alone",
+        type=_clip_limit,
+        default=1.0,
+        help='clip gradients to this global norm; "none" leaves them alone',
     )
-    parser.add_argument("--weight-decay", type=float, default=0.01)
-    parser.add_argument("--beta2", type=float, default=0.999)
+    parser.add_argument("--weight-decay", type=float, default=0.1)
+    parser.add_argument("--beta2", type=float, default=0.99)
     parser.add_argument(
         "--decay-matrices-only",
-        action="store_true",
-        help="apply weight decay to weight matrices, not biases or LayerNorm",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="decay weight matrices and embeddings, not biases or LayerNorm",
     )
-    parser.add_argument("--warmup-steps", type=int, default=0)
+    parser.add_argument("--warmup-steps", type=int, default=150)
     parser.add_argument(
         "--min-lr-ratio",
         type=float,
-        default=1.0,
+        default=0.1,
         help="share of the peak rate left at the last step; 1.0 is constant",
     )
     parser.add_argument(

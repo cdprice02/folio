@@ -369,9 +369,9 @@ def test_the_limit_must_be_positive(
         train.train(Bigram(VOCAB_SIZE), data, data, bad)
 
 
-def test_clipping_is_off_unless_asked_for() -> None:
-    assert train.parse_args([]).max_grad_norm is None
-    assert train.parse_args(["--max-grad-norm", "1.0"]).max_grad_norm == 1.0
+def test_clipping_can_be_chosen_or_turned_off() -> None:
+    assert train.parse_args(["--max-grad-norm", "0.5"]).max_grad_norm == 0.5
+    assert train.parse_args(["--max-grad-norm", "none"]).max_grad_norm is None
 
 
 DECAY_CONFIG = ModelConfig(VOCAB_SIZE, 4, 8, 2, 1)
@@ -437,8 +437,29 @@ def test_training_gives_the_optimizer_the_groups_and_beta2(
     assert {beta2 for _, beta2 in seen} == {0.95}
 
 
-def test_decay_options_default_to_what_adamw_does() -> None:
+def test_options_default_to_the_recipe_in_the_runs_readme() -> None:
     args = train.parse_args([])
+    assert args.warmup_steps == 150
+    assert args.min_lr_ratio == 0.1
+    assert args.max_grad_norm == 1.0
+    assert args.weight_decay == 0.1
+    assert args.beta2 == 0.99
+    assert args.decay_matrices_only is True
+    assert args.dropout == 0.0
+
+
+def test_every_recipe_option_can_be_turned_off() -> None:
+    args = train.parse_args(
+        [
+            "--warmup-steps", "0",
+            "--min-lr-ratio", "1.0",
+            "--max-grad-norm", "none",
+            "--weight-decay", "0.01",
+            "--beta2", "0.999",
+            "--no-decay-matrices-only",
+        ]
+    )  # fmt: skip
+    assert (args.warmup_steps, args.min_lr_ratio, args.max_grad_norm) == (0, 1.0, None)
     assert (args.weight_decay, args.beta2, args.decay_matrices_only) == (
         0.01,
         0.999,
@@ -446,10 +467,14 @@ def test_decay_options_default_to_what_adamw_does() -> None:
     )
 
 
-def test_schedule_options_default_to_a_constant_rate() -> None:
-    args = train.parse_args([])
-    assert args.warmup_steps == 0
-    assert args.min_lr_ratio == 1.0
+def test_config_defaults_stay_what_records_from_before_each_field_ran_with() -> None:
+    config = {field.name: field.default for field in dataclasses.fields(train.Config)}
+    assert config["warmup_steps"] == 0
+    assert config["min_lr_ratio"] == 1.0
+    assert config["max_grad_norm"] is None
+    assert config["weight_decay"] == 0.01
+    assert config["beta2"] == 0.999
+    assert config["decay_matrices_only"] is False
 
 
 def test_run_record_holds_what_the_readme_lists(

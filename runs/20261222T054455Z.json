@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2890098033071868,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7234906431566839,
+      "val_loss": 1.7294948412802014,
+      "peak_grad_norm": 2.024956464767456
+    },
+    {
+      "step": 600,
+      "train_loss": 1.4987571614867627,
+      "val_loss": 1.5163338318082478,
+      "peak_grad_norm": 0.5560258626937866
+    },
+    {
+      "step": 900,
+      "train_loss": 1.412511217820289,
+      "val_loss": 1.438181431491015,
+      "peak_grad_norm": 0.45491549372673035
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3586993531913722,
+      "val_loss": 1.3913244071369606,
+      "peak_grad_norm": 0.40182065963745117
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3198431084795696,
+      "val_loss": 1.3616775531255807,
+      "peak_grad_norm": 0.36312609910964966
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2857247777962966,
+      "val_loss": 1.334365795393025,
+      "peak_grad_norm": 0.3774397671222687
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.256933201856191,
+      "val_loss": 1.316193852074679,
+      "peak_grad_norm": 0.33951741456985474
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.23343917179883,
+      "val_loss": 1.3021892594040883,
+      "peak_grad_norm": 0.33900609612464905
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2153270569381782,
+      "val_loss": 1.2930034889951239,
+      "peak_grad_norm": 0.33744505047798157
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2049423079718957,
+      "val_loss": 1.2890098033071868,
+      "peak_grad_norm": 0.3348909914493561
+    }
+  ],
+  "seconds": 1331.5130132500199,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18457.198506842782,
+  "sample": "\n\nELBOW:\nA vanitable insultian mark your hateful right?\n\nULYSSES:\nI think, there's one deposed.\n\nBARNARDINE:\nA little time, and to the people;\nAnd the judgment we better than comes to part of the King:\nI command thee will by look she live to all\nThe fits thus fat play and thou ran'st sake one unwillingly\nIn wrongs and lawful bosoms made to thee.\n\nOLIVIA:\nPardon!\n\nPAGE:\nWhy, why, I'll make thee stream in valour seek to put this wring.\n\nSICITIZEN:\nMy good comfortable sport\u2014\n\nARVIRAGUS:\nMy liege!\n\nA"
+}

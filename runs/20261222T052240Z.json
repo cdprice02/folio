@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2896627116032526,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7263105157483454,
+      "val_loss": 1.7345902765904073,
+      "peak_grad_norm": 1.9805090427398682
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5057251140031065,
+      "val_loss": 1.5231930827076232,
+      "peak_grad_norm": 0.5150982737541199
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4170130950002489,
+      "val_loss": 1.4409546882079283,
+      "peak_grad_norm": 0.4310057461261749
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.364215409141892,
+      "val_loss": 1.3961964687119788,
+      "peak_grad_norm": 0.4116033613681793
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3264432748804893,
+      "val_loss": 1.363041204364739,
+      "peak_grad_norm": 0.3981066048145294
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2929987397835723,
+      "val_loss": 1.337836560211821,
+      "peak_grad_norm": 0.36574074625968933
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2652972754208807,
+      "val_loss": 1.318214017082701,
+      "peak_grad_norm": 0.35139864683151245
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2413717204639259,
+      "val_loss": 1.3032738910299457,
+      "peak_grad_norm": 0.3438307046890259
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2242775688326455,
+      "val_loss": 1.2941617877568115,
+      "peak_grad_norm": 0.3418881297111511
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2140191737660009,
+      "val_loss": 1.2896627116032526,
+      "peak_grad_norm": 0.3345969617366791
+    }
+  ],
+  "seconds": 1345.5618426670553,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18264.489390757095,
+  "sample": "\nDo I kn: thank thee a; if too thy other ears,\nAnd was as dear to learn to our compcorney.\nLove nothis bowl; it will be not true.\nOne hath slept the devil of man,\nThis dulcension hates clap plead to him and your maid,\nAnd yet of your Dromio here for his own,\nHe that theres more thread, with our seven\nHave misdoubted friends and contending.\n\nGRATIANO:\nSister, the law, whore?\n\nFIRST GUARD:\nThey\nCould not that make a flesh word mightst have discorded and hath, but this he found, which\nbut I shall ha"
+}

@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2890785246028145,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.493478698351411,
+      "val_loss": 4.494115325047658,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7297566415602383,
+      "val_loss": 1.7382530233540685,
+      "peak_grad_norm": 2.0335309505462646
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5065546643981658,
+      "val_loss": 1.5232012508881867,
+      "peak_grad_norm": 0.49642062187194824
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4178413784816228,
+      "val_loss": 1.4414826360711022,
+      "peak_grad_norm": 0.44535306096076965
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3649908591092117,
+      "val_loss": 1.3971426417206023,
+      "peak_grad_norm": 0.4259495139122009
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3239379055777862,
+      "val_loss": 1.3627003722939077,
+      "peak_grad_norm": 0.3699689507484436
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2911850470083732,
+      "val_loss": 1.3370036642718015,
+      "peak_grad_norm": 0.33944085240364075
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2627464093274647,
+      "val_loss": 1.3171517069975514,
+      "peak_grad_norm": 0.3534446954727173
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2388584048228966,
+      "val_loss": 1.3021154258682657,
+      "peak_grad_norm": 0.34899911284446716
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2218215922999187,
+      "val_loss": 1.2939416023021872,
+      "peak_grad_norm": 0.34699109196662903
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2109316662828882,
+      "val_loss": 1.2890785246028145,
+      "peak_grad_norm": 0.33654332160949707
+    }
+  ],
+  "seconds": 1333.5803999170312,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18428.585184312094,
+  "sample": "\nIn this. We are willing out of them!\n\nARFIDIUS:\nMadam, it is not a commonwealth.\n\nKING:\nMy wrath shall cease it,\nWhen I have told me, would not so long.\nCome, in falsepan!\n\nJULIET:\nGive's us a fond glance. Begin too stop for those bachelors neck, boy,\nafver our modesty of heavens\u2014whom it was at jealous\nSo faguisher that never plucks from him\nAs of very feast is near. I am deformed\nMore than the end of the world's cerse.\nCannot the strength should together. I'll give you well.\n\nBENEDICK:\nWe fear "
+}

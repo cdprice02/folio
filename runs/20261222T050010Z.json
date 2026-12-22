@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": null,
+    "weight_decay": 0.01,
+    "beta2": 0.99,
+    "decay_matrices_only": false
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2900596487311065,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7339665208728656,
+      "val_loss": 1.740794380414581,
+      "peak_grad_norm": 2.0249645709991455
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5038785114090187,
+      "val_loss": 1.5196337096835169,
+      "peak_grad_norm": 0.5257304906845093
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4163811019873338,
+      "val_loss": 1.4407701720448987,
+      "peak_grad_norm": 0.46490922570228577
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3620736664442081,
+      "val_loss": 1.3944746276658522,
+      "peak_grad_norm": 0.4039897322654724
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3217581636106635,
+      "val_loss": 1.3622821361603874,
+      "peak_grad_norm": 0.3866734802722931
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2867974275926695,
+      "val_loss": 1.3350219248210857,
+      "peak_grad_norm": 0.360121488571167
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2586854235374292,
+      "val_loss": 1.3171254026034278,
+      "peak_grad_norm": 0.33857011795043945
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2343078346002607,
+      "val_loss": 1.3029624780040607,
+      "peak_grad_norm": 0.3425169885158539
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2177197944827196,
+      "val_loss": 1.2947675522347852,
+      "peak_grad_norm": 0.3269846439361572
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2073044980659933,
+      "val_loss": 1.2900596487311065,
+      "peak_grad_norm": 0.32571133971214294
+    }
+  ],
+  "seconds": 1357.2790361249936,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18106.814697561396,
+  "sample": "\n\nELBOW:\nA vanide upon a thief torm than the right inspired due and the imperious\nvoiced. Shall we do so?\n\nPAROLLES:\nGod hang in our uncle, and most talking clown,\nThis sweet competuto.\n\nARVIRAGUS:\nI come with this authority look she live to answer.\n\nKATHARINE:\nSir, you shall rred me say you, and a fair honest monny bold.\n\nKING RICHARD:\nWould he do my sad thoughts in love chaste:\n'Tis face, sir; thou didst think you by th' head; it\nis a little brow: If vain you speak. Belike, let the match the ga"
+}

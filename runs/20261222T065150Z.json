@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 5,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 5,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2902654559568127,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.524223283183607,
+      "val_loss": 4.524039261082343,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7181758890953167,
+      "val_loss": 1.7276992600001844,
+      "peak_grad_norm": 2.0875298976898193
+    },
+    {
+      "step": 600,
+      "train_loss": 1.4922516435142454,
+      "val_loss": 1.51067148910888,
+      "peak_grad_norm": 0.49655887484550476
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4102287573327648,
+      "val_loss": 1.434649767755157,
+      "peak_grad_norm": 0.4776354134082794
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3601858109531901,
+      "val_loss": 1.3932621301485246,
+      "peak_grad_norm": 0.42435529828071594
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.319534045570911,
+      "val_loss": 1.3609231466021887,
+      "peak_grad_norm": 0.3670971095561981
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2864721366275833,
+      "val_loss": 1.3345362679316137,
+      "peak_grad_norm": 0.3598953187465668
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.258840094672309,
+      "val_loss": 1.3163626576649337,
+      "peak_grad_norm": 0.3353545069694519
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2350083448053375,
+      "val_loss": 1.3034589249695583,
+      "peak_grad_norm": 0.33232375979423523
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2180362605574762,
+      "val_loss": 1.2937746894957327,
+      "peak_grad_norm": 0.3355863094329834
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2072878529601196,
+      "val_loss": 1.2902654559568127,
+      "peak_grad_norm": 0.3334270715713501
+    }
+  ],
+  "seconds": 1330.0228299580049,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18477.87830888285,
+  "sample": "\nProclaim you, good my lord,\u2014\n\nMACBETH:\nOf my will;\nI help to see my compel by Caesar's did back\nYou cannot but one word. Only my friends,\nIf you do chance,\nYou shall cry come her and my husband mischief.\n\nMARIA:\nBehold, observation care not the mortal.\nThe gentle of thy souls have left their running vision\nTo to twenty worse sweet men alive\nTo me thus we depend the Mars's birds.\nOur blood is sweated in weeping it,\nNo boacock'd is cursing, swearing the thick!\n\nKING JOHN:\nGive us pomp, and that wh"
+}

@@ -2,8 +2,11 @@
 
 Run with `python -m folio.compare` to read `runs/*.json`. Runs on different
 data are not comparable, so filter with `--data` (a part of the data path).
-Losses are mean cross-entropy per character, in nats. The spread is the sample
-standard deviation over seeds, the number to compare a difference against.
+Losses are mean cross-entropy in nats, per token (`val loss`) and per character
+(`loss/char`, the loss per token divided by the characters per token, which is 1
+for the character tokenizer). Compare tokenizers by the per-character loss. The
+spread is the sample standard deviation over seeds, in tokens, the number to
+compare a difference against.
 """
 
 import argparse
@@ -31,11 +34,17 @@ class Group:
     val_losses: list[float]
     parameters: int | None
     seconds: float
+    characters_per_token: float = 1.0
 
     @property
     def mean(self) -> float:
         """The average validation loss over the seeds."""
         return statistics.mean(self.val_losses)
+
+    @property
+    def mean_per_character(self) -> float:
+        """The average validation loss per character of text."""
+        return self.mean / self.characters_per_token
 
     @property
     def spread(self) -> float | None:
@@ -99,6 +108,7 @@ def group_runs(records: list[dict[str, Any]]) -> list[Group]:
             val_losses=[run["val_loss"] for run in runs],
             parameters=runs[0].get("parameters"),
             seconds=statistics.mean(run["seconds"] for run in runs),
+            characters_per_token=runs[0].get("characters_per_token", 1.0),
         )
         for runs in by_settings.values()
     ]
@@ -128,6 +138,7 @@ def table(groups: list[Group]) -> str:
         "params",
         "seeds",
         "val loss",
+        "loss/char",
         "spread",
         "seconds",
     ]
@@ -137,6 +148,7 @@ def table(groups: list[Group]) -> str:
             "-" if group.parameters is None else f"{group.parameters / 1e6:.2f}M",
             str(len(group.seeds)),
             f"{group.mean:.4f}",
+            f"{group.mean_per_character:.4f}",
             "-" if group.spread is None else f"{group.spread:.4f}",
             f"{group.seconds:.0f}",
         ]

@@ -10,7 +10,11 @@ from folio import compare
 
 
 def _record(
-    seed: int, val_loss: float, embed_dim: int = 8, parameters: int | None = 100
+    seed: int,
+    val_loss: float,
+    embed_dim: int = 8,
+    parameters: int | None = 100,
+    characters_per_token: float | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {
         "config": {"data_path": "data/x.txt", "seed": seed, "steps": 10},
@@ -21,6 +25,8 @@ def _record(
     }
     if parameters is not None:
         record["parameters"] = parameters
+    if characters_per_token is not None:
+        record["characters_per_token"] = characters_per_token
     return record
 
 
@@ -58,6 +64,7 @@ def test_the_table_names_only_the_settings_that_differ() -> None:
         "seeds",
         "val",
         "loss",
+        "loss/char",
         "spread",
         "seconds",
     ]
@@ -107,3 +114,17 @@ def test_a_record_with_a_changed_setting_is_still_its_own_group() -> None:
     dropped["config"]["dropout"] = 0.1
 
     assert len(compare.group_runs([old, dropped])) == 2
+
+
+def test_loss_per_character_divides_the_token_loss_by_characters_per_token() -> None:
+    group = compare.group_runs([_record(1, 3.0, characters_per_token=4.0)])[0]
+
+    assert group.mean == pytest.approx(3.0)
+    assert group.mean_per_character == pytest.approx(0.75)
+
+
+def test_a_record_without_the_ratio_has_one_character_per_token() -> None:
+    group = compare.group_runs([_record(1, 1.5)])[0]
+
+    assert group.mean_per_character == pytest.approx(1.5)
+    assert compare.table([group]).splitlines()[1].split()[2:4] == ["1.5000", "1.5000"]

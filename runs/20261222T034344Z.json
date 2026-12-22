@@ -1,0 +1,94 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "weight_decay": 0.1,
+    "beta2": 0.999,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "7f51f35e98ed4804de9f6f356c6d5f43112c7463",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2993933006885454,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537
+    },
+    {
+      "step": 300,
+      "train_loss": 1.735405297891019,
+      "val_loss": 1.7426712069902601
+    },
+    {
+      "step": 600,
+      "train_loss": 1.521929881846248,
+      "val_loss": 1.5381343660362348
+    },
+    {
+      "step": 900,
+      "train_loss": 1.433740841082441,
+      "val_loss": 1.4553127929090985
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3793595230030173,
+      "val_loss": 1.408760655375812
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.340956832206023,
+      "val_loss": 1.3758513183428769
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3083902982946118,
+      "val_loss": 1.3501800964580772
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2813783500468074,
+      "val_loss": 1.330909681974319
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2566871206073364,
+      "val_loss": 1.314510497809713
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2393494311386977,
+      "val_loss": 1.3049844758609515
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.228816978179773,
+      "val_loss": 1.2993933006885454
+    }
+  ],
+  "seconds": 1468.5196630830178,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 16735.220247854915,
+  "sample": "\nDo you marry her?\nHave I wash thy other ears, had he insupposed us\nBy the opinion corregations and sservants,\nFrom the nature of dangers, and bitchers\nAn oath I to speak.\n\nHORATIO:\nWhy, sir, sweet Philip?\n\nBUCKINGHAM:\nEdmund of Lancaster, Andronicus! As by my beauty.\n\nGOTHS:\nNo son, no word: have nor commandment grows\nThou shalt stand understand: that sin\nUpon my wretched body of thee and still.\nMy lord and long lady were tominate\nOf this most hot audificient for us,\nAnd then I'll burry she beat"
+}

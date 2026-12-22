@@ -13,6 +13,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -56,6 +57,13 @@ class Config:
     # Gradients are scaled down to this global norm before each update, or left
     # alone when `None`. Their size is recorded either way.
     max_grad_norm: float | None = None
+    # AdamW's decay and second-moment beta; the defaults are the library's.
+    weight_decay: float = 0.01
+    beta2: float = 0.999
+    # Decay only the parameters with two or more dimensions (weight matrices and
+    # embedding tables), not biases or LayerNorm parameters. Off decays every
+    # parameter.
+    decay_matrices_only: bool = False
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -162,6 +170,27 @@ def learning_rate_at(step: int, config: Config) -> float:
     return floor + (peak - floor) * cosine
 
 
+def parameter_groups(model: nn.Module, config: Config) -> list[dict[str, Any]]:
+    """Split `model`'s parameters into the groups the optimizer is given.
+
+    With `decay_matrices_only` off, every parameter is in one group that decays
+    at `config.weight_decay`. With it on, the parameters with two or more
+    dimensions decay and the rest (biases and LayerNorm parameters) do not.
+    The embedding tables have two dimensions, so they decay too, as in nanoGPT.
+    """
+    parameters = list(model.parameters())
+    if not config.decay_matrices_only:
+        return [{"params": parameters, "weight_decay": config.weight_decay}]
+
+    matrices = [p for p in parameters if p.ndim >= 2]
+    others = [p for p in parameters if p.ndim < 2]
+    groups = [
+        {"params": matrices, "weight_decay": config.weight_decay},
+        {"params": others, "weight_decay": 0.0},
+    ]
+    return [group for group in groups if group["params"]]
+
+
 def _seeded(seed: int) -> torch.Generator:
     return torch.Generator().manual_seed(seed)
 
@@ -205,7 +234,9 @@ def train(
     if config.max_grad_norm is not None and config.max_grad_norm <= 0:
         raise ValueError(f"max_grad_norm must be positive, got {config.max_grad_norm}")
 
-    optimizer = torch.optim.AdamW(model.parameters(), config.learning_rate)
+    optimizer = torch.optim.AdamW(
+        parameter_groups(model, config), config.learning_rate, betas=(0.9, config.beta2)
+    )
     clip_norm = float("inf") if config.max_grad_norm is None else config.max_grad_norm
 
     train_gen = _seeded(config.seed)
@@ -312,6 +343,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="clip gradients to this global norm; unset leaves them alone",
     )
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--beta2", type=float, default=0.999)
+    parser.add_argument(
+        "--decay-matrices-only",
+        action="store_true",
+        help="apply weight decay to weight matrices, not biases or LayerNorm",
+    )
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument(
         "--min-lr-ratio",
@@ -361,6 +399,9 @@ def main() -> None:
         min_lr_ratio=args.min_lr_ratio,
         dropout=args.dropout,
         max_grad_norm=args.max_grad_norm,
+        weight_decay=args.weight_decay,
+        beta2=args.beta2,
+        decay_matrices_only=args.decay_matrices_only,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

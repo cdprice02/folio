@@ -374,6 +374,78 @@ def test_clipping_is_off_unless_asked_for() -> None:
     assert train.parse_args(["--max-grad-norm", "1.0"]).max_grad_norm == 1.0
 
 
+DECAY_CONFIG = ModelConfig(VOCAB_SIZE, 4, 8, 2, 1)
+
+
+def _decay_config(config: train.Config, **changes: object) -> train.Config:
+    return dataclasses.replace(config, weight_decay=0.1, **changes)  # type: ignore[arg-type]
+
+
+def test_by_default_one_group_holds_every_parameter(config: train.Config) -> None:
+    model = Transformer(DECAY_CONFIG)
+    (group,) = train.parameter_groups(model, _decay_config(config))
+    assert group["weight_decay"] == 0.1
+    assert {id(p) for p in group["params"]} == {id(p) for p in model.parameters()}
+
+
+def test_every_parameter_is_in_exactly_one_group(config: train.Config) -> None:
+    model = Transformer(DECAY_CONFIG)
+    groups = train.parameter_groups(
+        model, _decay_config(config, decay_matrices_only=True)
+    )
+    listed = [id(p) for group in groups for p in group["params"]]
+    assert sorted(listed) == sorted(id(p) for p in model.parameters())
+
+
+def test_matrices_decay_and_biases_and_norms_do_not(config: train.Config) -> None:
+    model = Transformer(DECAY_CONFIG)
+    groups = train.parameter_groups(
+        model, _decay_config(config, decay_matrices_only=True)
+    )
+    decay = {
+        name
+        for name, p in model.named_parameters()
+        if any(p is q for g in groups if g["weight_decay"] > 0 for q in g["params"])
+    }
+    assert "output.weight" in decay
+    assert "token_table.weight" in decay
+    assert "position_table.weight" in decay
+    assert "blocks.0.attention.project.weight" in decay
+    assert "output.bias" not in decay
+    assert "norm.weight" not in decay
+    assert "norm.bias" not in decay
+    assert all(model.get_parameter(name).ndim >= 2 for name in decay)
+
+
+def test_training_gives_the_optimizer_the_groups_and_beta2(
+    data: torch.Tensor, config: train.Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[tuple[float, float]] = []
+    step = torch.optim.AdamW.step
+
+    def spy(self: torch.optim.AdamW, *args: Any, **kwargs: Any) -> Any:
+        seen.extend((g["weight_decay"], g["betas"][1]) for g in self.param_groups)
+        return step(self, *args, **kwargs)
+
+    monkeypatch.setattr(torch.optim.AdamW, "step", spy)
+    short = dataclasses.replace(
+        config, steps=1, weight_decay=0.1, beta2=0.95, decay_matrices_only=True
+    )
+    train.train(Transformer(DECAY_CONFIG), data, data, short)
+
+    assert {decay for decay, _ in seen} == {0.1, 0.0}
+    assert {beta2 for _, beta2 in seen} == {0.95}
+
+
+def test_decay_options_default_to_what_adamw_does() -> None:
+    args = train.parse_args([])
+    assert (args.weight_decay, args.beta2, args.decay_matrices_only) == (
+        0.01,
+        0.999,
+        False,
+    )
+
+
 def test_schedule_options_default_to_a_constant_rate() -> None:
     args = train.parse_args([])
     assert args.warmup_steps == 0

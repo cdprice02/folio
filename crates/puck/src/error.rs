@@ -41,6 +41,15 @@ pub enum Error {
     UnknownCharacter(String),
     /// A token ID the vocabulary does not contain.
     UnknownId(usize),
+    /// A merge that uses a token not defined before it.
+    InvalidMerge {
+        /// The merge's position in the list.
+        index: usize,
+        /// Its left token.
+        left: usize,
+        /// Its right token.
+        right: usize,
+    },
     /// An input longer than the model's context length.
     ContextTooLong {
         /// The input's length.
@@ -74,6 +83,11 @@ impl fmt::Display for Error {
             Self::DuplicateToken(token) => write!(f, "vocabulary repeats the token {token:?}"),
             Self::UnknownCharacter(c) => write!(f, "character {c:?} is not in the vocabulary"),
             Self::UnknownId(id) => write!(f, "ID {id} is not in the vocabulary"),
+            Self::InvalidMerge { index, left, right } => write!(
+                f,
+                "merge {index} joins {left} and {right}, but only tokens below {} exist at that point",
+                256 + index
+            ),
             Self::ContextTooLong { length, limit } => write!(
                 f,
                 "input has {length} tokens, but the context length is {limit}"

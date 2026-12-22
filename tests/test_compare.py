@@ -91,3 +91,19 @@ def test_runs_scored_differently_are_not_grouped() -> None:
     new = {**_record(1, 1.5), "evaluation": "fixed windows"}
 
     assert len(compare.group_runs([old, new])) == 2
+
+
+def test_a_record_from_before_a_setting_existed_groups_with_its_default() -> None:
+    old = _record(1, 1.5)
+    new = _record(2, 1.6)
+    new["config"] |= {"dropout": 0.0, "warmup_steps": 0, "min_lr_ratio": 1.0}
+
+    assert len(compare.group_runs([old, new])) == 1
+
+
+def test_a_record_with_a_changed_setting_is_still_its_own_group() -> None:
+    old = _record(1, 1.5)
+    dropped = _record(1, 1.6)
+    dropped["config"]["dropout"] = 0.1
+
+    assert len(compare.group_runs([old, dropped])) == 2

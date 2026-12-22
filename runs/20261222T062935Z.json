@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 4,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 4,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2899376483588045,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489935185484986,
+      "val_loss": 4.4886239999564115,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.728387899428956,
+      "val_loss": 1.7347230875165032,
+      "peak_grad_norm": 2.1262292861938477
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5068970068360408,
+      "val_loss": 1.522137894439027,
+      "peak_grad_norm": 0.5442887544631958
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4190909491644965,
+      "val_loss": 1.4429314828334685,
+      "peak_grad_norm": 0.4383048117160797
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3651466139394524,
+      "val_loss": 1.397280573200448,
+      "peak_grad_norm": 0.4106937646865845
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3277780161963568,
+      "val_loss": 1.3646595992982702,
+      "peak_grad_norm": 0.36580032110214233
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2920909308913384,
+      "val_loss": 1.3375162921542814,
+      "peak_grad_norm": 0.3611317574977875
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.263049652001399,
+      "val_loss": 1.3179049169007049,
+      "peak_grad_norm": 0.3569035232067108
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2413218845196856,
+      "val_loss": 1.303952079203374,
+      "peak_grad_norm": 0.3319482207298279
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2243700656356742,
+      "val_loss": 1.294932147283331,
+      "peak_grad_norm": 0.32895150780677795
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2132841662016665,
+      "val_loss": 1.2899376483588045,
+      "peak_grad_norm": 0.3291195034980774
+    }
+  ],
+  "seconds": 1338.1326962090097,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18365.89156637822,
+  "sample": "\nBORLANDO:\nI think he shall, Sir John.\u2014\nDie but your mind, good Sir John, he would not  begin these mouths\nbefore it. How came hither? Worthy and break?\n\nNORFOLK:\nI fill him to smile.\n\nTIMON:\nWho kneams Lord's wood? I know his child.\nSay \"You that parts not who went no,\nIn you go on his, which nothing but my tongue,\u2014\nWhen indeed it?\u2014You tell me a boach.\nHis heigher discords for your safety; it is no choleric toward, if I\nlive be rul'd upon love.\n\nIAGO:\nSir, thou shalt know thy affection.\n\nJAQUES:"
+}

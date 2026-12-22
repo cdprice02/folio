@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": null,
+    "weight_decay": 0.01,
+    "beta2": 0.99,
+    "decay_matrices_only": false
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.29272424232188,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7351333748465092,
+      "val_loss": 1.743146164495569,
+      "peak_grad_norm": 1.9805090427398682
+    },
+    {
+      "step": 600,
+      "train_loss": 1.510547590061901,
+      "val_loss": 1.5271088527753427,
+      "peak_grad_norm": 0.5382509231567383
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4207809380399503,
+      "val_loss": 1.44311525717283,
+      "peak_grad_norm": 0.4322836995124817
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3644357417011002,
+      "val_loss": 1.3963460531214118,
+      "peak_grad_norm": 0.3947456181049347
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3273015163993662,
+      "val_loss": 1.3645581232404238,
+      "peak_grad_norm": 0.4010525941848755
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.29508133483773,
+      "val_loss": 1.3401988867827888,
+      "peak_grad_norm": 0.34794852137565613
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2668653201066167,
+      "val_loss": 1.3198570433879708,
+      "peak_grad_norm": 0.34231746196746826
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2431624362785318,
+      "val_loss": 1.3059123714061376,
+      "peak_grad_norm": 0.3333861529827118
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.226822480685881,
+      "val_loss": 1.297313046545608,
+      "peak_grad_norm": 0.31949061155319214
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2172306771523906,
+      "val_loss": 1.29272424232188,
+      "peak_grad_norm": 0.3223625421524048
+    }
+  ],
+  "seconds": 1303.626500207989,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18852.025481285466,
+  "sample": "\nDo I kn: thank thee!\n\nCHARMIAN:\nHeart with thought by ardiction and delimit;\nHow scorned in the strist, making with a thing\nTo break hhim and beach upon his name\nTo you at his longing.\n\nYORK:\nWe have learned hermit, you heard twice and oath,\nMy fortunes bend my be too attempt,\nA reason in double line commission through so\nFor a hotly fool that they shall.\n\nCHIEF JUSTICE:\nSo shall the truth.\n\nCOURTESAN:\nTake the altar worse things\nAnd fan my forest authority?\n'Louius, love 'em be. If thou didst t"
+}

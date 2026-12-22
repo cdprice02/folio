@@ -1,0 +1,166 @@
+{
+  "config": {
+    "data_path": "data/tinyshakespeare/input.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 64,
+    "context_length": 256,
+    "learning_rate": 0.001,
+    "steps": 5000,
+    "eval_interval": 250,
+    "eval_batches": 100,
+    "val_path": null,
+    "warmup_steps": 100,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.2,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 65,
+    "context_length": 256,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.5786005762801774,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.367495148256706,
+      "val_loss": 4.38072659284219,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 250,
+      "train_loss": 2.0659353701443854,
+      "val_loss": 2.1307499611514737,
+      "peak_grad_norm": 1.6014350652694702
+    },
+    {
+      "step": 500,
+      "train_loss": 1.5978624657750342,
+      "val_loss": 1.7736113920979115,
+      "peak_grad_norm": 0.4673411548137665
+    },
+    {
+      "step": 750,
+      "train_loss": 1.4211480884459577,
+      "val_loss": 1.6309866557176085,
+      "peak_grad_norm": 0.3433757424354553
+    },
+    {
+      "step": 1000,
+      "train_loss": 1.3250564586383535,
+      "val_loss": 1.5660147475100112,
+      "peak_grad_norm": 0.33363965153694153
+    },
+    {
+      "step": 1250,
+      "train_loss": 1.2607286262804074,
+      "val_loss": 1.532699466573781,
+      "peak_grad_norm": 0.3641320466995239
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.2141996940402648,
+      "val_loss": 1.499936313464724,
+      "peak_grad_norm": 0.3282243013381958
+    },
+    {
+      "step": 1750,
+      "train_loss": 1.1674841655148926,
+      "val_loss": 1.4888620283411838,
+      "peak_grad_norm": 0.2952476441860199
+    },
+    {
+      "step": 2000,
+      "train_loss": 1.1270834079539098,
+      "val_loss": 1.4845579840671057,
+      "peak_grad_norm": 0.291627436876297
+    },
+    {
+      "step": 2250,
+      "train_loss": 1.095360522275067,
+      "val_loss": 1.482707909605969,
+      "peak_grad_norm": 0.2865510582923889
+    },
+    {
+      "step": 2500,
+      "train_loss": 1.0619248102222647,
+      "val_loss": 1.4822487104898212,
+      "peak_grad_norm": 0.2972330152988434
+    },
+    {
+      "step": 2750,
+      "train_loss": 1.0234785501642576,
+      "val_loss": 1.4875379685697885,
+      "peak_grad_norm": 0.3068316876888275
+    },
+    {
+      "step": 3000,
+      "train_loss": 0.9917785819772857,
+      "val_loss": 1.5009388068626668,
+      "peak_grad_norm": 0.3038828372955322
+    },
+    {
+      "step": 3250,
+      "train_loss": 0.9599413488690144,
+      "val_loss": 1.507586178012278,
+      "peak_grad_norm": 0.3059598207473755
+    },
+    {
+      "step": 3500,
+      "train_loss": 0.9300145269869177,
+      "val_loss": 1.522169358976956,
+      "peak_grad_norm": 0.3127364218235016
+    },
+    {
+      "step": 3750,
+      "train_loss": 0.9035353027597673,
+      "val_loss": 1.528649477575017,
+      "peak_grad_norm": 0.3170303404331207
+    },
+    {
+      "step": 4000,
+      "train_loss": 0.8797553314964432,
+      "val_loss": 1.5383718268624667,
+      "peak_grad_norm": 0.3186012804508209
+    },
+    {
+      "step": 4250,
+      "train_loss": 0.8600659190133895,
+      "val_loss": 1.5471247851163492,
+      "peak_grad_norm": 0.3199922442436218
+    },
+    {
+      "step": 4500,
+      "train_loss": 0.8436376405321679,
+      "val_loss": 1.5577244174891505,
+      "peak_grad_norm": 0.32191967964172363
+    },
+    {
+      "step": 4750,
+      "train_loss": 0.8296705397134289,
+      "val_loss": 1.5686385382180927,
+      "peak_grad_norm": 0.33130744099617004
+    },
+    {
+      "step": 5000,
+      "train_loss": 0.8185128880015322,
+      "val_loss": 1.5786005762801774,
+      "peak_grad_norm": 0.33130520582199097
+    }
+  ],
+  "seconds": 4808.89735712501,
+  "parameters": 10788929,
+  "tokens_seen": 81920000,
+  "tokens_per_second": 17035.09014985001,
+  "sample": "\nWhen he is, Warwick back and for his valiant.\n3 KING HENRY VI\n\nWARWICK:\nWhat surfeit is, unless the truth, what was then\nThat seem'd for grave in a league?\n\nEXETER:\nIf she be so, Duke of Norfolk, come with our cousin,\nAnd say, she want not flint, but that banishment,\nAnd, would say 'King Henry,' and contrary\nA like glory of the middle flatterers.'\nConfess number, must go want that end thee:\nAnd, as thou art too quickly on thy sons,\nSince thou art not high to command, with endured,\nThat when our "
+}

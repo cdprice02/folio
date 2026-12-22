@@ -1,0 +1,166 @@
+{
+  "config": {
+    "data_path": "data/tinyshakespeare/input.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 64,
+    "context_length": 256,
+    "learning_rate": 0.001,
+    "steps": 5000,
+    "eval_interval": 250,
+    "eval_batches": 100,
+    "val_path": null,
+    "warmup_steps": 100,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.2,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 65,
+    "context_length": 256,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b590f6f233852d9e0112cd418ceef329aeb5e06f",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.5646416143439281,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.324800092326959,
+      "val_loss": 4.319140983450001,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 250,
+      "train_loss": 2.08235208017125,
+      "val_loss": 2.1486695152589643,
+      "peak_grad_norm": 1.6150974035263062
+    },
+    {
+      "step": 500,
+      "train_loss": 1.5976327847716942,
+      "val_loss": 1.7698859094203203,
+      "peak_grad_norm": 0.5979982018470764
+    },
+    {
+      "step": 750,
+      "train_loss": 1.4188113784765717,
+      "val_loss": 1.6245748448645931,
+      "peak_grad_norm": 0.3482494354248047
+    },
+    {
+      "step": 1000,
+      "train_loss": 1.3202033844932979,
+      "val_loss": 1.542017456032764,
+      "peak_grad_norm": 0.35682961344718933
+    },
+    {
+      "step": 1250,
+      "train_loss": 1.2580246722263453,
+      "val_loss": 1.5033893067261268,
+      "peak_grad_norm": 0.33304935693740845
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.2064553228941113,
+      "val_loss": 1.4805044089240589,
+      "peak_grad_norm": 0.2936710715293884
+    },
+    {
+      "step": 1750,
+      "train_loss": 1.1645941464033276,
+      "val_loss": 1.471042939438217,
+      "peak_grad_norm": 0.3056873679161072
+    },
+    {
+      "step": 2000,
+      "train_loss": 1.1236886874475944,
+      "val_loss": 1.4614952484766641,
+      "peak_grad_norm": 0.28814974427223206
+    },
+    {
+      "step": 2250,
+      "train_loss": 1.0881644590142368,
+      "val_loss": 1.4609004716763552,
+      "peak_grad_norm": 0.2925223410129547
+    },
+    {
+      "step": 2500,
+      "train_loss": 1.0499528617890506,
+      "val_loss": 1.4718462697390853,
+      "peak_grad_norm": 0.29553133249282837
+    },
+    {
+      "step": 2750,
+      "train_loss": 1.0185809918916582,
+      "val_loss": 1.475976878199084,
+      "peak_grad_norm": 0.29500812292099
+    },
+    {
+      "step": 3000,
+      "train_loss": 0.9841701267356017,
+      "val_loss": 1.4872177058252796,
+      "peak_grad_norm": 0.29745832085609436
+    },
+    {
+      "step": 3250,
+      "train_loss": 0.9532365246227705,
+      "val_loss": 1.4888691367774174,
+      "peak_grad_norm": 0.296692818403244
+    },
+    {
+      "step": 3500,
+      "train_loss": 0.9242737656404583,
+      "val_loss": 1.5105073249203036,
+      "peak_grad_norm": 0.3064388632774353
+    },
+    {
+      "step": 3750,
+      "train_loss": 0.8972587123935061,
+      "val_loss": 1.5197940763385815,
+      "peak_grad_norm": 0.3203935921192169
+    },
+    {
+      "step": 4000,
+      "train_loss": 0.8735389440560092,
+      "val_loss": 1.5306060766351635,
+      "peak_grad_norm": 0.31174784898757935
+    },
+    {
+      "step": 4250,
+      "train_loss": 0.8525380594211706,
+      "val_loss": 1.5472044276094985,
+      "peak_grad_norm": 0.32300689816474915
+    },
+    {
+      "step": 4500,
+      "train_loss": 0.8378024383851138,
+      "val_loss": 1.5498153897537583,
+      "peak_grad_norm": 0.3289092481136322
+    },
+    {
+      "step": 4750,
+      "train_loss": 0.8230955895949492,
+      "val_loss": 1.5599140438540229,
+      "peak_grad_norm": 0.3240697681903839
+    },
+    {
+      "step": 5000,
+      "train_loss": 0.8111947509166811,
+      "val_loss": 1.5646416143439281,
+      "peak_grad_norm": 0.33635762333869934
+    }
+  ],
+  "seconds": 4812.090326583013,
+  "parameters": 10788929,
+  "tokens_seen": 81920000,
+  "tokens_per_second": 17023.786845283525,
+  "sample": "\nNothing, pray now, but with a pair of speeding, you\nshall enter to this hate, where he comes the watch\nhis great pernal, and whether 'twas the dangerous pertience\nwith those that hung and the flap as that what\nthey say, having brook to it them.\n\nMENENIUS:\nO me! I shall find him good to you both\nhearts it not. Hail our princess fames! blessed gods!\nYou are a sea-weeping fools; be pretty thousand,\nFor then to time is written into imprison with me.\n\nCOMINIUS:\nWell, well met.\n\nMENENIUS:\nNay, the god"
+}

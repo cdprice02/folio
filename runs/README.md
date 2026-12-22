@@ -62,6 +62,8 @@ mean over seeds minus the baseline mean of 1.3246; its noise is about 0.001.
 | schedule and dropout 0.1 | 5 | 1.3197 | 0.0014 | +0.0196 against the schedule alone |
 | schedule and clipping at 1.0 | 2 | 1.2966 | 0.0000 | -0.0035 against the schedule alone |
 | schedule and weight decay 0.1 on matrices | 2 | 1.2980 | 0.0020 | -0.0021 against the schedule alone |
+| schedule and AdamW beta2 0.99 | 2 | 1.2914 | 0.0018 | -0.0087 against the schedule alone |
+| schedule, clipping 1.0, decay 0.1 on matrices, beta2 0.99 | 5 | 1.2896 | 0.0005 | -0.0105 against the schedule alone |
 
 With the schedule the train loss ends lower and the gap to validation is wider
 (about 0.074, against about 0.053 for the seed 42 run before it), which is what
@@ -87,3 +89,35 @@ excluded, as in nanoGPT) gives 1.2994 and 1.2966 against 1.3008 and 1.2994 for
 the schedule alone, seed for seed. The mean gain of 0.0021 is about the noise
 on a two-seed difference (0.0012), so it is not a clear effect at 3000 steps,
 where the model does not overfit. It is kept as an option, off by default.
+
+Beta2 0.99 is the largest single gain after the schedule. The default 0.999
+averages the squared gradient over about 1000 steps, which is slow to follow the
+large early gradients; 0.99 follows them within about 100. Together with
+clipping and decay it reaches 1.2896 (5 seeds, -0.0350 against the constant
+rate baseline). That is only 0.0018 below beta2 alone, less than the separate
+gains of clipping (-0.0035) and decay (-0.0021) would suggest, so the three
+mostly address the same early instability.
+
+## Tiny Shakespeare against nanoGPT
+
+nanoGPT's character configuration (6 layers, 6 heads, width 384, context 256,
+batch 64, 5000 steps, rate 1e-3 decaying to 1e-4 after 100 warmup steps,
+dropout 0.2, clipping 1.0, decay 0.1, beta2 0.99) on its tiny Shakespeare file,
+split 90/10 by `--data`. Its README reports a best validation loss of 1.4697.
+
+| Seed | Final val loss (step 5000) | Best val loss (step) |
+|---|---|---|
+| 1 | 1.5786 | 1.4822 (2500) |
+| 2 | 1.5646 | 1.4609 (2250) |
+| mean | 1.5716 | 1.4716 |
+
+The two measures differ because the model overfits this 1M character file:
+validation loss bottoms out near step 2500 and then rises while the train loss
+falls to 0.81. nanoGPT keeps the checkpoint with the best validation loss, so
+its figure is the best one; ours is 1.4716 against 1.4697. The comparison is
+close but not exact: folio scores fixed evenly spaced windows where nanoGPT
+samples random ones, picking the best evaluation also selects on the validation
+text, folio's output layer is untied and its vocabulary has 77 symbols against
+65 (a handful of unused outputs), and folio keeps PyTorch's default initial
+weights where nanoGPT uses small (0.02) ones. A run that
+stops at the best step, or a larger dropout, is the next thing to try.

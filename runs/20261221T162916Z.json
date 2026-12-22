@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "57308ec0c39c08f376010a8a74c0b041e6282648",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3218118110562131,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7856336490463973,
+      "val_loss": 1.7914652513932467
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5641274196776378,
+      "val_loss": 1.5757381449778156
+    },
+    {
+      "step": 900,
+      "train_loss": 1.469438814384612,
+      "val_loss": 1.4855105254533791
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.4102150461538052,
+      "val_loss": 1.4326539123552944
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3738526527366879,
+      "val_loss": 1.3988494660857884
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3432564890481593,
+      "val_loss": 1.3716817180729184
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.319902150417731,
+      "val_loss": 1.3520765395595635
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3021234001032167,
+      "val_loss": 1.3363383007236453
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2903078151158416,
+      "val_loss": 1.3274092426137645
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2831503380927936,
+      "val_loss": 1.3218118110562131
+    }
+  ],
+  "seconds": 1388.1643577910145,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17703.955487740503,
+  "sample": "\nWhat in thy wife and last and men being simple.\nIt was your own bow, sweet fellow-a-rest, and let me leave,\nEach, in the fevere's rogue that overcaller made!\nHe best for his old souls prayed the times,\nHath modest in the constant it in their brows,\nAnd my brother being than to sickness;\nI look to it.\n\nFLAVIUS:\nBy my eso-eyed.\n\nORLANDO:\nIs there the solvity in\nOur 'ortune's prayers? Ye are given with lords that precise\nEven I am run and the world's word to call you!\nRomeo, here comes as the power"
+}

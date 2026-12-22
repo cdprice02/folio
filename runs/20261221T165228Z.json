@@ -1,0 +1,91 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.1
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "57308ec0c39c08f376010a8a74c0b041e6282648",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3187530920108859,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545
+    },
+    {
+      "step": 300,
+      "train_loss": 1.773720658094687,
+      "val_loss": 1.7818121400809415
+    },
+    {
+      "step": 600,
+      "train_loss": 1.562181344200279,
+      "val_loss": 1.5724488011823021
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4654183008483432,
+      "val_loss": 1.4815554564217326
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.410645751169165,
+      "val_loss": 1.4318808458966006
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.369968575104573,
+      "val_loss": 1.3952094613418238
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3412489070478817,
+      "val_loss": 1.3704074036996097
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.3182551630144197,
+      "val_loss": 1.3498482890089778
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.3001709594959165,
+      "val_loss": 1.335035416270804
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2881532168754501,
+      "val_loss": 1.3250346583020833
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2808552343347854,
+      "val_loss": 1.3187530920108859
+    }
+  ],
+  "seconds": 1387.7494827909977,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17709.248178261634,
+  "sample": "\nHis father's hour of us, and keeps our will.\n\nPOLONIUS:\nBut off a reprey!\n\nHOTSPUR:\nSo play with him.\n\nEVANS:\nThus is a gentleman from 'tis woain,\nTell me be advantage our powerfuls in it.\nDeath, the heart, and the rest market-eck leave lord or lips;\nO substitutes not when beyond hole a passy.\nCome foreign, and leave your hand. her Grecian,\nAnd that will do I sourn to thee and injuries.\n\nKATHARINE:\nThat's laugh'd men.\nNor miss the King of Sir Thomas.\n\nFALSTAFF:\nTarry, not so.\nUnregnant simple: n"
+}

@@ -58,7 +58,16 @@ mean over seeds minus the baseline mean of 1.3246; its noise is about 0.001.
 |---|---|---|---|---|
 | none (constant rate 1e-3) | 5 | 1.3246 | 0.0014 | |
 | warmup 150 steps, cosine decay to 10% of the peak | 5 | 1.3001 | 0.0010 | -0.0245 |
+| dropout 0.1 | 2 | 1.3297 | 0.0013 | +0.0051 |
+| schedule and dropout 0.1 | 5 | 1.3197 | 0.0014 | +0.0196 against the schedule alone |
 
 With the schedule the train loss ends lower and the gap to validation is wider
 (about 0.074, against about 0.053 for the seed 42 run before it), which is what
 a rate that settles at the end looks like and is the case for dropout next.
+
+Dropout 0.1 costs loss at 3000 steps on the complete works, with or without the
+schedule: the run sees the 4.2M training characters about 5.8 times, which is
+not enough to overfit, so regularising only slows it. The train/val gap does
+shrink (about 0.04, against 0.074 for the schedule alone). Dropout is for runs
+that overfit, such as tiny Shakespeare in the nanoGPT comparison, so its default
+stays 0.

@@ -67,6 +67,10 @@ class LanguageModel(nn.Module):
         stop of N tokens delays each token by N - 1 steps. The checks run when
         the first token is requested, not when `stream` is called.
 
+        The model is in evaluation mode (so dropout is off) from the first
+        token until the stream ends or is closed, and then returns to the mode
+        it was in. Do not train the model while a stream is still open.
+
         Raises `ValueError` if `ids` is empty or `temperature` is negative.
         """
         if len(ids) == 0:
@@ -81,22 +85,27 @@ class LanguageModel(nn.Module):
         yielded = 0
         # Tokens that could still turn out to be the start of the stop wait.
         holdback = len(stop) - 1 if stop else 0
-        for _ in range(count):
-            window = sequence[:, -self.context_length :]
-            logits = self(window)[:, -1]
-            if temperature == 0:
-                next_id = logits.argmax(dim=-1, keepdim=True)
-            else:
-                probs = F.softmax(logits / temperature, dim=-1)
-                next_id = torch.multinomial(probs, 1, generator=generator)
-            sequence = torch.cat((sequence, next_id), dim=1)
-            new.append(int(next_id))
+        was_training = self.training
+        self.eval()
+        try:
+            for _ in range(count):
+                window = sequence[:, -self.context_length :]
+                logits = self(window)[:, -1]
+                if temperature == 0:
+                    next_id = logits.argmax(dim=-1, keepdim=True)
+                else:
+                    probs = F.softmax(logits / temperature, dim=-1)
+                    next_id = torch.multinomial(probs, 1, generator=generator)
+                sequence = torch.cat((sequence, next_id), dim=1)
+                new.append(int(next_id))
 
-            if stop and new[-len(stop) :] == stop:
-                yield from new[yielded : -len(stop)]
-                return
-            while yielded < len(new) - holdback:
-                yield new[yielded]
-                yielded += 1
+                if stop and new[-len(stop) :] == stop:
+                    yield from new[yielded : -len(stop)]
+                    return
+                while yielded < len(new) - holdback:
+                    yield new[yielded]
+                    yielded += 1
 
-        yield from new[yielded:]
+            yield from new[yielded:]
+        finally:
+            self.train(was_training)

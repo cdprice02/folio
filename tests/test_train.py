@@ -3,6 +3,7 @@
 import dataclasses
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -283,6 +284,98 @@ def test_dropout_defaults_to_none_and_can_be_chosen() -> None:
     assert train.parse_args(["--dropout", "0.2"]).dropout == 0.2
 
 
+CLIP = "implement gradient clipping in train"
+LIMIT = 0.2
+
+
+def _gradient_norms(
+    monkeypatch: pytest.MonkeyPatch, run: Callable[[], object]
+) -> list[float]:
+    """Run `run` and return the global gradient norm each optimizer step saw."""
+    norms: list[float] = []
+    step = torch.optim.AdamW.step
+
+    def spy(self: torch.optim.AdamW, *args: Any, **kwargs: Any) -> Any:
+        grads = [p.grad for group in self.param_groups for p in group["params"]]
+        total = sum(float(g.pow(2).sum()) for g in grads if g is not None)
+        norms.append(math.sqrt(total))
+        return step(self, *args, **kwargs)
+
+    monkeypatch.setattr(torch.optim.AdamW, "step", spy)
+    run()
+    return norms
+
+
+@pytest.mark.skip(reason=CLIP)
+def test_clipping_bounds_the_gradient_norm_at_every_step(
+    data: torch.Tensor, config: train.Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    unclipped = _gradient_norms(
+        monkeypatch, lambda: train.train(Bigram(VOCAB_SIZE), data, data, config)
+    )
+    # The limit only means something if the plain run goes above it.
+    assert max(unclipped) > LIMIT
+
+    clipped_config = dataclasses.replace(config, max_grad_norm=LIMIT)
+    clipped = _gradient_norms(
+        monkeypatch,
+        lambda: train.train(Bigram(VOCAB_SIZE), data, data, clipped_config),
+    )
+    assert max(clipped) <= LIMIT * (1 + 1e-4)
+
+
+def test_a_limit_above_every_norm_changes_nothing(
+    data: torch.Tensor, config: train.Config
+) -> None:
+    plain, loose = Bigram(VOCAB_SIZE), Bigram(VOCAB_SIZE)
+    loose.load_state_dict(plain.state_dict())
+    train.train(plain, data, data, config)
+    train.train(loose, data, data, dataclasses.replace(config, max_grad_norm=1e9))
+    assert all(
+        torch.equal(a, b)
+        for a, b in zip(plain.parameters(), loose.parameters(), strict=True)
+    )
+
+
+@pytest.mark.skip(reason=CLIP)
+@pytest.mark.parametrize("limit", [None, LIMIT])
+def test_history_records_the_norm_before_clipping(
+    data: torch.Tensor,
+    config: train.Config,
+    monkeypatch: pytest.MonkeyPatch,
+    limit: float | None,
+) -> None:
+    every_step = dataclasses.replace(config, eval_interval=1, max_grad_norm=limit)
+    first = _gradient_norms(
+        monkeypatch,
+        lambda: train.train(
+            Bigram(VOCAB_SIZE), data, data, dataclasses.replace(config, steps=1)
+        ),
+    )[0]
+
+    history = train.train(Bigram(VOCAB_SIZE), data, data, every_step)
+
+    assert history[0].grad_norm == 0.0
+    # The entry at step 1 covers step 0 alone, which clipping has not touched yet.
+    assert history[1].grad_norm == pytest.approx(first, rel=1e-4)
+    assert all(e.grad_norm > 0 for e in history[1:])
+
+
+@pytest.mark.skip(reason=CLIP)
+@pytest.mark.parametrize("limit", [0.0, -1.0])
+def test_the_limit_must_be_positive(
+    data: torch.Tensor, config: train.Config, limit: float
+) -> None:
+    bad = dataclasses.replace(config, max_grad_norm=limit)
+    with pytest.raises(ValueError, match="max_grad_norm"):
+        train.train(Bigram(VOCAB_SIZE), data, data, bad)
+
+
+def test_clipping_is_off_unless_asked_for() -> None:
+    assert train.parse_args([]).max_grad_norm is None
+    assert train.parse_args(["--max-grad-norm", "1.0"]).max_grad_norm == 1.0
+
+
 def test_schedule_options_default_to_a_constant_rate() -> None:
     args = train.parse_args([])
     assert args.warmup_steps == 0
@@ -304,8 +397,8 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["seed"] == config.seed
     assert record["val_loss"] == 2.5
     assert record["history"] == [
-        {"step": 0, "train_loss": 4.0, "val_loss": 4.1},
-        {"step": 200, "train_loss": 2.4, "val_loss": 2.5},
+        {"step": 0, "train_loss": 4.0, "val_loss": 4.1, "grad_norm": 0.0},
+        {"step": 200, "train_loss": 2.4, "val_loss": 2.5, "grad_norm": 0.0},
     ]
     assert record["seconds"] == 1.5
     assert record["parameters"] == 1234

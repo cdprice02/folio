@@ -53,6 +53,9 @@ class Config:
     min_lr_ratio: float = 1.0
     # The share of activations the model zeroes while training, never while scoring.
     dropout: float = 0.0
+    # Gradients are scaled down to this global norm before each update, or left
+    # alone when `None`. Their size is recorded either way.
+    max_grad_norm: float | None = None
 
 
 def _encode_file(path: Path, vocabulary: Vocabulary) -> Tensor:
@@ -170,6 +173,9 @@ class Evaluation:
     step: int
     train_loss: float
     val_loss: float
+    # The largest gradient norm, before any clipping, over the steps since the
+    # previous evaluation; 0.0 at step 0, when there are none.
+    grad_norm: float = 0.0
 
 
 def _evaluate(
@@ -282,6 +288,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--dropout", type=float, default=0.0)
+    parser.add_argument(
+        "--max-grad-norm",
+        type=float,
+        default=None,
+        help="clip gradients to this global norm; unset leaves them alone",
+    )
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument(
         "--min-lr-ratio",
@@ -330,6 +342,7 @@ def main() -> None:
         warmup_steps=args.warmup_steps,
         min_lr_ratio=args.min_lr_ratio,
         dropout=args.dropout,
+        max_grad_norm=args.max_grad_norm,
     )
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)

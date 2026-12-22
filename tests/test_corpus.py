@@ -47,3 +47,37 @@ def test_split_round_trips(path: Path) -> None:
     vocabulary = Vocabulary.load(VOCABULARY)
     matches = decode(encode(text, vocabulary), vocabulary) == text
     assert matches
+
+
+ELIZABETHAN = CORPUS.parent / "elizabethan"
+ELIZABETHAN_SPLITS = [ELIZABETHAN / "train.txt", ELIZABETHAN / "val.txt"]
+ELIZABETHAN_SOURCES = [source.path for source in data.ELIZABETHAN]
+
+
+@pytest.mark.skipif(
+    not all(map(_fetched, [*ELIZABETHAN_SOURCES, *ELIZABETHAN_SPLITS, *SPLITS])),
+    reason="full data not fetched: run `git lfs pull`",
+)
+def test_elizabethan_splits_match_the_cleaner() -> None:
+    editions = [
+        (source, source.path.read_text(encoding="utf-8-sig").replace("\r\n", "\n"))
+        for source in data.ELIZABETHAN
+    ]
+    shakespeare = SPLITS[0].read_text(encoding="utf-8")
+    cleaned = data.clean_elizabethan(editions, shakespeare)
+    matches = [
+        path.read_text(encoding="utf-8") == text
+        for path, text in zip(ELIZABETHAN_SPLITS, cleaned, strict=True)
+    ]
+    assert matches == [True, True], "run `python -m folio.data` and commit"
+
+
+@pytest.mark.skipif(
+    not all(map(_fetched, [*ELIZABETHAN_SPLITS, VOCABULARY])),
+    reason="full data not fetched: run `git lfs pull`",
+)
+def test_elizabethan_splits_use_only_shakespeares_characters() -> None:
+    vocabulary = Vocabulary.load(VOCABULARY)
+    for path in ELIZABETHAN_SPLITS:
+        extra = set(path.read_text(encoding="utf-8")) - set(vocabulary.tokens)
+        assert not extra, f"{path.name}: {extra!r}"

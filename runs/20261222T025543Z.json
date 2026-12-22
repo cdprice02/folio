@@ -1,0 +1,103 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "7bbef68b301d7c5ab979a43f703042a67b8987a2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2966379458750563,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7181278605017452,
+      "val_loss": 1.7259800627612152,
+      "peak_grad_norm": 1.9805090427398682
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5062197582293118,
+      "val_loss": 1.52428042445574,
+      "peak_grad_norm": 0.49684938788414
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4229291504314598,
+      "val_loss": 1.4467397296987752,
+      "peak_grad_norm": 0.43741342425346375
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3686463843623904,
+      "val_loss": 1.39976862445524,
+      "peak_grad_norm": 0.3964853584766388
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3312096849689639,
+      "val_loss": 1.3677524942403743,
+      "peak_grad_norm": 0.40919679403305054
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2997689954418261,
+      "val_loss": 1.3428246316788632,
+      "peak_grad_norm": 0.36079180240631104
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2737978291489997,
+      "val_loss": 1.32509712670877,
+      "peak_grad_norm": 0.35976219177246094
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2505829066549643,
+      "val_loss": 1.3099669814512591,
+      "peak_grad_norm": 0.34057506918907166
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2343833895772023,
+      "val_loss": 1.3011617712401622,
+      "peak_grad_norm": 0.33037230372428894
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2240849065909865,
+      "val_loss": 1.2966379458750563,
+      "peak_grad_norm": 0.3233601450920105
+    }
+  ],
+  "seconds": 1403.8706495830556,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17505.886320295234,
+  "sample": "\nDo I kn: thank thou art away they with?\n\nWESTMORELAND:\nWhy, should you could not scorned him with his bowl.\n\nCLAUDIO:\nIn thirsty song, for 'tis the devil of man,\nThat dull now to press. Yet pert the common youthman,\nI will be twigety of arms.\u2014Where's young,\nHe that the paxmost, some stripling Peters\nHave may scatter his offers of two money.\nThis even you.\n\nCHARD:\nArcider, old Lord, de Roman,\nThou mightst tomorrow all we ought withholds.\nI know him not forget 't.\nAll he shall be a scurvy six\nEngl"
+}

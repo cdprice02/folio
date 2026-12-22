@@ -1,0 +1,103 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": null
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "7bbef68b301d7c5ab979a43f703042a67b8987a2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3008174597693385,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.498786511890718,
+      "val_loss": 4.498922455067537,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7343730659019656,
+      "val_loss": 1.7416811765150566,
+      "peak_grad_norm": 1.9805090427398682
+    },
+    {
+      "step": 600,
+      "train_loss": 1.520724572808008,
+      "val_loss": 1.5369222988420475,
+      "peak_grad_norm": 0.5001717805862427
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4311840374618365,
+      "val_loss": 1.4531083989745943,
+      "peak_grad_norm": 0.4491838216781616
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3772510538040892,
+      "val_loss": 1.4081441617234363,
+      "peak_grad_norm": 0.4100392460823059
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3402130671417594,
+      "val_loss": 1.3749870998921596,
+      "peak_grad_norm": 0.39409637451171875
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3078760505476403,
+      "val_loss": 1.3500070292364184,
+      "peak_grad_norm": 0.3675270676612854
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2808270698209658,
+      "val_loss": 1.3307913565638902,
+      "peak_grad_norm": 0.36312997341156006
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2573535524840385,
+      "val_loss": 1.3147518474808544,
+      "peak_grad_norm": 0.3554048538208008
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.240781674906275,
+      "val_loss": 1.305759178978283,
+      "peak_grad_norm": 0.33373546600341797
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.230584216483994,
+      "val_loss": 1.3008174597693385,
+      "peak_grad_norm": 0.33565518260002136
+    }
+  ],
+  "seconds": 1320.2736088330275,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18614.323452032342,
+  "sample": "\nDo see me the heavens; if too thy other ears,\nAnd was as your fault as I do, I'll correg it.\nFor this book of France, that treason had\nWhen their caughty promises.\u2014Here loves all prospers\nThe word will marky hand of your eyes,\nWith any officer should revenge my better attament\nA reach of your Page. We perceive the suits\nIf you content to not.\n\nAPEMANTUS:\nWhatch an occasion?\"\n\nLEONTES:\nHere, I would you, and leave you worse this man in a damned'st\nWhich to chase.\nAll honour's wife eat rensign'd a"
+}

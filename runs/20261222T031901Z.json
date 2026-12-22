@@ -1,0 +1,103 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 128,
+    "context_length": 64,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 64,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "7bbef68b301d7c5ab979a43f703042a67b8987a2",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.296573518450026,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.489618385473457,
+      "val_loss": 4.4882095592507545,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.7194253089305185,
+      "val_loss": 1.726388334647951,
+      "peak_grad_norm": 2.0249576568603516
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5017799896061044,
+      "val_loss": 1.5183047381651242,
+      "peak_grad_norm": 0.5101256370544434
+    },
+    {
+      "step": 900,
+      "train_loss": 1.418176432159858,
+      "val_loss": 1.4433142735613635,
+      "peak_grad_norm": 0.44276106357574463
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3645009921710558,
+      "val_loss": 1.3966867118642885,
+      "peak_grad_norm": 0.423012375831604
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3268400550642419,
+      "val_loss": 1.3666887034240776,
+      "peak_grad_norm": 0.37909969687461853
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.293125661774164,
+      "val_loss": 1.3420188241849833,
+      "peak_grad_norm": 0.3786749541759491
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2660679701759456,
+      "val_loss": 1.3232393123150066,
+      "peak_grad_norm": 0.33915501832962036
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2428996066736981,
+      "val_loss": 1.3109552766813073,
+      "peak_grad_norm": 0.35457083582878113
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2250247065829283,
+      "val_loss": 1.3005767091575031,
+      "peak_grad_norm": 0.34064891934394836
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2145463328805182,
+      "val_loss": 1.296573518450026,
+      "peak_grad_norm": 0.3316601812839508
+    }
+  ],
+  "seconds": 1393.9238902499783,
+  "parameters": 10724429,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17630.80478920028,
+  "sample": "\n\nELBOW:\nA vanage upon me, a one. Thou art too bar in your thue after; a\nrue to the borden of what is she?\u2014no, I'd praise him such amaze,\nprecious the judge of her pains.\n\nWARWICK:\nI will venture thee:\u2014again, and mock that you are,\nIn the rage of wits: slight you play away,\nYour daughter's heart.\n\nVIOLA:\nIndirectly well, my lord.\n\nULYSSES:\nThat found a Pompey groaning love.\n\nTHIRD KEEPHER:\nThat's more dry.\nNow see how peace doth infirm of war,\nNebelliareth on thy sword and tongue?\n\nBENVOLIO:\nWoul"
+}

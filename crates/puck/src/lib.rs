@@ -12,7 +12,7 @@ pub mod ops;
 pub mod tokenizer;
 pub mod weights;
 
-pub use bpe::Bpe;
+pub use bpe::{Bpe, pretokenize};
 pub use config::Config;
 pub use error::Error;
 pub use model::Model;

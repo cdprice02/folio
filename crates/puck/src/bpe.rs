@@ -12,6 +12,19 @@ use crate::error::Error;
 /// How many tokens are single bytes.
 pub const BYTE_TOKENS: usize = 256;
 
+/// Split `text` into the pieces that merges may not cross.
+///
+/// TODO(owner): port `folio.bpe.pretokenize`, whose docstring is the rule. It
+/// works on bytes: ASCII letters, digits, spaces and newlines have their kinds,
+/// an apostrophe beside a letter is a letter, and every other byte, including
+/// each byte of 128 or more, is punctuation. Cut points must match Python's
+/// exactly, and since every cut falls between two kinds, never inside a
+/// multi-byte character. The fixture in `tests/fixtures/bpe` checks it.
+#[must_use]
+pub fn pretokenize(_text: &str) -> Vec<&str> {
+    todo!("split into pieces, as folio.bpe.pretokenize does")
+}
+
 /// The merges, in the order they were learned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bpe {
@@ -66,9 +79,10 @@ impl Bpe {
 
     /// The token IDs for `text`.
     ///
-    /// TODO(owner): split `text` into pieces by the rule in `folio.bpe`, turn
-    /// each piece into its UTF-8 bytes, then repeatedly apply the merge that
-    /// was learned earliest among the pairs present, until none applies.
+    /// TODO(owner): split `text` with [`pretokenize`], turn each piece into
+    /// its UTF-8 bytes, then repeatedly apply the merge that was learned
+    /// earliest among the pairs present, until none applies. `folio.bpe`
+    /// keeps each distinct piece's result, since pieces repeat constantly.
     #[must_use]
     pub fn encode(&self, _text: &str) -> Vec<usize> {
         todo!("encode with the merges, as folio.bpe.encode does")

@@ -25,6 +25,10 @@ from folio.transformer import ModelConfig, Transformer
 # The leading share of the text used for training; the rest is held out.
 TRAIN_FRACTION = 0.9
 
+# The complete works, already split into training and validation files.
+DEFAULT_DATA = Path("data/shakespeare/train.txt")
+DEFAULT_VAL_DATA = Path("data/shakespeare/val.txt")
+
 
 @dataclass(frozen=True)
 class Config:
@@ -264,6 +268,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--num-heads", type=int, default=4)
     parser.add_argument("--num-layers", type=int, default=4)
     parser.add_argument("--context-length", type=int, default=64)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--learning-rate", type=float, default=1e-3)
+    parser.add_argument("--eval-interval", type=int, default=300)
+    parser.add_argument(
+        "--data",
+        type=Path,
+        help="training text; without --val-data its last tenth is held out",
+    )
+    parser.add_argument(
+        "--val-data", type=Path, help="validation text, used with --data"
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--dropout", type=float, default=0.0)
@@ -279,22 +294,38 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="record the run without saving its weights, for seed sweeps",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.val_data is not None and args.data is None:
+        parser.error("--val-data needs --data")
+    return args
+
+
+def data_paths(args: argparse.Namespace) -> tuple[Path, Path | None]:
+    """Return the training file and the validation file, or `None` to hold out.
+
+    With no options this is the complete works. A `--data` of its own is
+    one file to split, so it is never paired with the complete works' validation
+    text, which would score a different corpus.
+    """
+    if args.data is None:
+        return DEFAULT_DATA, DEFAULT_VAL_DATA
+    return args.data, args.val_data
 
 
 def main() -> None:
     """Train the transformer on the complete works and record the run."""
     args = parse_args()
+    data_path, val_path = data_paths(args)
     config = Config(
-        data_path=Path("data/shakespeare/train.txt"),
-        val_path=Path("data/shakespeare/val.txt"),
+        data_path=data_path,
+        val_path=val_path,
         seed=args.seed,
         device="mps",
-        batch_size=128,
+        batch_size=args.batch_size,
         context_length=args.context_length,
-        learning_rate=1e-3,
+        learning_rate=args.learning_rate,
         steps=args.steps,
-        eval_interval=300,
+        eval_interval=args.eval_interval,
         eval_batches=100,
         warmup_steps=args.warmup_steps,
         min_lr_ratio=args.min_lr_ratio,

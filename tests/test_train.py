@@ -350,3 +350,34 @@ def test_warmup_must_be_shorter_than_the_run(config: train.Config) -> None:
     long_warmup = dataclasses.replace(config, warmup_steps=config.steps)
     with pytest.raises(ValueError, match="warmup"):
         train.learning_rate_at(0, long_warmup)
+
+
+def test_the_defaults_train_on_the_complete_works() -> None:
+    args = train.parse_args([])
+    assert train.data_paths(args) == (train.DEFAULT_DATA, train.DEFAULT_VAL_DATA)
+    assert (args.batch_size, args.learning_rate, args.eval_interval) == (128, 1e-3, 300)
+
+
+def test_one_data_file_is_split_and_not_paired_with_the_default_validation() -> None:
+    args = train.parse_args(["--data", "data/tinyshakespeare/input.txt"])
+    assert train.data_paths(args) == (Path("data/tinyshakespeare/input.txt"), None)
+
+
+def test_two_data_files_are_used_as_given() -> None:
+    args = train.parse_args(["--data", "a.txt", "--val-data", "b.txt"])
+    assert train.data_paths(args) == (Path("a.txt"), Path("b.txt"))
+
+
+def test_a_validation_file_needs_a_training_file(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        train.parse_args(["--val-data", "b.txt"])
+    assert "--val-data needs --data" in capsys.readouterr().err
+
+
+def test_batch_size_rate_and_evaluation_interval_can_be_chosen() -> None:
+    args = train.parse_args(
+        ["--batch-size", "64", "--learning-rate", "0.0003", "--eval-interval", "250"]
+    )
+    assert (args.batch_size, args.learning_rate, args.eval_interval) == (64, 3e-4, 250)

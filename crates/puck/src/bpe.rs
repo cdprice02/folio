@@ -21,7 +21,7 @@ pub const BYTE_TOKENS: usize = 256;
 
 /// What a byte is, which decides where a piece starts and ends.
 ///
-/// There is no apostrophe kind: [`byte_kinds`] decides on the spot whether one
+/// There is no apostrophe kind: `byte_kinds` decides on the spot whether one
 /// is a letter or punctuation, from its neighbours' bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -124,7 +124,7 @@ fn runs(kinds: &[Kind]) -> Vec<Run> {
 /// end of the text are a piece of their own. Pieces are never empty and join
 /// back into `text`.
 ///
-/// The kinds come from [`byte_kinds`] and the runs from [`runs`]. Every cut
+/// The kinds come from `byte_kinds` and the runs from `runs`. Every cut
 /// falls between two kinds, so it is never inside a multi-byte character and
 /// slicing `text` cannot panic. This is `folio.bpe.pretokenize`, and the two
 /// must cut every text identically: the fixture in `tests/fixtures/bpe` checks

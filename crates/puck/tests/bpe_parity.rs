@@ -1,7 +1,6 @@
 //! Checks byte-pair encoding against Python's pieces and token ids.
 //!
-//! `uv run python -m folio.parity.bpe_fixture` regenerates the fixture. The
-//! tests are ignored until `pretokenize`, `Bpe::encode` and `Bpe::decode` exist.
+//! `uv run python -m folio.parity.bpe_fixture` regenerates the fixture.
 
 mod common;
 
@@ -47,7 +46,6 @@ fn the_fixture_loads_as_a_vocabulary_of_512_tokens() -> TestResult {
 }
 
 #[test]
-#[ignore = "implement pretokenize"]
 fn pieces_match_python() -> TestResult {
     let (_, cases) = load()?;
     for case in cases {
@@ -57,7 +55,6 @@ fn pieces_match_python() -> TestResult {
 }
 
 #[test]
-#[ignore = "implement Bpe::encode"]
 fn encoding_matches_python() -> TestResult {
     let (bpe, cases) = load()?;
     for case in cases {

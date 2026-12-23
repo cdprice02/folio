@@ -348,20 +348,31 @@ def _clip_limit(text: str) -> float | None:
     return None if text.lower() == "none" else float(text)
 
 
+def _vocabulary(text: str) -> int | None:
+    """Read `--vocab-size`: a byte-pair size, or "characters" for one token each."""
+    return None if text.lower() == "characters" else int(text)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Read the options to train with.
 
-    The model defaults are the original small model. The training defaults are
-    the recipe measured in `runs/README.md`; `Config`'s own defaults stay the
-    old neutral values, because `folio.compare` reads them for records written
-    before those fields existed.
+    The defaults are the baseline measured in `runs/README.md`: the 10M model
+    on a byte-pair vocabulary of 2048, with the training recipe. `Config`'s own
+    defaults stay the old neutral values, because `folio.compare` reads them for
+    records written before those fields existed.
     """
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--embed-dim", type=int, default=128)
-    parser.add_argument("--num-heads", type=int, default=4)
-    parser.add_argument("--num-layers", type=int, default=4)
-    parser.add_argument("--context-length", type=int, default=64)
-    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--embed-dim", type=int, default=384)
+    parser.add_argument("--num-heads", type=int, default=6)
+    parser.add_argument("--num-layers", type=int, default=6)
+    parser.add_argument(
+        "--context-length",
+        type=int,
+        default=91,
+        help="tokens per window; 91 covers about 256 characters at a vocabulary "
+        "of 2048, so rescale it with the vocabulary",
+    )
+    parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--eval-interval", type=int, default=300)
     parser.add_argument(
@@ -374,9 +385,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--vocab-size",
-        type=int,
-        help="byte-pair vocabulary size, at least 256; without it, one token "
-        "per character",
+        type=_vocabulary,
+        default=2048,
+        help='byte-pair vocabulary size, at least 256; "characters" gives one '
+        "token per character",
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)

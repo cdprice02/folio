@@ -52,6 +52,15 @@ pub enum Error {
     },
     /// Token IDs whose bytes are not valid UTF-8, such as a character cut off.
     InvalidUtf8(std::str::Utf8Error),
+    /// A `config.json` that names a tokenizer kind this crate does not have.
+    UnknownTokenizer(String),
+    /// A tokenizer and a model that disagree on the number of tokens.
+    VocabularyMismatch {
+        /// The number of tokens the tokenizer has.
+        tokenizer: usize,
+        /// The `vocab_size` the model was built for.
+        model: usize,
+    },
     /// An input longer than the model's context length.
     ContextTooLong {
         /// The input's length.
@@ -91,6 +100,11 @@ impl fmt::Display for Error {
                 256 + index
             ),
             Self::InvalidUtf8(error) => write!(f, "the bytes are not text: {error}"),
+            Self::UnknownTokenizer(kind) => write!(f, "no tokenizer of kind {kind:?}"),
+            Self::VocabularyMismatch { tokenizer, model } => write!(
+                f,
+                "the tokenizer has {tokenizer} tokens, but the model has {model}"
+            ),
             Self::ContextTooLong { length, limit } => write!(
                 f,
                 "input has {length} tokens, but the context length is {limit}"

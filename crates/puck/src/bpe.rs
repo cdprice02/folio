@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 use crate::error::Error;
+use crate::tokenizer::Tokenizer;
 
 /// How many tokens are single bytes.
 pub const BYTE_TOKENS: usize = 256;
@@ -333,6 +334,20 @@ impl BytePairTokenizer {
     }
 }
 
+impl Tokenizer for BytePairTokenizer {
+    fn encode(&self, text: &str) -> Result<Vec<usize>, Error> {
+        Ok(Self::encode(self, text))
+    }
+
+    fn decode(&self, ids: &[usize]) -> Result<String, Error> {
+        Self::decode(self, ids)
+    }
+
+    fn len(&self) -> usize {
+        Self::len(self)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -462,6 +477,17 @@ mod tests {
         assert_eq!(merge_pair(&[3, 4], (1, 2), 9), [3, 4]);
         assert_eq!(merge_pair(&[2, 1], (1, 2), 9), [2, 1]);
         assert_eq!(merge_pair(&[1], (1, 2), 9), [1]);
+    }
+
+    #[test]
+    fn the_trait_gives_the_same_ids_and_text() -> Result<(), Error> {
+        let bpe = BytePairTokenizer::new(vec![(97, 98)])?;
+        let tokenizer: &dyn Tokenizer = &bpe;
+        assert_eq!(tokenizer.encode("abc")?, bpe.encode("abc"));
+        assert_eq!(tokenizer.decode(&[256, 99])?, "abc");
+        assert_eq!(tokenizer.len(), 257);
+        assert!(!tokenizer.is_empty());
+        Ok(())
     }
 
     #[test]

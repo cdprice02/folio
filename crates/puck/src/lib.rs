@@ -16,5 +16,5 @@ pub use bpe::{BytePairTokenizer, pretokenize};
 pub use config::Config;
 pub use error::Error;
 pub use model::Model;
-pub use tokenizer::Vocabulary;
+pub use tokenizer::{CharacterTokenizer, Tokenizer, Vocabulary};
 pub use weights::Tensor;

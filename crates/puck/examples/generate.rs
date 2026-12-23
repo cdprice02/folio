@@ -5,7 +5,7 @@
 //! ```
 //!
 //! The arguments are the run directory (`model.safetensors`, `config.json` and
-//! `vocab.json`), a prompt, and how many tokens to add; the last two default to
+//! the tokenizer's `vocab.json` or `merges.json`), a prompt, and how many tokens to add; the last two default to
 //! `ROMEO:` and 200. Decoding is greedy, so the same prompt gives the same reply.
 
 use std::env;
@@ -15,8 +15,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use puck::generate::greedy;
+use puck::tokenizer::{data_file, from_json};
 use puck::weights::read_tensors;
-use puck::{Config, Model, Vocabulary};
+use puck::{Config, Model};
 
 const DEFAULT_PROMPT: &str = "ROMEO:";
 const DEFAULT_TOKENS: usize = 200;
@@ -41,16 +42,18 @@ fn run() -> Result<(), Box<dyn Error>> {
         .next()
         .map_or(Ok(DEFAULT_TOKENS), |text| text.parse())?;
 
-    let config = Config::from_json(&fs::read_to_string(directory.join("config.json"))?)?;
+    let config_json = fs::read_to_string(directory.join("config.json"))?;
+    let config = Config::from_json(&config_json)?;
+    let tokenizer_json = fs::read_to_string(directory.join(data_file(&config_json)?))?;
+    let tokenizer = from_json(&config_json, &tokenizer_json, config.vocab_size)?;
     let weights = fs::read(directory.join("model.safetensors"))?;
     if weights.starts_with(b"version https://git-lfs") {
         return Err("the weights are a Git LFS pointer; run `git lfs pull`".into());
     }
     let model = Model::new(config, read_tensors(&weights)?)?;
-    let vocabulary = Vocabulary::from_json(&fs::read_to_string(directory.join("vocab.json"))?)?;
 
-    let ids = vocabulary.encode(&prompt)?;
+    let ids = tokenizer.encode(&prompt)?;
     let reply = greedy(&model, &ids, count)?;
-    println!("{}", vocabulary.decode(&reply)?);
+    println!("{}", tokenizer.decode(&reply)?);
     Ok(())
 }

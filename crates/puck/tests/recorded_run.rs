@@ -13,8 +13,9 @@ use std::path::{Path, PathBuf};
 
 use common::{TestResult, assert_close};
 use puck::generate::greedy;
+use puck::tokenizer::{data_file, from_json};
 use puck::weights::read_tensors;
-use puck::{Config, Model, Vocabulary};
+use puck::{Config, Model, Tokenizer};
 use serde::Deserialize;
 
 /// The same tolerance as the fixture.
@@ -32,7 +33,7 @@ struct Case {
 struct Run {
     directory: PathBuf,
     model: Model,
-    vocabulary: Vocabulary,
+    tokenizer: Box<dyn Tokenizer>,
     case: Case,
 }
 
@@ -55,14 +56,16 @@ fn recorded_runs() -> Result<Vec<Run>, Box<dyn Error>> {
             )
             .into());
         }
-        let config = Config::from_json(&fs::read_to_string(directory.join("config.json"))?)?;
+        let config_json = fs::read_to_string(directory.join("config.json"))?;
+        let config = Config::from_json(&config_json)?;
+        let tokenizer_json = fs::read_to_string(directory.join(data_file(&config_json)?))?;
+        let tokenizer = from_json(&config_json, &tokenizer_json, config.vocab_size)?;
         let model = Model::new(config, read_tensors(&weights)?)?;
-        let vocabulary = Vocabulary::from_json(&fs::read_to_string(directory.join("vocab.json"))?)?;
         let case = serde_json::from_str(&fs::read_to_string(reference)?)?;
         loaded.push(Run {
             directory,
             model,
-            vocabulary,
+            tokenizer,
             case,
         });
     }
@@ -80,7 +83,7 @@ fn recorded_runs() -> Result<Vec<Run>, Box<dyn Error>> {
 #[ignore = "needs a run's LFS weights; see the module docs"]
 fn recorded_run_encodes_the_prompt_like_python() -> TestResult {
     for run in recorded_runs()? {
-        let ids = run.vocabulary.encode(&run.case.prompt)?;
+        let ids = run.tokenizer.encode(&run.case.prompt)?;
         assert_eq!(ids, run.case.ids, "{}", run.directory.display());
     }
     Ok(())
@@ -108,7 +111,7 @@ fn recorded_run_continues_the_prompt_like_python() -> TestResult {
         let count = run.case.greedy.len() - run.case.ids.len();
         let continued = greedy(&run.model, &run.case.ids, count)?;
         assert_eq!(continued, run.case.greedy, "{}", run.directory.display());
-        assert_eq!(run.vocabulary.decode(&continued)?, run.case.text);
+        assert_eq!(run.tokenizer.decode(&continued)?, run.case.text);
     }
     Ok(())
 }

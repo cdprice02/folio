@@ -35,6 +35,20 @@ pub trait Tokenizer {
     /// tokens whose bytes are not valid UTF-8.
     fn decode(&self, ids: &[usize]) -> Result<String, Error>;
 
+    /// The text for a list of token IDs, with bytes that are not valid UTF-8
+    /// shown as the replacement character (U+FFFD).
+    ///
+    /// This is for showing a model's output, which can stop inside a multi-byte
+    /// character. A tokenizer whose tokens are whole characters has nothing to
+    /// replace, so by default this is [`Tokenizer::decode`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for an ID outside the vocabulary.
+    fn decode_lossy(&self, ids: &[usize]) -> Result<String, Error> {
+        self.decode(ids)
+    }
+
     /// The number of tokens, which a model's `vocab_size` must equal.
     fn len(&self) -> usize;
 
@@ -327,6 +341,17 @@ mod tests {
             Err(Error::UnknownId(2))
         ));
         assert_eq!(tokenizer.decode(&[])?, "");
+        Ok(())
+    }
+
+    #[test]
+    fn characters_decode_the_same_lossily() -> Result<(), Error> {
+        let tokenizer = characters(&["a", "\u{e9}"])?;
+        assert_eq!(tokenizer.decode_lossy(&[0, 1])?, "a\u{e9}");
+        assert!(matches!(
+            tokenizer.decode_lossy(&[5]),
+            Err(Error::UnknownId(5))
+        ));
         Ok(())
     }
 

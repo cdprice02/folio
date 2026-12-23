@@ -54,6 +54,6 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     let ids = tokenizer.encode(&prompt)?;
     let reply = greedy(&model, &ids, count)?;
-    println!("{}", tokenizer.decode(&reply)?);
+    println!("{}", tokenizer.decode_lossy(&reply)?);
     Ok(())
 }

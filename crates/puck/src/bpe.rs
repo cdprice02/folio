@@ -326,11 +326,30 @@ impl BytePairTokenizer {
     /// Returns [`Error::UnknownId`] for an ID outside the vocabulary, and
     /// [`Error::InvalidUtf8`] for IDs that end inside a multi-byte character.
     pub fn decode(&self, ids: &[usize]) -> Result<String, Error> {
+        Ok(String::from_utf8(self.join_bytes(ids)?)?)
+    }
+
+    /// The text for a list of IDs, with each run of bytes that is not valid
+    /// UTF-8 shown as one replacement character (U+FFFD).
+    ///
+    /// A sampled sequence can stop inside a multi-byte character, so this is
+    /// the decode for showing model output. It gives what Python's
+    /// `decode_stream` gives for the same IDs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnknownId`] for an ID outside the vocabulary.
+    pub fn decode_lossy(&self, ids: &[usize]) -> Result<String, Error> {
+        Ok(String::from_utf8_lossy(&self.join_bytes(ids)?).into_owned())
+    }
+
+    /// The bytes of all the IDs, in order.
+    fn join_bytes(&self, ids: &[usize]) -> Result<Vec<u8>, Error> {
         let mut bytes = Vec::new();
         for &id in ids {
             bytes.extend_from_slice(self.token_bytes(id)?);
         }
-        Ok(String::from_utf8(bytes)?)
+        Ok(bytes)
     }
 }
 
@@ -341,6 +360,10 @@ impl Tokenizer for BytePairTokenizer {
 
     fn decode(&self, ids: &[usize]) -> Result<String, Error> {
         Self::decode(self, ids)
+    }
+
+    fn decode_lossy(&self, ids: &[usize]) -> Result<String, Error> {
+        Self::decode_lossy(self, ids)
     }
 
     fn len(&self) -> usize {
@@ -477,6 +500,30 @@ mod tests {
         assert_eq!(merge_pair(&[3, 4], (1, 2), 9), [3, 4]);
         assert_eq!(merge_pair(&[2, 1], (1, 2), 9), [2, 1]);
         assert_eq!(merge_pair(&[1], (1, 2), 9), [1]);
+    }
+
+    #[test]
+    fn lossy_decoding_replaces_a_cut_off_character() -> Result<(), Error> {
+        // Token 256 is "a" followed by the first byte of "\u{e9}" (0xC3, 0xA9).
+        let bpe = BytePairTokenizer::new(vec![(97, 195)])?;
+        assert!(matches!(bpe.decode(&[256]), Err(Error::InvalidUtf8(_))));
+        assert_eq!(bpe.decode_lossy(&[256])?, "a\u{fffd}");
+        assert_eq!(bpe.decode_lossy(&[256, 169])?, "a\u{e9}");
+        assert_eq!(bpe.decode_lossy(&[255, 97])?, "\u{fffd}a");
+        assert_eq!(bpe.decode_lossy(&[195, 195, 97])?, "\u{fffd}\u{fffd}a");
+        assert_eq!(bpe.decode_lossy(&[240, 159])?, "\u{fffd}");
+        assert_eq!(bpe.decode_lossy(&[])?, "");
+        Ok(())
+    }
+
+    #[test]
+    fn lossy_decoding_still_rejects_an_unknown_id() -> Result<(), Error> {
+        let bpe = BytePairTokenizer::new(vec![])?;
+        assert!(matches!(
+            bpe.decode_lossy(&[97, 256]),
+            Err(Error::UnknownId(256))
+        ));
+        Ok(())
     }
 
     #[test]

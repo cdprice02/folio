@@ -545,11 +545,17 @@ def test_run_record_holds_what_the_readme_lists(
     assert record["sample"] == "sample\n"
 
 
-def test_the_default_sizes_are_the_original_small_model() -> None:
+def test_the_defaults_are_the_baseline_in_the_runs_readme() -> None:
     args = train.parse_args([])
 
-    assert (args.embed_dim, args.num_heads, args.num_layers) == (128, 4, 4)
-    assert args.context_length == 64
+    assert (args.embed_dim, args.num_heads, args.num_layers) == (384, 6, 6)
+    assert (args.context_length, args.batch_size) == (91, 32)
+    assert args.vocab_size == 2048
+
+
+def test_the_character_tokenizer_can_still_be_chosen() -> None:
+    assert train.parse_args(["--vocab-size", "characters"]).vocab_size is None
+    assert train.parse_args(["--vocab-size", "512"]).vocab_size == 512
 
 
 def test_sizes_can_be_chosen_on_the_command_line() -> None:
@@ -584,7 +590,7 @@ def test_warmup_must_be_shorter_than_the_run(config: train.Config) -> None:
 def test_the_defaults_train_on_the_complete_works() -> None:
     args = train.parse_args([])
     assert train.data_paths(args) == (train.DEFAULT_DATA, train.DEFAULT_VAL_DATA)
-    assert (args.batch_size, args.learning_rate, args.eval_interval) == (128, 1e-3, 300)
+    assert (args.batch_size, args.learning_rate, args.eval_interval) == (32, 1e-3, 300)
 
 
 def test_one_data_file_is_split_and_not_paired_with_the_default_validation() -> None:

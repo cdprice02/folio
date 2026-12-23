@@ -9,7 +9,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use common::TestResult;
-use puck::{Bpe, pretokenize};
+use puck::{BytePairTokenizer, pretokenize};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -29,10 +29,10 @@ fn read_fixture() -> Result<String, Box<dyn Error>> {
     Ok(fs::read_to_string(path)?)
 }
 
-fn load() -> Result<(Bpe, Vec<Case>), Box<dyn Error>> {
+fn load() -> Result<(BytePairTokenizer, Vec<Case>), Box<dyn Error>> {
     let json = read_fixture()?;
     // The file is a merges file with the cases added, so it loads as one.
-    let bpe = Bpe::from_json(&json)?;
+    let bpe = BytePairTokenizer::from_json(&json)?;
     let reference: Reference = serde_json::from_str(&json)?;
     Ok((bpe, reference.cases))
 }

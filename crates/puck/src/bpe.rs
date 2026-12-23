@@ -189,7 +189,7 @@ fn merge_pair(tokens: &[usize], pair: (usize, usize), new_id: usize) -> Vec<usiz
 /// The tables follow from `merges`, so two tokenizers with the same merges are
 /// equal and the tables cannot disagree with the merges.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Bpe {
+pub struct BytePairTokenizer {
     /// The merges in the order they were learned; merge `i` makes token `256 + i`.
     merges: Vec<(usize, usize)>,
     /// The bytes of every token, indexed by token ID, so that decoding is one
@@ -206,7 +206,7 @@ struct MergesFile {
     merges: Vec<(usize, usize)>,
 }
 
-impl Bpe {
+impl BytePairTokenizer {
     /// Build a tokenizer from merges in the order they were learned, along
     /// with the rank of each pair and the bytes each token stands for.
     ///
@@ -239,7 +239,7 @@ impl Bpe {
     /// # Errors
     ///
     /// Returns [`Error::Json`] if `json` does not have that shape, and
-    /// [`Error::InvalidMerge`] under the same rule as [`Bpe::new`].
+    /// [`Error::InvalidMerge`] under the same rule as [`BytePairTokenizer::new`].
     pub fn from_json(json: &str) -> Result<Self, Error> {
         let file: MergesFile = serde_json::from_str(json)?;
         Self::new(file.merges)
@@ -339,15 +339,18 @@ mod tests {
 
     #[test]
     fn the_vocabulary_is_the_bytes_plus_one_token_per_merge() -> Result<(), Error> {
-        assert_eq!(Bpe::new(vec![])?.len(), 256);
-        assert_eq!(Bpe::new(vec![(97, 98), (256, 99)])?.len(), 258);
-        assert!(!Bpe::new(vec![])?.is_empty());
+        assert_eq!(BytePairTokenizer::new(vec![])?.len(), 256);
+        assert_eq!(
+            BytePairTokenizer::new(vec![(97, 98), (256, 99)])?.len(),
+            258
+        );
+        assert!(!BytePairTokenizer::new(vec![])?.is_empty());
         Ok(())
     }
 
     #[test]
     fn a_merge_may_only_use_tokens_defined_before_it() {
-        let result = Bpe::new(vec![(0, 1), (0, 258)]);
+        let result = BytePairTokenizer::new(vec![(0, 1), (0, 258)]);
         assert!(matches!(
             result,
             Err(Error::InvalidMerge {
@@ -360,7 +363,7 @@ mod tests {
 
     #[test]
     fn from_json_reads_the_merges_file() -> Result<(), Error> {
-        let bpe = Bpe::from_json(r#"{"merges": [[97, 98], [256, 99]]}"#)?;
+        let bpe = BytePairTokenizer::from_json(r#"{"merges": [[97, 98], [256, 99]]}"#)?;
         assert_eq!(bpe.len(), 258);
         Ok(())
     }
@@ -375,7 +378,7 @@ mod tests {
             r#"{"merges": [[-1, 2]]}"#,
         ] {
             assert!(
-                matches!(Bpe::from_json(json), Err(Error::Json(_))),
+                matches!(BytePairTokenizer::from_json(json), Err(Error::Json(_))),
                 "{json:?} should be a JSON error"
             );
         }
@@ -383,13 +386,13 @@ mod tests {
 
     #[test]
     fn from_json_applies_the_merge_check() {
-        let result = Bpe::from_json(r#"{"merges": [[0, 256]]}"#);
+        let result = BytePairTokenizer::from_json(r#"{"merges": [[0, 256]]}"#);
         assert!(matches!(result, Err(Error::InvalidMerge { index: 0, .. })));
     }
 
     #[test]
     fn decode_expands_merged_tokens() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 98), (256, 99)])?;
         assert_eq!(bpe.decode(&[257, 100])?, "abcd");
         assert_eq!(bpe.decode(&[])?, "");
         Ok(())
@@ -397,14 +400,14 @@ mod tests {
 
     #[test]
     fn decode_reports_the_first_id_outside_the_vocabulary() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 98)])?;
         assert!(bpe.decode(&[97, 256]).is_ok());
         assert!(matches!(
             bpe.decode(&[97, 257, 999]),
             Err(Error::UnknownId(257))
         ));
         assert!(matches!(
-            Bpe::new(vec![])?.decode(&[256]),
+            BytePairTokenizer::new(vec![])?.decode(&[256]),
             Err(Error::UnknownId(256))
         ));
         Ok(())
@@ -412,7 +415,7 @@ mod tests {
 
     #[test]
     fn a_token_stands_for_the_bytes_of_its_merges() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 98), (256, 99)])?;
         assert_eq!(bpe.token_bytes(97)?, b"a");
         assert_eq!(bpe.token_bytes(257)?, b"abc");
         assert!(matches!(bpe.token_bytes(258), Err(Error::UnknownId(258))));
@@ -423,7 +426,7 @@ mod tests {
     fn decode_reads_all_256_byte_tokens() -> Result<(), Error> {
         // 255 is the last byte, so it is a token that is not text, not an
         // unknown ID.
-        let bpe = Bpe::new(vec![])?;
+        let bpe = BytePairTokenizer::new(vec![])?;
         assert_eq!(bpe.decode(&[0, 127])?, "\0\u{7f}");
         assert!(matches!(bpe.decode(&[255]), Err(Error::InvalidUtf8(_))));
         Ok(())
@@ -432,14 +435,14 @@ mod tests {
     #[test]
     fn decode_joins_the_bytes_before_reading_them_as_text() -> Result<(), Error> {
         // Token 256 ends with the first byte of \u{e9}; token 169 finishes it.
-        let bpe = Bpe::new(vec![(97, 195)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 195)])?;
         assert_eq!(bpe.decode(&[256, 169])?, "a\u{e9}");
         Ok(())
     }
 
     #[test]
     fn decode_rejects_a_character_cut_off_at_the_end() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![])?;
+        let bpe = BytePairTokenizer::new(vec![])?;
         assert_eq!(bpe.decode(&[195, 169])?, "\u{e9}");
         assert!(matches!(bpe.decode(&[195]), Err(Error::InvalidUtf8(_))));
         Ok(())
@@ -463,35 +466,41 @@ mod tests {
 
     #[test]
     fn a_repeated_merge_is_ignored() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98), (97, 98)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 98), (97, 98)])?;
         assert_eq!(bpe.encode("abab"), [256, 256]);
         Ok(())
     }
 
     #[test]
     fn without_merges_text_is_its_utf8_bytes() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![])?;
+        let bpe = BytePairTokenizer::new(vec![])?;
         assert_eq!(bpe.encode("h\u{e9}"), [104, 195, 169]);
         Ok(())
     }
 
     #[test]
     fn merges_apply_in_the_order_they_were_learned() -> Result<(), Error> {
-        assert_eq!(Bpe::new(vec![(97, 98), (256, 99)])?.encode("abc"), [257]);
-        assert_eq!(Bpe::new(vec![(98, 99), (97, 98)])?.encode("abc"), [97, 256]);
+        assert_eq!(
+            BytePairTokenizer::new(vec![(97, 98), (256, 99)])?.encode("abc"),
+            [257]
+        );
+        assert_eq!(
+            BytePairTokenizer::new(vec![(98, 99), (97, 98)])?.encode("abc"),
+            [97, 256]
+        );
         Ok(())
     }
 
     #[test]
     fn a_merge_does_not_cross_a_piece() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(98, 32)])?;
+        let bpe = BytePairTokenizer::new(vec![(98, 32)])?;
         assert!(!bpe.encode("ab ba").contains(&256));
         Ok(())
     }
 
     #[test]
     fn any_text_round_trips() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
+        let bpe = BytePairTokenizer::new(vec![(97, 98), (256, 99)])?;
         for text in [
             "",
             "abc abc",

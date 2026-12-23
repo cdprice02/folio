@@ -167,6 +167,39 @@ epochs of 4.2M characters, so a larger vocabulary with more data or steps may
 move this; a vocabulary of 2048 to 4096 is the current best at this budget.
 Larger vocabularies also train slightly faster, since the context is shorter.
 
+## More data: Elizabethan plays
+
+The 6.04M characters of other Elizabethan and Jacobean plays in
+`data/elizabethan/`, against Shakespeare's 4.26M, on the baseline (BPE 2048,
+context 91, batch 32, 384 wide, 6 layers). Every arm learns its merges from both
+corpora's training text, so one tokenizer serves them all, and is scored on
+Shakespeare's validation file per character. Three seeds each; the gap is final
+validation loss minus final training loss, per character.
+
+| Arm | Steps | Val loss per character | Spread | Gap | Best step | Seconds per run |
+|---|---|---|---|---|---|---|
+| A: Shakespeare only | 3000 | 1.2146 | 0.0003 | 0.22 | 2700 to 3000 | 523 |
+| A+: Shakespeare only, as many steps as C | 4000 | 1.2446 | 0.0007 | 0.36 | 2700 to 3000 | 745 |
+| B: Shakespeare and Elizabethan mixed | 3000 | 1.2059 | 0.0016 | 0.07 | 3000 | 557 |
+| C: pretrain on Elizabethan, then fine-tune on Shakespeare | 3000 + 1000 | 1.1930 | 0.0019 | 0.08 | 1000 | 592 + 179 |
+
+C pretrains with `--data data/elizabethan/train.txt` (val loss on Shakespeare
+1.4626 before fine-tuning) and fine-tunes with `--init-from`, 1000 steps at a peak
+rate of 3e-4 with 50 warmup steps, each seed from its own pretrain. A seed 2
+pretrain was interrupted by the machine sleeping, so its seconds are not a
+measure.
+
+A's merges come from both corpora, which costs 0.003 against the 1.2116 of the
+vocabulary table, whose merges came from Shakespeare alone.
+
+More steps on Shakespeare alone hurt (A+ is 0.030 worse than A, with a gap of
+0.36): 3000 steps with a decay to 10% is already at the edge of overfitting the
+4.26M characters. Extra data fixes this. Mixing it in beats A by 0.009 and
+closes the gap to 0.07, and pretraining then fine-tuning is 0.013 better again,
+0.022 under A, both several times the spreads. The fine-tune was still
+improving at its last step in every seed, so its length and rate are not tuned.
+The Elizabethan validation score is not reported.
+
 ## Tiny Shakespeare against nanoGPT
 
 nanoGPT's character configuration (6 layers, 6 heads, width 384, context 256,

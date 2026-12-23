@@ -4,8 +4,10 @@ Run with `python -m folio.compare` to read `runs/*.json`. Runs on different
 data are not comparable, so filter with `--data` (a part of the data path).
 Losses are mean cross-entropy in nats, per token (`val loss`) and per character
 (`loss/char`, the loss per token divided by the characters per token, which is 1
-for the character tokenizer). Compare tokenizers by the per-character loss. The
-spread is the sample standard deviation over seeds, in tokens, the number to
+for the character tokenizer). Compare tokenizers by the per-character loss. `best/char` and
+`best step` are the lowest validation loss each run reached and the step it
+reached it at, averaged over seeds; a best step well before the last one means
+the run overfit. The spread is the sample standard deviation over seeds, in tokens, the number to
 compare a difference against.
 """
 
@@ -35,6 +37,8 @@ class Group:
     parameters: int | None
     seconds: float
     characters_per_token: float = 1.0
+    best_val_losses: list[float] = dataclasses.field(default_factory=list)
+    best_steps: list[int] = dataclasses.field(default_factory=list)
 
     @property
     def mean(self) -> float:
@@ -45,6 +49,21 @@ class Group:
     def mean_per_character(self) -> float:
         """The average validation loss per character of text."""
         return self.mean / self.characters_per_token
+
+    @property
+    def mean_best_per_character(self) -> float | None:
+        """The average of each run's lowest validation loss, per character.
+
+        `None` when a record has no evaluation history to take a minimum over.
+        """
+        if not self.best_val_losses:
+            return None
+        return statistics.mean(self.best_val_losses) / self.characters_per_token
+
+    @property
+    def mean_best_step(self) -> float | None:
+        """The average step at which each run's validation loss was lowest."""
+        return statistics.mean(self.best_steps) if self.best_steps else None
 
     @property
     def spread(self) -> float | None:
@@ -95,6 +114,20 @@ def _settings(record: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def best_evaluation(record: dict[str, Any]) -> tuple[int, float] | None:
+    """Return the step and loss of the lowest validation loss in a run's history.
+
+    A run that is still improving ends at its last step; one that overfits ends
+    after its minimum. Evaluations are `eval_interval` steps apart, so the step
+    is only that precise.
+    """
+    history = record.get("history") or []
+    if not history:
+        return None
+    best = min(history, key=lambda evaluation: evaluation["val_loss"])
+    return best["step"], best["val_loss"]
+
+
 def group_runs(records: list[dict[str, Any]]) -> list[Group]:
     """Group runs that differ only by seed, best average validation loss first."""
     by_settings: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -109,6 +142,8 @@ def group_runs(records: list[dict[str, Any]]) -> list[Group]:
             parameters=runs[0].get("parameters"),
             seconds=statistics.mean(run["seconds"] for run in runs),
             characters_per_token=runs[0].get("characters_per_token", 1.0),
+            best_val_losses=[b[1] for b in map(best_evaluation, runs) if b],
+            best_steps=[b[0] for b in map(best_evaluation, runs) if b],
         )
         for runs in by_settings.values()
     ]
@@ -127,6 +162,10 @@ def differences(groups: list[Group]) -> list[str]:
     ]
 
 
+def _format(value: float | None, template: str) -> str:
+    return "-" if value is None else template.format(value)
+
+
 def table(groups: list[Group]) -> str:
     """Format the groups as aligned text, one row per group."""
     varying = differences(groups)
@@ -139,6 +178,8 @@ def table(groups: list[Group]) -> str:
         "seeds",
         "val loss",
         "loss/char",
+        "best/char",
+        "best step",
         "spread",
         "seconds",
     ]
@@ -149,6 +190,8 @@ def table(groups: list[Group]) -> str:
             str(len(group.seeds)),
             f"{group.mean:.4f}",
             f"{group.mean_per_character:.4f}",
+            _format(group.mean_best_per_character, "{:.4f}"),
+            _format(group.mean_best_step, "{:.0f}"),
             "-" if group.spread is None else f"{group.spread:.4f}",
             f"{group.seconds:.0f}",
         ]

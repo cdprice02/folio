@@ -15,6 +15,7 @@ def _record(
     embed_dim: int = 8,
     parameters: int | None = 100,
     characters_per_token: float | None = None,
+    history: list[tuple[int, float]] | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {
         "config": {"data_path": "data/x.txt", "seed": seed, "steps": 10},
@@ -27,6 +28,8 @@ def _record(
         record["parameters"] = parameters
     if characters_per_token is not None:
         record["characters_per_token"] = characters_per_token
+    if history is not None:
+        record["history"] = [{"step": step, "val_loss": loss} for step, loss in history]
     return record
 
 
@@ -65,6 +68,9 @@ def test_the_table_names_only_the_settings_that_differ() -> None:
         "val",
         "loss",
         "loss/char",
+        "best/char",
+        "best",
+        "step",
         "spread",
         "seconds",
     ]
@@ -128,3 +134,37 @@ def test_a_record_without_the_ratio_has_one_character_per_token() -> None:
 
     assert group.mean_per_character == pytest.approx(1.5)
     assert compare.table([group]).splitlines()[1].split()[2:4] == ["1.5000", "1.5000"]
+
+
+def test_the_best_evaluation_is_the_lowest_validation_loss_in_the_history() -> None:
+    record = _record(1, 1.5, history=[(0, 4.0), (5, 1.4), (10, 1.5)])
+
+    assert compare.best_evaluation(record) == (5, 1.4)
+
+
+def test_a_record_without_a_history_has_no_best_evaluation() -> None:
+    assert compare.best_evaluation(_record(1, 1.5)) is None
+
+
+def test_the_best_loss_and_step_are_averaged_over_seeds() -> None:
+    group = compare.group_runs(
+        [
+            _record(1, 1.5, characters_per_token=2.0, history=[(0, 4.0), (5, 1.0)]),
+            _record(2, 1.7, characters_per_token=2.0, history=[(0, 4.0), (10, 1.2)]),
+        ]
+    )[0]
+
+    assert group.mean_best_per_character == pytest.approx(0.55)
+    assert group.mean_best_step == pytest.approx(7.5)
+
+
+def test_the_table_shows_the_best_step_and_a_dash_without_a_history() -> None:
+    with_history = compare.group_runs(
+        [_record(1, 1.5, history=[(0, 4.0), (300, 1.4), (600, 1.5)])]
+    )
+    without = compare.group_runs([_record(1, 1.5)])
+
+    header, row = compare.table(with_history).splitlines()
+    assert "best/char" in header and "best step" in header
+    assert row.split()[-4:-2] == ["1.4000", "300"]
+    assert compare.table(without).splitlines()[1].split()[-4:-2] == ["-", "-"]

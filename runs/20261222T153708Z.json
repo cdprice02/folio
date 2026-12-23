@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 256,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 256,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2507690298937668,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.521788773509119,
+      "val_loss": 4.521691616062476,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.0034578494253874,
+      "val_loss": 2.007068714043332,
+      "peak_grad_norm": 2.0284695625305176
+    },
+    {
+      "step": 600,
+      "train_loss": 1.604729506321725,
+      "val_loss": 1.6134409532474787,
+      "peak_grad_norm": 0.5387056469917297
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4518833959722794,
+      "val_loss": 1.466446551520996,
+      "peak_grad_norm": 0.48079463839530945
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3711466237988774,
+      "val_loss": 1.3933429032032267,
+      "peak_grad_norm": 0.4449097812175751
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3152275395531186,
+      "val_loss": 1.3486000641156946,
+      "peak_grad_norm": 0.4129709303379059
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2712870133405476,
+      "val_loss": 1.3146166425579107,
+      "peak_grad_norm": 0.39108216762542725
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2369154801947533,
+      "val_loss": 1.2885423174028205,
+      "peak_grad_norm": 0.39284050464630127
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2102206318364668,
+      "val_loss": 1.2698850782579059,
+      "peak_grad_norm": 0.3718113899230957
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.1904172993808813,
+      "val_loss": 1.2571780243198443,
+      "peak_grad_norm": 0.36600401997566223
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.178836612343099,
+      "val_loss": 1.2507690298937668,
+      "peak_grad_norm": 0.3719913959503174
+    }
+  ],
+  "seconds": 1596.1954009580659,
+  "parameters": 10798157,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 15396.61120765605,
+  "sample": "\nDo thin: thank thou art away the lord\u2014\n\nDEMETH:\nThou wast wast dull delight; I'll correct Love.\n\nLONswoon to thy page, as thou didst defish.\nThink thou thou, and not adulterous Duke:\nI will pertain my sorrow harm been edge;\nBut when Demona here, or else benefit me to,\nOur most cureles will dream: nor nor my despite\nThat of vain hath broken the Achilles: for the law,\nTo revolt of all chance, I would others of lands\nIn worse this man and hammer vestal what is?\n'Twas the foe 'em, 'tis thren in Engl"
+}

@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 131,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 512,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 512,
+    "context_length": 131,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "48d0a57a189f336713d445d3fffe301ee1bb75ec",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 1.9470191596085848,
+  "val_loss": 2.3865126987983443,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 6.407978720211502,
+      "val_loss": 6.409192027716801,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.3001433607480712,
+      "val_loss": 3.3088240993433984,
+      "peak_grad_norm": 0.895444393157959
+    },
+    {
+      "step": 600,
+      "train_loss": 2.7989832221259303,
+      "val_loss": 2.8402794476213127,
+      "peak_grad_norm": 0.5734370946884155
+    },
+    {
+      "step": 900,
+      "train_loss": 2.5962122998251354,
+      "val_loss": 2.667768013888392,
+      "peak_grad_norm": 0.5464336276054382
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.477425323783149,
+      "val_loss": 2.5767063231303773,
+      "peak_grad_norm": 0.5751392841339111
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.38050521278931,
+      "val_loss": 2.5119597336341597,
+      "peak_grad_norm": 0.5628562569618225
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.297921906974199,
+      "val_loss": 2.463918241961249,
+      "peak_grad_norm": 0.5724404454231262
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.2255153017016585,
+      "val_loss": 2.428819750917369,
+      "peak_grad_norm": 0.584191620349884
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.167065579197249,
+      "val_loss": 2.4050618492323776,
+      "peak_grad_norm": 0.6010482907295227
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.1248109512439037,
+      "val_loss": 2.3918232177865915,
+      "peak_grad_norm": 0.6318489909172058
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.0971169650382886,
+      "val_loss": 2.3865126987983443,
+      "peak_grad_norm": 0.645297110080719
+    }
+  ],
+  "seconds": 655.671500000055,
+  "parameters": 11084672,
+  "tokens_seen": 12576000,
+  "tokens_per_second": 19180.33649472174,
+  "sample": "\nThat dotage surfeit,\nWhen calENps in the truth we wax egg.\nThe comfort of it, crack of mirth, every vapour semuced\nPretty sours of dart-leaves, gave it fight\nCommars at my court. We'll cry out. If then both\nThus swords the face and low sea and the Gallow slaves,\nSurvy as the moon; at once 'a next time\nSmight hurt up the admire of his powers' back,\nI walk as have makes with ragged fatury.\nAs the riddling wretch, high and victory,\nAnd great Antony's love may shield\nTo move, those so diest. A bug asst\nIn the twin is dead; but that the quaint's offence\nHer head and following fines with her this world,\nThat like a distrumpet's close but had not run\nMark in me, but fawning upon his confection.\nSpeak, brother then, and tell the tribute Harry,\nThe use of the Duke's daughter; the County, and\nO, her cannot, my spirits are like to eternal,\nSo farewells her dowry into estimation's phrase.\n\nELBOW:\nPerthanks do not: marry, trick, Marquin, and then are with my woman.\n\nGLOU"
+}

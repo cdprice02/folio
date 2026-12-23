@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 16,
+    "context_length": 512,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 512,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2549069201275385,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.487528354446323,
+      "val_loss": 4.486759559416668,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.3828140779726765,
+      "val_loss": 2.3866024481785764,
+      "peak_grad_norm": 2.0251500606536865
+    },
+    {
+      "step": 600,
+      "train_loss": 1.7929011397279067,
+      "val_loss": 1.799336332779426,
+      "peak_grad_norm": 1.4940980672836304
+    },
+    {
+      "step": 900,
+      "train_loss": 1.5519246634720378,
+      "val_loss": 1.563801339694432,
+      "peak_grad_norm": 0.5063654184341431
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.4333880664296232,
+      "val_loss": 1.4520179079724598,
+      "peak_grad_norm": 0.5191808342933655
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3574667224994283,
+      "val_loss": 1.381281404268174,
+      "peak_grad_norm": 0.4148687720298767
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.305530093997889,
+      "val_loss": 1.3359600780330179,
+      "peak_grad_norm": 0.44255053997039795
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2652976650723142,
+      "val_loss": 1.3033584841402062,
+      "peak_grad_norm": 0.40309444069862366
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2351276357738958,
+      "val_loss": 1.2780877310476262,
+      "peak_grad_norm": 0.40405476093292236
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2161149041501085,
+      "val_loss": 1.2644625014556952,
+      "peak_grad_norm": 0.40497082471847534
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2040920781262348,
+      "val_loss": 1.2549069201275385,
+      "peak_grad_norm": 0.4147818982601166
+    }
+  ],
+  "seconds": 2300.6584504169878,
+  "parameters": 10896461,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 10682.159272944522,
+  "sample": "\nDo think that hear bar if?\n\nDIOMEDES:\nA matter turn'd as your fault.\n\nDIOMEDES:\nKecomee! Ribbert thas boon.\n\nDIOMEDES:\nShe have denied thee.\nThink I got her, and not adulted in her\nWill set her from commands hermit, I will be\nTwice and oar her should revenge.\n\nDOMEDES:\nThanks, your father doth seven too;\nAnd there I have hid save two my death,\nAnd therein, and leave to revolt how:\nThe princes of Milforta, omilive all work\nTominion the Duke of Bestowed full book.\nAll heaven's wife eat, I shall ha"
+}

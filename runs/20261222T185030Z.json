@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 8,
+    "context_length": 1024,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 1024,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3100204266511,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.494054160366169,
+      "val_loss": 4.4914092749228205,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.4891098606793176,
+      "val_loss": 2.490603613130974,
+      "peak_grad_norm": 1.887420415878296
+    },
+    {
+      "step": 600,
+      "train_loss": 2.2503931577495067,
+      "val_loss": 2.252568401815571,
+      "peak_grad_norm": 0.844102144241333
+    },
+    {
+      "step": 900,
+      "train_loss": 1.7734699924557196,
+      "val_loss": 1.778875904165821,
+      "peak_grad_norm": 0.8429665565490723
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.5754415795982228,
+      "val_loss": 1.5873835324208974,
+      "peak_grad_norm": 0.7380026578903198
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.4675240854307405,
+      "val_loss": 1.484909689271605,
+      "peak_grad_norm": 0.6373795866966248
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.4027458215724526,
+      "val_loss": 1.4233971617438577,
+      "peak_grad_norm": 0.6208466291427612
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.3495162249989592,
+      "val_loss": 1.3758048706756525,
+      "peak_grad_norm": 0.5814707279205322
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.311719026179672,
+      "val_loss": 1.3411971578350315,
+      "peak_grad_norm": 0.5535947680473328
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.288727043681062,
+      "val_loss": 1.3214654267092287,
+      "peak_grad_norm": 0.5653980374336243
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.275135037526919,
+      "val_loss": 1.3100204266511,
+      "peak_grad_norm": 0.524387538433075
+    }
+  ],
+  "seconds": 2372.6153177500237,
+  "parameters": 11093069,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 10358.189891189644,
+  "sample": "\n\nELAR:\nDo no more to talt it? Ay, a good nextremition?\n\nULYSSES:\nI think, the moovey may be self\nAs selpisns to died it hangman of the expect,\nTo the judgment we better to marriage!\nSir, our time to come with the mault as your blood!\nIt is a horse. Prince I have play any thoughts!\nPera!\u2014I hear within Fortune's man water.\n\nKING:\nWhiles it it prefernmate. Prince! a woodled comes!\nI'll make excellent; codinal with your Greece;\nYet it is a little crown, for smocing you\u2014\nWhat aspents too men.\n\nPERITA"
+}

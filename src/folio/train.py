@@ -7,6 +7,7 @@ batch is moved to the model's device.
 """
 
 import argparse
+import dataclasses
 import json
 import math
 import subprocess
@@ -21,7 +22,7 @@ import torch.nn.functional as F
 from torch import Tensor, nn
 
 from folio.bpe import BYTE_TOKENS, BytePairTokenizer, train_merges
-from folio.export import export
+from folio.export import export, load
 from folio.tokenizer import CharacterTokenizer, Tokenizer, build_vocabulary
 from folio.transformer import ModelConfig, Transformer
 
@@ -56,6 +57,9 @@ class Config:
     # the training text. Fixing them lets runs on different data share a
     # tokenizer, so their losses per token are comparable.
     tokenizer_paths: tuple[Path, ...] = ()
+    # An exported run whose weights and tokenizer this run starts from, to
+    # fine-tune it, or `None` to start from random weights.
+    init_from: Path | None = None
     # The tokens of a byte-pair vocabulary (256 bytes plus merges), or `None`
     # for one token per character.
     vocab_size: int | None = None
@@ -94,6 +98,7 @@ def load_data(
     vocab_size: int | None = None,
     more_data_paths: tuple[Path, ...] = (),
     tokenizer_paths: tuple[Path, ...] = (),
+    tokenizer: Tokenizer | None = None,
 ) -> tuple[Tokenizer, Tensor, Tensor]:
     """Return the tokenizer and the training and validation token IDs.
 
@@ -107,7 +112,8 @@ def load_data(
     still encodes. With one, it is byte-pair encoding with that many tokens
     (256 bytes plus merges), learned from the text of `tokenizer_paths` if
     given, else from the training text alone, so that nothing is learned from
-    the validation text.
+    the validation text. A given `tokenizer` is used as it is and nothing is
+    learned, so a fine-tune keeps the tokenizer its weights were trained with.
     """
     if more_data_paths and val_path is None:
         raise ValueError("more training files need a validation file")
@@ -118,22 +124,60 @@ def load_data(
     else:
         train_text, val_text = text, val_path.read_text(encoding="utf-8")
 
-    tokenizer: Tokenizer
-    if vocab_size is None:
-        paths = [p for p in [data_path, *more_data_paths, val_path] if p is not None]
-        tokenizer = CharacterTokenizer(build_vocabulary(paths))
-    elif vocab_size < BYTE_TOKENS:
-        raise ValueError(f"vocab_size must be at least {BYTE_TOKENS}, the bytes")
-    else:
-        merge_text = read_text(tokenizer_paths) if tokenizer_paths else train_text
-        tokenizer = BytePairTokenizer(
-            train_merges(merge_text, vocab_size - BYTE_TOKENS)
-        )
+    if tokenizer is None:
+        if vocab_size is None:
+            paths = [
+                p for p in [data_path, *more_data_paths, val_path] if p is not None
+            ]
+            tokenizer = CharacterTokenizer(build_vocabulary(paths))
+        elif vocab_size < BYTE_TOKENS:
+            raise ValueError(f"vocab_size must be at least {BYTE_TOKENS}, the bytes")
+        else:
+            merge_text = read_text(tokenizer_paths) if tokenizer_paths else train_text
+            tokenizer = BytePairTokenizer(
+                train_merges(merge_text, vocab_size - BYTE_TOKENS)
+            )
     return (
         tokenizer,
         torch.tensor(tokenizer.encode(train_text)),
         torch.tensor(tokenizer.encode(val_text)),
     )
+
+
+def require_same_model(found: ModelConfig, wanted: ModelConfig, source: Path) -> None:
+    """Raise unless `found`, read from `source`, has the shape of `wanted`.
+
+    Weights only fit a model of the same sizes, and a different context length
+    would silently change what the learned positions mean.
+    """
+    differences = [
+        f"{field.name} is {getattr(found, field.name)}, not "
+        f"{getattr(wanted, field.name)}"
+        for field in dataclasses.fields(ModelConfig)
+        if getattr(found, field.name) != getattr(wanted, field.name)
+    ]
+    if differences:
+        raise ValueError(
+            f"{source} was trained with a different model: " + "; ".join(differences)
+        )
+
+
+def fine_tune_model(
+    pretrained: Transformer,
+    found: ModelConfig,
+    wanted: ModelConfig,
+    source: Path,
+    dropout: float,
+) -> Transformer:
+    """Return a trainable model with the weights of `pretrained`, read from `source`.
+
+    The copy has this run's `dropout`, not the one the weights were trained
+    with, and is in training mode.
+    """
+    require_same_model(found, wanted, source)
+    model = Transformer(wanted, dropout)
+    model.load_state_dict(pretrained.state_dict())
+    return model
 
 
 def measure_characters_per_token(tokenizer: Tokenizer, ids: Tensor) -> float:
@@ -427,6 +471,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help='byte-pair vocabulary size, at least 256; "characters" gives one '
         "token per character",
     )
+    parser.add_argument(
+        "--init-from",
+        type=Path,
+        help="an exported run to fine-tune: its weights and tokenizer are used, "
+        "--vocab-size and --tokenizer-data are ignored, and the model options "
+        "must match it",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--dropout", type=float, default=0.0)
@@ -485,6 +536,7 @@ def main() -> None:
         val_path=val_path,
         more_data_paths=tuple(args.data[1:]) if args.data else (),
         tokenizer_paths=tuple(args.tokenizer_data),
+        init_from=args.init_from,
         vocab_size=args.vocab_size,
         seed=args.seed,
         device="mps",
@@ -505,13 +557,28 @@ def main() -> None:
     # Seeds the model's initial weights and the sampling.
     torch.manual_seed(config.seed)
 
+    start: Transformer | None = None
+    start_config: ModelConfig | None = None
+    start_tokenizer: Tokenizer | None = None
+    if config.init_from is not None:
+        start, start_config, start_tokenizer = load(config.init_from)
+
     tokenizer, train_data, val_data = load_data(
         config.data_path,
         config.val_path,
         config.vocab_size,
         config.more_data_paths,
         config.tokenizer_paths,
+        start_tokenizer,
     )
+    if start_tokenizer is not None:
+        # The recorded vocabulary is the one the run used, not the option's.
+        config = dataclasses.replace(
+            config,
+            vocab_size=None
+            if isinstance(tokenizer, CharacterTokenizer)
+            else len(tokenizer),
+        )
 
     model_config = ModelConfig(
         vocab_size=len(tokenizer),
@@ -520,7 +587,12 @@ def main() -> None:
         num_heads=args.num_heads,
         num_layers=args.num_layers,
     )
-    model = Transformer(model_config, config.dropout)
+    if start is not None and start_config is not None and config.init_from is not None:
+        model = fine_tune_model(
+            start, start_config, model_config, config.init_from, config.dropout
+        )
+    else:
+        model = Transformer(model_config, config.dropout)
     model.to(config.device)
 
     started = time.perf_counter()

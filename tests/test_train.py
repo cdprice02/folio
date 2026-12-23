@@ -667,3 +667,74 @@ def test_the_tokenizer_data_defaults_to_the_training_text() -> None:
     assert train.parse_args([]).tokenizer_data == ()
     chosen = train.parse_args(["--tokenizer-data", "a.txt", "b.txt"])
     assert chosen.tokenizer_data == [Path("a.txt"), Path("b.txt")]
+
+
+def _model_config(**changes: int) -> ModelConfig:
+    fields = {
+        "vocab_size": 5,
+        "context_length": 6,
+        "embed_dim": 8,
+        "num_heads": 2,
+        "num_layers": 2,
+    } | changes
+    return ModelConfig(**fields)
+
+
+def test_a_fine_tune_starts_with_the_pretrained_weights(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    pretrained = Transformer(_model_config()).eval()
+
+    model = train.fine_tune_model(
+        pretrained, _model_config(), _model_config(), tmp_path, 0.2
+    )
+
+    ids = torch.tensor([[0, 1, 2, 3, 4, 0]])
+    assert model.training
+    assert model.dropout.p == 0.2
+    assert model.eval()(ids).equal(pretrained(ids))
+
+
+def test_a_fine_tune_is_a_copy_the_pretrained_model_does_not_follow(
+    tmp_path: Path,
+) -> None:
+    pretrained = Transformer(_model_config()).eval()
+    before = pretrained.token_table.weight.clone()
+
+    model = train.fine_tune_model(
+        pretrained, _model_config(), _model_config(), tmp_path, 0.0
+    )
+    with torch.no_grad():
+        model.token_table.weight.add_(1.0)
+
+    assert pretrained.token_table.weight.equal(before)
+
+
+def test_a_fine_tune_names_every_size_that_differs(tmp_path: Path) -> None:
+    pretrained = Transformer(_model_config())
+
+    with pytest.raises(ValueError, match=r"context_length is 6, not 7.*embed_dim"):
+        train.fine_tune_model(
+            pretrained,
+            _model_config(),
+            _model_config(embed_dim=16, context_length=7),
+            tmp_path,
+            0.0,
+        )
+
+
+def test_a_given_tokenizer_is_used_and_nothing_is_learned(tmp_path: Path) -> None:
+    train_path = _write(tmp_path / "train.txt", "ab " * 40)
+    val_path = _write(tmp_path / "val.txt", "ab ab")
+    given = BytePairTokenizer([(ord("c"), ord("d"))])
+
+    tokenizer, train_data, _ = train.load_data(
+        train_path, val_path, 300, tokenizer=given
+    )
+
+    assert tokenizer is given
+    assert tokenizer.decode(train_data.tolist()) == "ab " * 40
+
+
+def test_init_from_is_off_by_default() -> None:
+    assert train.parse_args([]).init_from is None
+    assert train.parse_args(["--init-from", "runs/x"]).init_from == Path("runs/x")

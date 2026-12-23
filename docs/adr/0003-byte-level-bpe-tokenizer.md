@@ -25,11 +25,14 @@ The same model (384 wide, 6 layers, 10.8M to 11.5M parameters), recipe and data,
 | Tokenizer | Seeds | Loss per character | Seconds per run |
 |---|---|---|---|
 | characters | 3 | 1.2493 | 1523 |
-| BPE 512 | 2 | 1.2250 | 681 |
-| BPE 1024 | 2 | 1.2189 | 594 |
+| BPE 512 | 3 | 1.2242 | 695 |
+| BPE 1024 | 3 | 1.2191 | 593 |
+| BPE 2048 | 2 | 1.2116 | 513 |
+| BPE 4096 | 2 | 1.2106 | 476 |
+| BPE 8192 | 2 | 1.2144 | 486 |
 
-Both beat characters by far more than the seed spread (0.001 to 0.002) and train
-in under half the time, because the same text is about half as many positions.
+Every BPE size beats characters by far more than the seed spread (0.001 to 0.005)
+and trains in under half the time, because the same text is about half as many positions.
 The character context sweep at equal characters per step found 256 best (1.2493)
 over 64, 128, 512 and 1024 (1.2896, 1.2609, 1.2598, 1.3120); 1024 is probably
 undertrained at 3000 steps rather than a worse context.
@@ -40,10 +43,11 @@ undertrained at 3000 steps rather than a worse context.
   (embedding and output layers) and the context in characters (a position is a
   token, about 1.9 characters at 512 and 2.4 at 1024). Compare runs by loss per
   character and by context in characters, not tokens.
-- 512 and 1024 are the only sizes measured, and 1024 won by about 0.006 on two
-  seeds. Larger vocabularies, longer contexts with more steps, and overfitting
-  on the 4.2M character training set are open; this record is revised when they
-  are measured.
+- Loss falls with vocabulary up to 2048 and flattens by 4096; 8192 is no better.
+  The train/validation gap per character grows with every step up (0.15 at 512
+  to 0.27 at 8192), so large vocabularies overfit the 4.2M character corpus
+  sooner. 2048 to 4096 is the working range at this budget; the choice is
+  provisional until longer contexts, more steps and more data are measured.
 - The piece rules are part of the file format: changing them changes every token
   ID, so merges must be relearned and the parity fixture regenerated. Classes are
   ASCII-only, so every byte of 128 and above (accents, curly quotes) is punctuation.

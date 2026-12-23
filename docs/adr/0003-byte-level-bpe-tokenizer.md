@@ -45,9 +45,11 @@ undertrained at 3000 steps rather than a worse context.
   character and by context in characters, not tokens.
 - Loss falls with vocabulary up to 2048 and flattens by 4096; 8192 is no better.
   The train/validation gap per character grows with every step up (0.15 at 512
-  to 0.27 at 8192), so large vocabularies overfit the 4.2M character corpus
-  sooner. 2048 to 4096 is the working range at this budget; the choice is
-  provisional until longer contexts, more steps and more data are measured.
+  to 0.27 at 8192), so large vocabularies fit the 4.2M character corpus faster
+  than they generalize. No run has overfit yet (every best validation loss is at
+  step 2850 or 3000), so the gap is a warning, not a loss. 2048 to 4096 is the
+  working range at this budget; the choice is provisional until longer contexts,
+  more steps and more data are measured.
 - The piece rules are part of the file format: changing them changes every token
   ID, so merges must be relearned and the parity fixture regenerated. Classes are
   ASCII-only, so every byte of 128 and above (accents, curly quotes) is punctuation.

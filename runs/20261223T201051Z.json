@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.369836919657389,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.809593984095301,
+      "val_loss": 7.806199182637533,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.223506830391319,
+      "val_loss": 4.292650039672852,
+      "peak_grad_norm": 1.1564829349517822
+    },
+    {
+      "step": 600,
+      "train_loss": 3.7729556383124105,
+      "val_loss": 3.8832295594533286,
+      "peak_grad_norm": 0.6618348956108093
+    },
+    {
+      "step": 900,
+      "train_loss": 3.5144633388722992,
+      "val_loss": 3.68809514986674,
+      "peak_grad_norm": 0.7403952479362488
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.341569648853355,
+      "val_loss": 3.5756316219329833,
+      "peak_grad_norm": 0.7040027379989624
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.1974441317656406,
+      "val_loss": 3.502840659713745,
+      "peak_grad_norm": 0.7046658396720886
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.0705252303988875,
+      "val_loss": 3.4458909932454427,
+      "peak_grad_norm": 0.7843083739280701
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.96106541127062,
+      "val_loss": 3.4082375891367596,
+      "peak_grad_norm": 0.8198072910308838
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8682489136267746,
+      "val_loss": 3.384738855743408,
+      "peak_grad_norm": 0.8657585382461548
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.79746902349709,
+      "val_loss": 3.371851532491048,
+      "peak_grad_norm": 0.8615747094154358
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.7506190431886144,
+      "val_loss": 3.369836919657389,
+      "peak_grad_norm": 0.9743161201477051
+    }
+  ],
+  "seconds": 532.408409332973,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 16408.45607781606,
+  "sample": "\nIs it as a suck'd handsome thing to cry\nNe'er to madness. Therefore let his nature\nMerely the blood growing to a sleep,\nWhich, but of your new-garliness\nCould in respect of them. Ay, this young day\nI come to tread from you. There was a cursulted\u2014\n\nCLAUDIO:\nMy lord, Emilia.\n\nISABELLA:\nDear Denmark may is nine man.\n\nCLAUDIO:\nAnd I for gape forbid, and to be restored.\nI see truth as sharrer as my life is writ.\nThere is breed native in my hand or drown meed.\n\nDON PEDRO:\nBy my soul, my soul may forg. The time of night-for\nAre out! Give them away; here.\n\nDON PEDRO:\nI see my boy her dog's lips, my cousin Welsh\nabour it in me, with the keys more fair for her love and showers.\n\nBEATRICE:\nMy lord-patrupt and this present part of comfort,\nShe has a kind of warlike ignorance most dismissively to follow tell\ntheirrops any ill woman. Men are gone. 'Light not near, Warts,\nI did for flying. Ferdles upon Norway\u2014away\nAt whose disease painted with cold beams, he die,\nHe pricks me with the snativity,\nAnd shrink close at his evil, till men's heads,\nWhat plays and smiles about garden youth\nStill equally, blind, and safety closes, and time\nA follenness, kneeling yielding, and turn\nThe stoutness speaks, for their show, bid me scurvy.\nSo do this traitor, and validity did,\nFor many aims may rail on thy own;\nAnd in the inclination of thy command\nThou ne'er deny my sweet counsel.\n\n"
+}

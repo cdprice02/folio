@@ -1,0 +1,75 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.0003,
+    "steps": 1000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [],
+    "init_from": "runs/20261223T221600Z",
+    "vocab_size": 2048,
+    "warmup_steps": 50,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.314605479812622,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.038845877071936,
+      "val_loss": 4.066012056350708,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.307885505585282,
+      "val_loss": 3.4339416052500407,
+      "peak_grad_norm": 1.0860003232955933
+    },
+    {
+      "step": 600,
+      "train_loss": 3.176306075156902,
+      "val_loss": 3.3558827126820883,
+      "peak_grad_norm": 0.8075709342956543
+    },
+    {
+      "step": 900,
+      "train_loss": 3.112113932266317,
+      "val_loss": 3.3200209522247315,
+      "peak_grad_norm": 0.8249272108078003
+    },
+    {
+      "step": 1000,
+      "train_loss": 3.102703209829823,
+      "val_loss": 3.314605479812622,
+      "peak_grad_norm": 0.8337953090667725
+    }
+  ],
+  "seconds": 169.7799882919062,
+  "parameters": 12250496,
+  "tokens_seen": 2912000,
+  "tokens_per_second": 17151.609146028088,
+  "sample": "\nIs't not a suck'd melancholy and brave Phraseus?\n\nMOWBRAY:\nWhat are you, therefore?\n\nQUEEN ELITH:\nDar'st thou not, now reprate thy land?\n\nFIRST WATCH:\nFetch forth thy watch. Pray you walk there: the day, your breath see it.\n\nGLOUCESTER:\nGo tell me, Lavinia; and if I had myself take it by you. He looks\nnow \"ried\". But in needs no shag\", for the gods\" is to be forgot one. I'll\nuse thee as anon; hang my sweet lodging well the world in my native in\nthe orle meat in thine own abage. Let me see how't mock you are\nfellowed time to be honest.\n\nIMOGEN:\nMy pedringers, see you all offence, woman. I prat you one of the business,\nwives as be the gabble it in the batch o' th' unadgar of her love and earliest, and\ntears will be content with-neater hence. He gives me comfort, and kiss the doubt your\nuties,\nbrain them with your service! What follows of many do you know any ill done. Must my\nfoot it not? Dost thou not know, my lord? fly to me no more.\nI have Grace. Then I am sorry that instantly carve\nit and showed in what I were here but Ingrate\nTo my unworthy mistresse, and being eats above.\nThou unkindness of my perfections, wench;\nBe depamenched; for all those God blame,\nBy his submissive spirits and timely means\nWith humblaking awayase it soliciting\nWith rathed and speaks, by their own speed.\nWhat world will pay for me, traitor,\nTill I shall speed yet unshimfed and weep,\nAnd not go inform'd in any instance\nThough in vain I deny your hopes be pleased"
+}

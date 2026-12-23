@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/elizabethan/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 4.066012056350708,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.823117698748455,
+      "val_loss": 7.806199182637533,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.230393650298368,
+      "val_loss": 4.687866093444824,
+      "peak_grad_norm": 1.2734227180480957
+    },
+    {
+      "step": 600,
+      "train_loss": 3.8156015107434924,
+      "val_loss": 4.435272315216064,
+      "peak_grad_norm": 0.6722802519798279
+    },
+    {
+      "step": 900,
+      "train_loss": 3.5797664105912097,
+      "val_loss": 4.310372456359863,
+      "peak_grad_norm": 0.6740708351135254
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.4306600933444567,
+      "val_loss": 4.20903071568807,
+      "peak_grad_norm": 0.6920165419578552
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.3105750306967785,
+      "val_loss": 4.160207005818685,
+      "peak_grad_norm": 0.6704963445663452
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.2035268385435005,
+      "val_loss": 4.110065622965495,
+      "peak_grad_norm": 0.7004292011260986
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.1181773804041044,
+      "val_loss": 4.093373827997843,
+      "peak_grad_norm": 0.7219564914703369
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.048157508262535,
+      "val_loss": 4.0766280581156416,
+      "peak_grad_norm": 0.740037202835083
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.9936444144403502,
+      "val_loss": 4.064256598917643,
+      "peak_grad_norm": 0.7594437599182129
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.9602702175379996,
+      "val_loss": 4.066012056350708,
+      "peak_grad_norm": 0.7783746123313904
+    }
+  ],
+  "seconds": 737.2626627080608,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 11849.236970595453,
+  "sample": "\nIs't not stalke off? I look to swear it out\nShame a day that were about way: Come to th'other,\nMust be yours, with what I came, but love her.\n\nMERIONE:\nThis is Roderigo!\n\nBELIZA:\nWhy what you Pray have done there: the day was dead.\n\nLORENZO:\nWith all my heart now would be made\nIn any; and I shall know\nHis hair may say, and he shall tried him.\n\nCACAFOGO:\nPray be content there, why then?\nI'le fit you in the comfort of asleep\nInto your lodging like the Town of natural first.\n\nCACAFOGO:\nThey are innumerable mouths, and may forgive\nOur Arms were half every Souldiers arrive.\n\nESTIFANIA:\nAnd I can tell.\n\nMER herURE:\nWhy, she will I now be the game.\n\nMICHAEL PEREZ:\nShall we find Sailor?\n\nESTIFANIA:\nI pray you Sir, hence my conscience shall have me,\nAnd while you talk with the Key of your Subymnet,\nO noble Mistris, our children\nDather daies.\n\nALL:\nYou mistake me now\nThe honor of it for flying.\n\nTIBALT Grace.\n\nALPHONSO:\nGood Knait Sir.\n\nMAIL:\nAnd I'le prove here agen.\n\nTELAMAS:\nMonsieur Mirabella,\nHow can men fear unknown?\n\nMASTER:\nSafe, to be welcome;\nAnd tell the blest, the sacred Charlemont.\n\nALPHONSO:\nWill your heart up a Soul?\n\nMASTER:\nSo speak a sound one, and spare me anon,\nGood Gentleman, frown'd here, and valiantly,\nGive me my hand to meet him.\n\nALPHONSO:\nYou care in no heart?\nI'll intermortal veheet, be pleased"
+}

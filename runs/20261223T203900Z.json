@@ -1,0 +1,116 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [
+      "data/elizabethan/train.txt"
+    ],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.350661618169149,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.817372235467739,
+      "val_loss": 7.806199182637533,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.344622258854338,
+      "val_loss": 4.427055698394775,
+      "peak_grad_norm": 1.2207159996032715
+    },
+    {
+      "step": 600,
+      "train_loss": 3.9598009372076612,
+      "val_loss": 4.0375459788004555,
+      "peak_grad_norm": 0.6686260104179382
+    },
+    {
+      "step": 900,
+      "train_loss": 3.718799926430804,
+      "val_loss": 3.8195879552205403,
+      "peak_grad_norm": 0.6424260139465332
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.567129387378389,
+      "val_loss": 3.683698653666178,
+      "peak_grad_norm": 0.66545170545578
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.4560407016442944,
+      "val_loss": 3.5886295397440593,
+      "peak_grad_norm": 0.6646608710289001
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.3611552551189297,
+      "val_loss": 3.5069625040690102,
+      "peak_grad_norm": 0.6626055836677551
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.282332946267988,
+      "val_loss": 3.4428196020762125,
+      "peak_grad_norm": 0.6738458275794983
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.2266561626400287,
+      "val_loss": 3.400009433746338,
+      "peak_grad_norm": 0.7045828104019165
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.183873894565648,
+      "val_loss": 3.365608129501343,
+      "peak_grad_norm": 0.7069618105888367
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.1561420839101815,
+      "val_loss": 3.350661618169149,
+      "peak_grad_norm": 0.7285639643669128
+    }
+  ],
+  "seconds": 554.3939520840067,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 15757.747657889751,
+  "sample": "\nIs't not stalck'd? I obey thee so much\nSentrance till that old were about; if nature\nI take some silent poison.\n\nPLANTAGENET:\nNo? Is't now\nThat knows not here?\n\nFIRST LORD:\nWhat wouldst thou wilt do to what you please?\n\nIMOGEN:\nThat's a desperate man;\nI know you, and are now would be made i' this down;\nToo wretches take it by captives, and not tried\nStrong needs no shages, but be there, and then retain us\nTo laugh by their own body: thus I am bound\nHas wear an hundred breads away:\nLet not the brave melanets be able,\nSo heap't milk, and may forgive me time.\n\nMIRANDA:\nThis arrivem pace.\n\nMIRANDA:\nWho canst do my best\nUpon their flesh, who am I as be-like\nBe it in their owne recompence,\nShall thus dishonor be, and by my allegeance\nAll our old ac henceforth digs.\n\nMIRANDA:\nHow?\n\nMIRANDA:\nWe with your service, is fair!\n\nBELLEUR:\nSo you love me excellent.\n\nBELLIDASPERO:\nAll what way, my lord.\nPish, there is very strange, Grace. Then the\nPrincess is very nitiffiturely, he\nKentimes his comnganies. He is so hard to Marriage.\n\nBELLEUR:\nMy sister, men.\n\nBELLEUR:\nWhen I live, wench?\nBe departen, I love thee. God blest though.\n\nMIRABEL:\nPatience, I'll trust thee folly, thou dost kneel a Soul\nTo do him; I say, speak him, for any thing, bid me\nWhat a black thing is this traitor! Graves me thy heart yet;\nThy self is dead and instext.\n\nBELLEUR:\nYou are too fast yet in vain, scorn not your Dragrace."
+}

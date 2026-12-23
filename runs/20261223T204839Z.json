@@ -1,0 +1,116 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [
+      "data/elizabethan/train.txt"
+    ],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.347484820175171,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.774778625933208,
+      "val_loss": 7.771916636912028,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.346092777543952,
+      "val_loss": 4.425927716827393,
+      "peak_grad_norm": 1.1641221046447754
+    },
+    {
+      "step": 600,
+      "train_loss": 3.9596213947974475,
+      "val_loss": 4.03793830464681,
+      "peak_grad_norm": 0.661082923412323
+    },
+    {
+      "step": 900,
+      "train_loss": 3.72034038533976,
+      "val_loss": 3.813254945373535,
+      "peak_grad_norm": 0.6876814961433411
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.5603635256422637,
+      "val_loss": 3.671915248998006,
+      "peak_grad_norm": 0.6962525248527527
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.4480206531806687,
+      "val_loss": 3.5754504305521646,
+      "peak_grad_norm": 0.6686742901802063
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.352297392827527,
+      "val_loss": 3.501260679499308,
+      "peak_grad_norm": 0.6949466466903687
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.276531970903629,
+      "val_loss": 3.437457033538818,
+      "peak_grad_norm": 0.6942187547683716
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.2152170084934464,
+      "val_loss": 3.393813258997599,
+      "peak_grad_norm": 0.7052000164985657
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.17515820131855,
+      "val_loss": 3.362884420267741,
+      "peak_grad_norm": 0.7068314552307129
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.1469805477682082,
+      "val_loss": 3.347484820175171,
+      "peak_grad_norm": 0.7233659625053406
+    }
+  ],
+  "seconds": 564.4865635840688,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 15476.010526331953,
+  "sample": "\nTo rise and lands: ha! 'cause I have forgot it.\nNow have I gotten it and burn'd my ducats,\nTo have my daughter that I told ye.\n\nARCITE:\nYond's mine,\nSo please your Maria; and I'll live honour my cheek.\n\nLUCILIUS:\nNo, not that; fare you well.\n\nARCITE:\nYou are harm.\n\nEMILIA:\nI have the morning fool, and his diamonds\nThis paper for fair vengeance.\n\nEMILIA:\nLet us behold exeuructions.\nThe nIRraciclus and brief Bullcamphire is brother.\nIf we have as rangeful to weather and go,\nI'll help to save the payment of greatness.\nSee, an ophesying between Edward's arm\nMy father's will attend this falsehood to thee.\n\nVIRGILed,\nBe thou delicate the voice and she to England;\nIn what cause thought (fresh garnon is the hair.\nBut beggarly weigh now, and yet death\nHe give it both our favour, and further sneen,\nI like our injuries, and, of heaven\nIle for youth makes false; th', not a putMover,\nOneLet time defer no further in my finding;\nFor I protect myself when I had not;\nI am not worth the guard to be able;\nBut there's in Spain in a little lady. Hath he owled from me?\nThen he that hope so took a sorrow to go away my rescue.\n\nPRINCE:\nKnow the lives, he is the Duke\u2014heard-men, run your stage,\nwith your husband's wife.\n\nHOSTESS:\nBe not for a shruping of your heart.\nHelp me you Sir, be gone or two, hark ye his chat.\nFarewell, and yet I know he budge ye ran away, Sir.\n\nRICHARDO:\nNo, no, no unvolio"
+}

@@ -49,6 +49,13 @@ class Config:
     eval_batches: int
     # Held-out text in its own file, or `None` to hold out the end of `data_path`.
     val_path: Path | None = None
+    # Further training files, read after `data_path` and joined to it. They need
+    # a `val_path`, since there is no single file to hold out the end of.
+    more_data_paths: tuple[Path, ...] = ()
+    # The files byte-pair merges are learned from, or empty to learn them from
+    # the training text. Fixing them lets runs on different data share a
+    # tokenizer, so their losses per token are comparable.
+    tokenizer_paths: tuple[Path, ...] = ()
     # The tokens of a byte-pair vocabulary (256 bytes plus merges), or `None`
     # for one token per character.
     vocab_size: int | None = None
@@ -71,21 +78,40 @@ class Config:
     decay_matrices_only: bool = False
 
 
+def read_text(paths: list[Path] | tuple[Path, ...]) -> str:
+    """Read the files and join them in order, breaking a line between any two."""
+    text = ""
+    for path in paths:
+        if text and not text.endswith("\n"):
+            text += "\n"
+        text += path.read_text(encoding="utf-8")
+    return text
+
+
 def load_data(
-    data_path: Path, val_path: Path | None = None, vocab_size: int | None = None
+    data_path: Path,
+    val_path: Path | None = None,
+    vocab_size: int | None = None,
+    more_data_paths: tuple[Path, ...] = (),
+    tokenizer_paths: tuple[Path, ...] = (),
 ) -> tuple[Tokenizer, Tensor, Tensor]:
     """Return the tokenizer and the training and validation token IDs.
 
     With a `val_path`, the two files are the splits. Without one, the first
-    `TRAIN_FRACTION` of `data_path` trains and the rest is held out.
+    `TRAIN_FRACTION` of `data_path` trains and the rest is held out. With
+    `more_data_paths` the training text is the files joined in order, and a
+    `val_path` is required.
 
     Without a `vocab_size` the tokenizer is characters, and its vocabulary
     covers every file read, so a character that only the validation text uses
     still encodes. With one, it is byte-pair encoding with that many tokens
-    (256 bytes plus merges), learned from the training text alone so that
-    nothing is learned from the validation text.
+    (256 bytes plus merges), learned from the text of `tokenizer_paths` if
+    given, else from the training text alone, so that nothing is learned from
+    the validation text.
     """
-    text = data_path.read_text(encoding="utf-8")
+    if more_data_paths and val_path is None:
+        raise ValueError("more training files need a validation file")
+    text = read_text([data_path, *more_data_paths])
     if val_path is None:
         cut = int(len(text) * TRAIN_FRACTION)
         train_text, val_text = text[:cut], text[cut:]
@@ -94,13 +120,14 @@ def load_data(
 
     tokenizer: Tokenizer
     if vocab_size is None:
-        paths = [p for p in [data_path, val_path] if p is not None]
+        paths = [p for p in [data_path, *more_data_paths, val_path] if p is not None]
         tokenizer = CharacterTokenizer(build_vocabulary(paths))
     elif vocab_size < BYTE_TOKENS:
         raise ValueError(f"vocab_size must be at least {BYTE_TOKENS}, the bytes")
     else:
+        merge_text = read_text(tokenizer_paths) if tokenizer_paths else train_text
         tokenizer = BytePairTokenizer(
-            train_merges(train_text, vocab_size - BYTE_TOKENS)
+            train_merges(merge_text, vocab_size - BYTE_TOKENS)
         )
     return (
         tokenizer,
@@ -378,7 +405,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--data",
         type=Path,
-        help="training text; without --val-data its last tenth is held out",
+        nargs="+",
+        help="training text, or several files joined in order (which need "
+        "--val-data); with one file and no --val-data its last tenth is held out",
+    )
+    parser.add_argument(
+        "--tokenizer-data",
+        type=Path,
+        nargs="+",
+        default=(),
+        help="files to learn byte-pair merges from, to share a tokenizer "
+        "between runs on different data; default is the training text",
     )
     parser.add_argument(
         "--val-data", type=Path, help="validation text, used with --data"
@@ -422,11 +459,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.val_data is not None and args.data is None:
         parser.error("--val-data needs --data")
+    if args.data is not None and len(args.data) > 1 and args.val_data is None:
+        parser.error("several --data files need --val-data")
     return args
 
 
 def data_paths(args: argparse.Namespace) -> tuple[Path, Path | None]:
-    """Return the training file and the validation file, or `None` to hold out.
+    """Return the first training file and the validation file, or `None` to hold out.
 
     With no options this is the complete works. A `--data` of its own is
     one file to split, so it is never paired with the complete works' validation
@@ -434,7 +473,7 @@ def data_paths(args: argparse.Namespace) -> tuple[Path, Path | None]:
     """
     if args.data is None:
         return DEFAULT_DATA, DEFAULT_VAL_DATA
-    return args.data, args.val_data
+    return args.data[0], args.val_data
 
 
 def main() -> None:
@@ -444,6 +483,8 @@ def main() -> None:
     config = Config(
         data_path=data_path,
         val_path=val_path,
+        more_data_paths=tuple(args.data[1:]) if args.data else (),
+        tokenizer_paths=tuple(args.tokenizer_data),
         vocab_size=args.vocab_size,
         seed=args.seed,
         device="mps",
@@ -465,7 +506,11 @@ def main() -> None:
     torch.manual_seed(config.seed)
 
     tokenizer, train_data, val_data = load_data(
-        config.data_path, config.val_path, config.vocab_size
+        config.data_path,
+        config.val_path,
+        config.vocab_size,
+        config.more_data_paths,
+        config.tokenizer_paths,
     )
 
     model_config = ModelConfig(

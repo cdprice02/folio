@@ -204,6 +204,14 @@ def table(groups: list[Group]) -> str:
     )
 
 
+def _data_files(record: dict[str, Any]) -> str:
+    """The training file paths of a run, as one string to search."""
+    config = record["config"]
+    return " ".join(
+        [str(config["data_path"]), *map(str, config.get("more_data_paths", []))]
+    )
+
+
 def main() -> None:
     """Print the comparison table for the recorded runs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -213,7 +221,7 @@ def main() -> None:
 
     records = load_runs(args.runs)
     if args.data:
-        records = [r for r in records if args.data in str(r["config"]["data_path"])]
+        records = [r for r in records if args.data in _data_files(r)]
     print(table(group_runs(records)))
 
 

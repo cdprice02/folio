@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.81440143586452,
+  "val_loss": 3.408514948520485,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.825102857045748,
+      "val_loss": 7.823835250685317,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.269990382211733,
+      "val_loss": 4.32905726822213,
+      "peak_grad_norm": 1.1963942050933838
+    },
+    {
+      "step": 600,
+      "train_loss": 3.847905095819962,
+      "val_loss": 3.957604225678596,
+      "peak_grad_norm": 0.7135595083236694
+    },
+    {
+      "step": 900,
+      "train_loss": 3.576801672911386,
+      "val_loss": 3.7433775313291244,
+      "peak_grad_norm": 0.6945616602897644
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.3986022073008955,
+      "val_loss": 3.6218100272364846,
+      "peak_grad_norm": 0.7520341277122498
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.2558540600731916,
+      "val_loss": 3.5433025902964217,
+      "peak_grad_norm": 0.7512285709381104
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.1337458739642203,
+      "val_loss": 3.4924761969183122,
+      "peak_grad_norm": 0.7714197635650635
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.024446632199339,
+      "val_loss": 3.4515723662482136,
+      "peak_grad_norm": 0.7921262383460999
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.9307989351155523,
+      "val_loss": 3.4253347113430337,
+      "peak_grad_norm": 0.8311477303504944
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.8639399905497416,
+      "val_loss": 3.4117280182289136,
+      "peak_grad_norm": 0.8534988760948181
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.8174259321784283,
+      "val_loss": 3.408514948520485,
+      "peak_grad_norm": 0.9015693068504333
+    }
+  ],
+  "seconds": 528.1457134169759,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 16540.889716741574,
+  "sample": "\nTwo hurt all, like French wilves, and hive's curtaining outward;\nReprivinga never feast the eagers' rapes\nFor her own decorants, who walks before\nTheir better when we breathing set their eyes\nFor her salt tears: \"Great lords of France.\"\nCondains to speak nobly of, nor Licio.\n\nLEAR:\nTush, boot, I say, \"O monster. I do observe\nThat fools with fat money, happiero and word!\nYou came not infect to kill a word,\"\nFor though a man as I saw the tongue of many\n(Aworth of that queen's flood,\u2014as I, the voluntary\nWhich then condemns to this garment, the richest sea\nMay turn the rest drown'd clamor to colours\nTo temporate and say the customers\nShould we that had got \"Antony from hence,\nWhich he had us'd, to keep that oath\u2014\nWhich is no great flaudless, could fumm\nBut to retire for Rome, then That forp of life\nA chafol under such a pengeous hand\nThat dukes upon the Tominan walls\nThat flies to gavishness.\n\nTRINCULO:\nWell, be\nThey cracks with this town dinner.\n\nSTANCANCE:\nI will have her close-shelost;\nAnd that 'tis gone by this hour for ever.\nYet, she shall importune me of the night;\nThe wisest thrice-in-wear'd little doth stranger wrong,\nPoor shape\u2014but further off and hating spider,\nArt not incorch'd to go to bed? They must chest\nWithout the times. O, hush! to consume of these,\nHe puts upon a carbonious temper;\nThen gave him there be old, begetting much,\nStewears no money in thy"
+}

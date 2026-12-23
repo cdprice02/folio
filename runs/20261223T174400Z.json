@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.81440143586452,
+  "val_loss": 3.411062399847176,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.785656175028116,
+      "val_loss": 7.7860104894560695,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.280880998962623,
+      "val_loss": 4.341001657874859,
+      "peak_grad_norm": 1.1586936712265015
+    },
+    {
+      "step": 600,
+      "train_loss": 3.8481330508359504,
+      "val_loss": 3.9681302242629783,
+      "peak_grad_norm": 0.7078649401664734
+    },
+    {
+      "step": 900,
+      "train_loss": 3.5734844867072812,
+      "val_loss": 3.7503753166188414,
+      "peak_grad_norm": 0.6774303317070007
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.393947384245559,
+      "val_loss": 3.633679069913098,
+      "peak_grad_norm": 0.7116414904594421
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.251699198712511,
+      "val_loss": 3.554438772944259,
+      "peak_grad_norm": 0.7218783497810364
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.1180050331762983,
+      "val_loss": 3.492285794345284,
+      "peak_grad_norm": 0.7453227639198303
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.007368439973907,
+      "val_loss": 3.4521714587544285,
+      "peak_grad_norm": 0.8069730997085571
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.9133771140652875,
+      "val_loss": 3.4262327296853776,
+      "peak_grad_norm": 0.8122648000717163
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.8459277206379583,
+      "val_loss": 3.4152728585438705,
+      "peak_grad_norm": 0.8489150404930115
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.7969433421262333,
+      "val_loss": 3.411062399847176,
+      "peak_grad_norm": 0.8695784211158752
+    }
+  ],
+  "seconds": 497.0165937920101,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 17576.877933487696,
+  "sample": "\ngain with oneiece's taste. There's more gold, go, to bed. Thou knowest howad\nthe crows like a scholar, the best vein of some honest hadstance\nexpect, wedgeance, first, cut the sins-buntage. Hark, Gloucester!\n\nDUMAINE:\nIs't your enemy like this pleasant then?\n\nLONGAVILLE:\nI thought it was. Speak to way you.\n\nLANCE:\nSon, thus it fits a green leaf in you.\nTill may your speed back again, or else you'll die,\nAnd let the thanks presume the fortunes\nWhat shall be patient?\n\nLANCASTER:\nAy, and it apply led it out; lppolly prays their eyes;\nWhat are the surgerers on, light and side\nDid I in their force it bravely.\n\nMACDUFF:\nLet water histrophesy hell,\nLo, poor man, and valour's. But I'll be sworn,\nOr make it borrow'd with \"Devise.\n\nANNE:\nNut upon the wits that word a mean,\nI never did your cousin enmity.\n\nRICHARD:\nAswere to French, as weeping issue,\nI dare majestical it\nI' the worst her love. I think 'tis well\u2014\nShe's at your food; it did harm\nIn protest equal father\u2014withad\nTo the GarksUMUS as soon; that bent being slain,\nHave I a sail, sleepy to all the year,\nMade provision, the fairest burning!)\nTo see weed with my conceptment, direct him\nAnd with her awkin. He hath prevail'd me\nTo hear no man lab hard pride to have him.\n\nMACBETH:\nWhat say you out of me? The time is ensue below\nTo mark him, and reserv'd you in your blessing,\nConceal you"
+}

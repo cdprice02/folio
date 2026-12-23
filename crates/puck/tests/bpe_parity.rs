@@ -67,7 +67,6 @@ fn encoding_matches_python() -> TestResult {
 }
 
 #[test]
-#[ignore = "implement Bpe::decode"]
 fn decoding_gives_the_text_back() -> TestResult {
     let (bpe, cases) = load()?;
     for case in cases {

@@ -50,6 +50,8 @@ pub enum Error {
         /// Its right token.
         right: usize,
     },
+    /// Token IDs whose bytes are not valid UTF-8, such as a character cut off.
+    InvalidUtf8(std::str::Utf8Error),
     /// An input longer than the model's context length.
     ContextTooLong {
         /// The input's length.
@@ -88,6 +90,7 @@ impl fmt::Display for Error {
                 "merge {index} joins {left} and {right}, but only tokens below {} exist at that point",
                 256 + index
             ),
+            Self::InvalidUtf8(error) => write!(f, "the bytes are not text: {error}"),
             Self::ContextTooLong { length, limit } => write!(
                 f,
                 "input has {length} tokens, but the context length is {limit}"
@@ -101,6 +104,12 @@ impl std::error::Error for Error {}
 impl From<serde_json::Error> for Error {
     fn from(error: serde_json::Error) -> Self {
         Self::Json(error)
+    }
+}
+
+impl From<std::string::FromUtf8Error> for Error {
+    fn from(error: std::string::FromUtf8Error) -> Self {
+        Self::InvalidUtf8(error.utf8_error())
     }
 }
 

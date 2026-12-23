@@ -25,10 +25,13 @@ pub fn pretokenize(_text: &str) -> Vec<&str> {
     todo!("split into pieces, as folio.bpe.pretokenize does")
 }
 
-/// The merges, in the order they were learned.
+/// The merges, in the order they were learned, and the bytes each token stands for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bpe {
     merges: Vec<(usize, usize)>,
+    /// The bytes of every token, indexed by token ID. It follows from `merges`,
+    /// and is kept whole so that decoding is one lookup per token.
+    byte_table: Vec<Vec<u8>>,
 }
 
 #[derive(Deserialize)]
@@ -37,21 +40,25 @@ struct MergesFile {
 }
 
 impl Bpe {
-    /// Build a tokenizer from merges in the order they were learned.
+    /// Build a tokenizer from merges in the order they were learned, and the
+    /// table of the bytes each token stands for.
     ///
     /// # Errors
     ///
     /// Returns [`Error::InvalidMerge`] if a merge uses a token that is not
     /// defined before it.
     pub fn new(merges: Vec<(usize, usize)>) -> Result<Self, Error> {
+        let mut byte_table: Vec<Vec<u8>> = (0..=u8::MAX).map(|i| vec![i]).collect();
         for (index, &(left, right)) in merges.iter().enumerate() {
             let known = BYTE_TOKENS + index;
             if left >= known || right >= known {
                 return Err(Error::InvalidMerge { index, left, right });
             }
+            let joined = [byte_table[left].as_slice(), byte_table[right].as_slice()].concat();
+            byte_table.push(joined);
         }
 
-        Ok(Self { merges })
+        Ok(Self { merges, byte_table })
     }
 
     /// Parse the contents of a `merges.json`, `{"merges": [[left, right], ...]}`.
@@ -88,15 +95,33 @@ impl Bpe {
         todo!("encode with the merges, as folio.bpe.encode does")
     }
 
-    /// The text for a list of IDs.
-    ///
-    /// TODO(owner): expand each ID into its bytes and decode them as UTF-8.
+    /// The bytes that token `id` stands for.
     ///
     /// # Errors
     ///
     /// Returns [`Error::UnknownId`] for an ID outside the vocabulary.
-    pub fn decode(&self, _ids: &[usize]) -> Result<String, Error> {
-        todo!("decode the bytes, as folio.bpe.decode does")
+    pub fn token_bytes(&self, id: usize) -> Result<&[u8], Error> {
+        self.byte_table
+            .get(id)
+            .map(Vec::as_slice)
+            .ok_or(Error::UnknownId(id))
+    }
+
+    /// The text for a list of IDs.
+    ///
+    /// The bytes of all the IDs are joined before they are read as UTF-8, since
+    /// a token can end inside a multi-byte character.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnknownId`] for an ID outside the vocabulary, and
+    /// [`Error::InvalidUtf8`] for IDs that end inside a multi-byte character.
+    pub fn decode(&self, ids: &[usize]) -> Result<String, Error> {
+        let mut bytes = Vec::new();
+        for &id in ids {
+            bytes.extend_from_slice(self.token_bytes(id)?);
+        }
+        Ok(String::from_utf8(bytes)?)
     }
 }
 
@@ -155,7 +180,65 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "implement Bpe::encode and Bpe::decode"]
+    fn decode_expands_merged_tokens() -> Result<(), Error> {
+        let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
+        assert_eq!(bpe.decode(&[257, 100])?, "abcd");
+        assert_eq!(bpe.decode(&[])?, "");
+        Ok(())
+    }
+
+    #[test]
+    fn decode_reports_the_first_id_outside_the_vocabulary() -> Result<(), Error> {
+        let bpe = Bpe::new(vec![(97, 98)])?;
+        assert!(bpe.decode(&[97, 256]).is_ok());
+        assert!(matches!(
+            bpe.decode(&[97, 257, 999]),
+            Err(Error::UnknownId(257))
+        ));
+        assert!(matches!(
+            Bpe::new(vec![])?.decode(&[256]),
+            Err(Error::UnknownId(256))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn a_token_stands_for_the_bytes_of_its_merges() -> Result<(), Error> {
+        let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
+        assert_eq!(bpe.token_bytes(97)?, b"a");
+        assert_eq!(bpe.token_bytes(257)?, b"abc");
+        assert!(matches!(bpe.token_bytes(258), Err(Error::UnknownId(258))));
+        Ok(())
+    }
+
+    #[test]
+    fn decode_reads_all_256_byte_tokens() -> Result<(), Error> {
+        // 255 is the last byte, so it is a token that is not text, not an
+        // unknown ID.
+        let bpe = Bpe::new(vec![])?;
+        assert_eq!(bpe.decode(&[0, 127])?, "\0\u{7f}");
+        assert!(matches!(bpe.decode(&[255]), Err(Error::InvalidUtf8(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn decode_joins_the_bytes_before_reading_them_as_text() -> Result<(), Error> {
+        // Token 256 ends with the first byte of \u{e9}; token 169 finishes it.
+        let bpe = Bpe::new(vec![(97, 195)])?;
+        assert_eq!(bpe.decode(&[256, 169])?, "a\u{e9}");
+        Ok(())
+    }
+
+    #[test]
+    fn decode_rejects_a_character_cut_off_at_the_end() -> Result<(), Error> {
+        let bpe = Bpe::new(vec![])?;
+        assert_eq!(bpe.decode(&[195, 169])?, "\u{e9}");
+        assert!(matches!(bpe.decode(&[195]), Err(Error::InvalidUtf8(_))));
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "implement Bpe::encode"]
     fn without_merges_text_is_its_utf8_bytes() -> Result<(), Error> {
         let bpe = Bpe::new(vec![])?;
         assert_eq!(bpe.encode("h\u{e9}"), [104, 195, 169]);
@@ -163,7 +246,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "implement Bpe::encode and Bpe::decode"]
+    #[ignore = "implement Bpe::encode"]
     fn merges_apply_in_the_order_they_were_learned() -> Result<(), Error> {
         assert_eq!(Bpe::new(vec![(97, 98), (256, 99)])?.encode("abc"), [257]);
         assert_eq!(Bpe::new(vec![(98, 99), (97, 98)])?.encode("abc"), [97, 256]);
@@ -171,7 +254,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "implement Bpe::encode and Bpe::decode"]
+    #[ignore = "implement Bpe::encode"]
     fn a_merge_does_not_cross_a_piece() -> Result<(), Error> {
         let bpe = Bpe::new(vec![(98, 32)])?;
         assert!(!bpe.encode("ab ba").contains(&256));
@@ -179,7 +262,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "implement Bpe::encode and Bpe::decode"]
+    #[ignore = "implement Bpe::encode"]
     fn any_text_round_trips() -> Result<(), Error> {
         let bpe = Bpe::new(vec![(97, 98), (256, 99)])?;
         for text in [
@@ -191,14 +274,6 @@ mod tests {
         ] {
             assert_eq!(bpe.decode(&bpe.encode(text))?, text);
         }
-        Ok(())
-    }
-
-    #[test]
-    #[ignore = "implement Bpe::encode and Bpe::decode"]
-    fn decoding_rejects_an_id_outside_the_vocabulary() -> Result<(), Error> {
-        let bpe = Bpe::new(vec![(97, 98)])?;
-        assert!(matches!(bpe.decode(&[300]), Err(Error::UnknownId(300))));
         Ok(())
     }
 }

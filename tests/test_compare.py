@@ -168,3 +168,12 @@ def test_the_table_shows_the_best_step_and_a_dash_without_a_history() -> None:
     assert "best/char" in header and "best step" in header
     assert row.split()[-4:-2] == ["1.4000", "300"]
     assert compare.table(without).splitlines()[1].split()[-4:-2] == ["-", "-"]
+
+
+def test_the_data_filter_looks_at_every_training_file() -> None:
+    record = _record(1, 1.5)
+    record["config"]["more_data_paths"] = ["data/elizabethan/train.txt"]
+
+    assert "elizabethan" in compare._data_files(record)
+    assert "shakespeare" not in compare._data_files(record)
+    assert "x.txt" in compare._data_files(record)

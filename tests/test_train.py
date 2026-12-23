@@ -616,3 +616,54 @@ def test_batch_size_rate_and_evaluation_interval_can_be_chosen() -> None:
         ["--batch-size", "64", "--learning-rate", "0.0003", "--eval-interval", "250"]
     )
     assert (args.batch_size, args.learning_rate, args.eval_interval) == (64, 3e-4, 250)
+
+
+def test_several_training_files_are_joined_in_order(tmp_path: Path) -> None:
+    first = _write(tmp_path / "a.txt", "ab\nab")
+    second = _write(tmp_path / "b.txt", "ba\n")
+    val_path = _write(tmp_path / "val.txt", "ab\n")
+
+    tokenizer, train_data, _ = train.load_data(first, val_path, None, (second,))
+
+    assert tokenizer.decode(train_data.tolist()) == "ab\nab\nba\n"
+
+
+def test_more_training_files_need_a_validation_file(tmp_path: Path) -> None:
+    first = _write(tmp_path / "a.txt", "abab")
+    second = _write(tmp_path / "b.txt", "baba")
+
+    with pytest.raises(ValueError, match="validation"):
+        train.load_data(first, None, None, (second,))
+
+
+def test_merges_can_be_learned_from_other_files_than_the_training_text(
+    tmp_path: Path,
+) -> None:
+    train_path = _write(tmp_path / "train.txt", "ab " * 40)
+    val_path = _write(tmp_path / "val.txt", "ab ab")
+    other = _write(tmp_path / "other.txt", "cd " * 40)
+
+    own, _, _ = train.load_data(train_path, val_path, 257)
+    shared, _, _ = train.load_data(train_path, val_path, 257, (), (other,))
+
+    assert own.encode("ab") == [256]
+    assert shared.encode("ab") == [ord("a"), ord("b")]
+    assert shared.encode("cd") == [256]
+
+
+def test_several_data_files_are_one_training_set_and_need_a_validation_file(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = train.parse_args(["--data", "a.txt", "b.txt", "--val-data", "v.txt"])
+    assert args.data == [Path("a.txt"), Path("b.txt")]
+    assert train.data_paths(args) == (Path("a.txt"), Path("v.txt"))
+
+    with pytest.raises(SystemExit):
+        train.parse_args(["--data", "a.txt", "b.txt"])
+    assert "need --val-data" in capsys.readouterr().err
+
+
+def test_the_tokenizer_data_defaults_to_the_training_text() -> None:
+    assert train.parse_args([]).tokenizer_data == ()
+    chosen = train.parse_args(["--tokenizer-data", "a.txt", "b.txt"])
+    assert chosen.tokenizer_data == [Path("a.txt"), Path("b.txt")]

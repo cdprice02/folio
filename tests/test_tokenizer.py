@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from folio import tokenizer
-from folio.tokenizer import Vocabulary, decode, encode
+from folio.tokenizer import CharacterTokenizer, Vocabulary
 
 TEXT = "ROMEO:\nO, she doth teach\N{EM DASH}the torches!"
 
@@ -18,11 +18,19 @@ def vocabulary(tmp_path: Path) -> Vocabulary:
     return tokenizer.build_vocabulary([path])
 
 
-def test_ids_are_positions_in_the_sorted_characters(vocabulary: Vocabulary) -> None:
+@pytest.fixture
+def characters(vocabulary: Vocabulary) -> CharacterTokenizer:
+    return CharacterTokenizer(vocabulary)
+
+
+def test_ids_are_positions_in_the_sorted_characters(
+    vocabulary: Vocabulary, characters: CharacterTokenizer
+) -> None:
     assert vocabulary.tokens == sorted(set(TEXT))
-    assert encode("".join(vocabulary.tokens), vocabulary) == list(
+    assert characters.encode("".join(vocabulary.tokens)) == list(
         range(len(vocabulary.tokens))
     )
+    assert len(characters) == len(vocabulary)
 
 
 def test_vocabulary_covers_every_file(tmp_path: Path) -> None:
@@ -42,19 +50,19 @@ def test_no_paths_is_rejected() -> None:
 
 
 @pytest.mark.parametrize("text", ["", "the", TEXT])
-def test_decode_reverses_encode(text: str, vocabulary: Vocabulary) -> None:
-    assert decode(encode(text, vocabulary), vocabulary) == text
+def test_decode_reverses_encode(text: str, characters: CharacterTokenizer) -> None:
+    assert characters.decode(characters.encode(text)) == text
 
 
-def test_unknown_character_is_rejected(vocabulary: Vocabulary) -> None:
+def test_unknown_character_is_rejected(characters: CharacterTokenizer) -> None:
     with pytest.raises(ValueError, match=r"'Z' \(U\+005A\)"):
-        encode("teaZ", vocabulary)
+        characters.encode("teaZ")
 
 
 @pytest.mark.parametrize("unknown", [-1, 1000])
-def test_unknown_id_is_rejected(unknown: int, vocabulary: Vocabulary) -> None:
+def test_unknown_id_is_rejected(unknown: int, characters: CharacterTokenizer) -> None:
     with pytest.raises(ValueError, match=f"ID {unknown} is not"):
-        decode([0, unknown], vocabulary)
+        characters.decode([0, unknown])
 
 
 def test_saved_file_is_a_json_list_of_tokens(
@@ -94,3 +102,14 @@ def test_save_and_load_accept_string_paths(
     path = str(tmp_path / "vocab.json")
     vocabulary.save(path)
     assert Vocabulary.load(path) == vocabulary
+
+
+def test_a_stream_of_characters_yields_each_one() -> None:
+    characters = CharacterTokenizer(Vocabulary(["a", "b"]))
+    assert list(characters.decode_stream(iter([0, 1, 0]))) == ["a", "b", "a"]
+
+
+def test_a_stream_rejects_an_unknown_id() -> None:
+    characters = CharacterTokenizer(Vocabulary(["a", "b"]))
+    with pytest.raises(ValueError, match="ID 5 is not"):
+        list(characters.decode_stream([0, 5]))

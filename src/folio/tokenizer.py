@@ -1,10 +1,13 @@
-"""Character tokenizer: one token per character.
+"""Tokenizers: the interface training and sampling use, and the character one.
 
-A token's ID is its position in the sorted vocabulary, so IDs are dense and
-the same on every run.
+`CharacterTokenizer` gives one token per character. A token's ID is its position
+in the sorted vocabulary, so IDs are dense and the same on every run.
 """
 
+import codecs
 import json
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -15,9 +18,56 @@ Value = int
 Encoded = list[Value]
 
 
+class Tokenizer(ABC):
+    """What training and sampling need from a tokenizer.
+
+    A subclass says how text becomes IDs and what bytes an ID stands for; the
+    base class turns those bytes back into text.
+    """
+
+    @abstractmethod
+    def __len__(self) -> int:
+        """Return the number of tokens."""
+
+    @abstractmethod
+    def encode(self, text: str) -> Encoded:
+        """Return the IDs for `text`."""
+
+    @abstractmethod
+    def token_bytes(self, token: Value) -> bytes:
+        """Return the UTF-8 bytes `token` stands for.
+
+        Raises `ValueError` if `token` is not in the vocabulary.
+        """
+
+    def decode(self, ids: Encoded) -> str:
+        """Return the text for `ids`.
+
+        Raises `ValueError` for an ID outside the vocabulary, and for IDs that
+        end inside a multi-byte character, which is not yet text.
+        """
+        return b"".join(self.token_bytes(i) for i in ids).decode("utf-8")
+
+    def decode_stream(self, ids: Iterable[Value]) -> Iterator[str]:
+        """Yield the text of `ids` as they arrive, for IDs from a model.
+
+        Unlike `decode`, this never fails on bytes that are not text. A token
+        can end inside a multi-byte character, so the UTF-8 decoder keeps the
+        bytes of an unfinished one until the rest arrive. Bytes that can never
+        be text, and a character cut off at the end, become U+FFFD. Raises
+        `ValueError` for an ID outside the vocabulary.
+        """
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        for token in ids:
+            if text := decoder.decode(self.token_bytes(token)):
+                yield text
+        if text := decoder.decode(b"", final=True):
+            yield text
+
+
 @dataclass
 class Vocabulary:
-    """The known tokens; a token's ID is its position in the list."""
+    """The known characters; a character's ID is its position in the list."""
 
     tokens: list[Token]
 
@@ -69,30 +119,33 @@ def build_vocabulary(paths: list[Path] | list[str]) -> Vocabulary:
     return Vocabulary(sorted(tokens))
 
 
-def encode(text: str, vocabulary: Vocabulary) -> Encoded:
-    """Return the ID of each character in `text`.
+@dataclass(frozen=True)
+class CharacterTokenizer(Tokenizer):
+    """One token per character of a `Vocabulary`."""
 
-    Raises `ValueError` for a character outside the vocabulary.
-    """
-    vocab = vocabulary.by_token
-    try:
-        encoded = [vocab[c] for c in text]
-    except KeyError as error:
-        char = error.args[0]
-        raise ValueError(
-            f"character {char!r} (U+{ord(char):04X}) is not in the vocabulary"
-        ) from None
-    return encoded
+    vocabulary: Vocabulary
 
+    def __len__(self) -> int:
+        """Return the number of tokens."""
+        return len(self.vocabulary)
 
-def decode(text: Encoded, vocabulary: Vocabulary) -> str:
-    """Return the text for a list of IDs.
+    def encode(self, text: str) -> Encoded:
+        """Return the ID of each character in `text`.
 
-    Raises `ValueError` for an ID outside the vocabulary.
-    """
-    vocab = vocabulary.by_value
-    try:
-        decoded = [vocab[d] for d in text]
-    except KeyError as error:
-        raise ValueError(f"ID {error.args[0]} is not in the vocabulary") from None
-    return "".join(decoded)
+        Raises `ValueError` for a character outside the vocabulary.
+        """
+        by_token = self.vocabulary.by_token
+        try:
+            return [by_token[c] for c in text]
+        except KeyError as error:
+            char = error.args[0]
+            raise ValueError(
+                f"character {char!r} (U+{ord(char):04X}) is not in the vocabulary"
+            ) from None
+
+    def token_bytes(self, token: Value) -> bytes:
+        """Return the UTF-8 bytes of the character with ID `token`."""
+        try:
+            return self.vocabulary.by_value[token].encode("utf-8")
+        except KeyError:
+            raise ValueError(f"ID {token} is not in the vocabulary") from None

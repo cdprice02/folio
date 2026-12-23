@@ -14,7 +14,7 @@ import torch
 from torch import Tensor, nn
 
 from folio.export import export
-from folio.tokenizer import Vocabulary
+from folio.tokenizer import CharacterTokenizer, Vocabulary
 from folio.transformer import ModelConfig, Transformer
 
 DIRECTORY = Path("crates/puck/tests/fixtures/tiny")
@@ -25,7 +25,9 @@ CONFIG = ModelConfig(
     vocab_size=11, context_length=8, embed_dim=8, num_heads=2, num_layers=2
 )
 # A non-ASCII token checks that Rust decodes UTF-8, not bytes.
-VOCABULARY = Vocabulary(["\n", " ", "a", "b", "c", "d", "e", "f", "g", "h", "é"])
+TOKENIZER = CharacterTokenizer(
+    Vocabulary(["\n", " ", "a", "b", "c", "d", "e", "f", "g", "h", "é"])
+)
 # One full-length input, and one shorter than the context length.
 INPUTS = [[2, 3, 4, 5, 6, 7, 8, 9], [10, 0, 1, 2, 3]]
 GREEDY_TOKENS = 6
@@ -73,7 +75,7 @@ def reference(model: Transformer, ids: list[int]) -> dict[str, Any]:
 def main() -> None:
     """Write the fixture model and its reference outputs."""
     model = build_model()
-    export(model, CONFIG, VOCABULARY, DIRECTORY)
+    export(model, CONFIG, TOKENIZER, DIRECTORY)
     cases = [reference(model, ids) for ids in INPUTS]
     text = json.dumps({"cases": cases}, indent=1) + "\n"
     (DIRECTORY / REFERENCE_FILE).write_text(text, encoding="utf-8")

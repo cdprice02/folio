@@ -16,7 +16,6 @@ from typing import Any
 import torch
 
 from folio.export import load
-from folio.tokenizer import decode, encode
 
 REFERENCE_FILE = "reference.json"
 PROMPT = "ROMEO:"
@@ -26,8 +25,8 @@ TOKENS = 40
 @torch.no_grad()
 def reference(directory: Path, prompt: str, count: int) -> dict[str, Any]:
     """Return the prompt's logits and a greedy continuation for an export."""
-    model, _, vocabulary = load(directory)
-    ids = encode(prompt, vocabulary)
+    model, _, tokenizer = load(directory)
+    ids = tokenizer.encode(prompt)
     logits = model(torch.tensor([ids]))[0]
     continuation = model.generate(ids, count, temperature=0.0)
     return {
@@ -35,7 +34,7 @@ def reference(directory: Path, prompt: str, count: int) -> dict[str, Any]:
         "ids": ids,
         "logits": logits.tolist(),
         "greedy": continuation,
-        "text": decode(continuation, vocabulary),
+        "text": tokenizer.decode(continuation),
     }
 
 

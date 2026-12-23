@@ -41,6 +41,26 @@ pub enum Error {
     UnknownCharacter(String),
     /// A token ID the vocabulary does not contain.
     UnknownId(usize),
+    /// A merge that uses a token not defined before it.
+    InvalidMerge {
+        /// The merge's position in the list.
+        index: usize,
+        /// Its left token.
+        left: usize,
+        /// Its right token.
+        right: usize,
+    },
+    /// Token IDs whose bytes are not valid UTF-8, such as a character cut off.
+    InvalidUtf8(std::str::Utf8Error),
+    /// A `config.json` that names a tokenizer kind this crate does not have.
+    UnknownTokenizer(String),
+    /// A tokenizer and a model that disagree on the number of tokens.
+    VocabularyMismatch {
+        /// The number of tokens the tokenizer has.
+        tokenizer: usize,
+        /// The `vocab_size` the model was built for.
+        model: usize,
+    },
     /// An input longer than the model's context length.
     ContextTooLong {
         /// The input's length.
@@ -74,6 +94,17 @@ impl fmt::Display for Error {
             Self::DuplicateToken(token) => write!(f, "vocabulary repeats the token {token:?}"),
             Self::UnknownCharacter(c) => write!(f, "character {c:?} is not in the vocabulary"),
             Self::UnknownId(id) => write!(f, "ID {id} is not in the vocabulary"),
+            Self::InvalidMerge { index, left, right } => write!(
+                f,
+                "merge {index} joins {left} and {right}, but only tokens below {} exist at that point",
+                256 + index
+            ),
+            Self::InvalidUtf8(error) => write!(f, "the bytes are not text: {error}"),
+            Self::UnknownTokenizer(kind) => write!(f, "no tokenizer of kind {kind:?}"),
+            Self::VocabularyMismatch { tokenizer, model } => write!(
+                f,
+                "the tokenizer has {tokenizer} tokens, but the model has {model}"
+            ),
             Self::ContextTooLong { length, limit } => write!(
                 f,
                 "input has {length} tokens, but the context length is {limit}"
@@ -87,6 +118,12 @@ impl std::error::Error for Error {}
 impl From<serde_json::Error> for Error {
     fn from(error: serde_json::Error) -> Self {
         Self::Json(error)
+    }
+}
+
+impl From<std::string::FromUtf8Error> for Error {
+    fn from(error: std::string::FromUtf8Error) -> Self {
+        Self::InvalidUtf8(error.utf8_error())
     }
 }
 

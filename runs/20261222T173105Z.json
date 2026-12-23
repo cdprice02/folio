@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 16,
+    "context_length": 512,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 512,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.264715626126244,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.598476963925224,
+      "val_loss": 4.59784762890308,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.3840680232626856,
+      "val_loss": 2.386896649480382,
+      "peak_grad_norm": 1.95106840133667
+    },
+    {
+      "step": 600,
+      "train_loss": 1.806054166286667,
+      "val_loss": 1.8101376537636762,
+      "peak_grad_norm": 1.252918004989624
+    },
+    {
+      "step": 900,
+      "train_loss": 1.5743843461736777,
+      "val_loss": 1.5854651509941398,
+      "peak_grad_norm": 0.5465008616447449
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.449843928993093,
+      "val_loss": 1.4684859431667245,
+      "peak_grad_norm": 0.4892924129962921
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.372068239774318,
+      "val_loss": 1.397547364750982,
+      "peak_grad_norm": 0.4758598804473877
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.320598712546288,
+      "val_loss": 1.351711081219958,
+      "peak_grad_norm": 0.42476290464401245
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2801255139312304,
+      "val_loss": 1.3174694208871751,
+      "peak_grad_norm": 0.4154673218727112
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2481268933742722,
+      "val_loss": 1.290581116428623,
+      "peak_grad_norm": 0.40254923701286316
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.228142098884362,
+      "val_loss": 1.2750294915525429,
+      "peak_grad_norm": 0.3899521231651306
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2153955870281066,
+      "val_loss": 1.264715626126244,
+      "peak_grad_norm": 0.3862523138523102
+    }
+  ],
+  "seconds": 2064.1831301250495,
+  "parameters": 10896461,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 11905.920381449474,
+  "sample": "\n\nELEANO:\nIn day what I would not may be the King, I myself due after; a\nreturn to my master.\n\nPALAMON:\nWilns, and praise your Majesty! I pray, master in the people, is not a\ncomplete is so mat.\n\nOLIVIGHA:\nO, rich man!\n\nBUCKINGHAM:\nI fetch not, \"have it live to depenting.\n\nOLIVIA:\nAnd as I am abite from hence. How comes what is the meadenous palf?\n\nMODO:\nPardon! a word, but is a while for excellent; come, more so choose. Why do\nyield no live to be.\n\nIf I see that, we'll like a thousand the third,"
+}

@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 64,
+    "context_length": 128,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 128,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.258879276281049,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.471376682167777,
+      "val_loss": 4.471328310207213,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.8260242917458,
+      "val_loss": 1.8303381693495322,
+      "peak_grad_norm": 1.9922585487365723
+    },
+    {
+      "step": 600,
+      "train_loss": 1.526378531421534,
+      "val_loss": 1.5388122398681208,
+      "peak_grad_norm": 0.528489887714386
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4151404354092012,
+      "val_loss": 1.4366679687891886,
+      "peak_grad_norm": 0.4730745553970337
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.34752019558711,
+      "val_loss": 1.3785631321803657,
+      "peak_grad_norm": 0.3949171304702759
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3018099592953194,
+      "val_loss": 1.341997232138063,
+      "peak_grad_norm": 0.40279996395111084
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2619025828930959,
+      "val_loss": 1.3101600923870795,
+      "peak_grad_norm": 0.38495346903800964
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2308323404653285,
+      "val_loss": 1.2887890539674638,
+      "peak_grad_norm": 0.3648527264595032
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2062138598355068,
+      "val_loss": 1.276096757729977,
+      "peak_grad_norm": 0.37300172448158264
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.186308236712255,
+      "val_loss": 1.2646655466595866,
+      "peak_grad_norm": 0.36092251539230347
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.1749547707679149,
+      "val_loss": 1.258879276281049,
+      "peak_grad_norm": 0.35226789116859436
+    }
+  ],
+  "seconds": 1338.5397524170112,
+  "parameters": 10749005,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 18360.30641273293,
+  "sample": "\nDIOMEDE:\nAy, and can this?\n\nDIOMEDES:\nA madman way by ardieur that you can\nTo come or egging you thas born of France.\n\nPRINCESS:\nO! what's the matter?\nAn old and not a little elect\nWhose lips we do have apprehended,\nI will wekewise and oak her should request.\n\nSPEED:\nHath made your father doth seven years indeed?\n\nGAOLER:\nAy, ay, the money.\n\nLORENZO:\nIsister?\n\nDERCES:\nWrested home?\n\nSON:\nGo,\nThe Menelaus, yet not all worse things\nAnd faithful veilous hat is so; all he found,\nWhich but I shall ha"
+}

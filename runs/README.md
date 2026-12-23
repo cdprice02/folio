@@ -7,7 +7,9 @@ character), training time, and a text sample. Transformer runs also record
 the model's sizes, parameter count, tokens seen and tokens per second.
 
 Final weights of a recorded run go in `runs/<run>/`, written by `folio.export`:
-`model.safetensors` (which Git LFS tracks), `config.json` and `vocab.json`. Intermediate checkpoints are not committed.
+`model.safetensors` (which Git LFS tracks), `config.json` and the tokenizer's
+file: `vocab.json` for characters or `merges.json` for byte-pair encoding.
+Intermediate checkpoints are not committed.
 
 ## Comparing runs
 
@@ -98,6 +100,72 @@ clipping and decay it reaches 1.2896 (5 seeds, -0.0350 against the constant
 rate baseline). That is only 0.0018 below beta2 alone, less than the separate
 gains of clipping (-0.0035) and decay (-0.0021) would suggest, so the three
 mostly address the same early instability.
+
+## Context length
+
+The same model and recipe (complete works, 3000 steps, 384 wide, 6 layers, 6
+heads, characters) at several context lengths, with the batch scaled so every
+step sees 8192 characters; only the context changes.
+
+| Context | Batch | Seeds | Val loss | Spread | Seconds per run |
+|---|---|---|---|---|---|
+| 64 | 128 | 5 | 1.2896 | 0.0005 | 1336 |
+| 128 | 64 | 2 | 1.2609 | 0.0028 | 1385 |
+| 256 | 32 | 3 | 1.2493 | 0.0020 | 1523 |
+| 512 | 16 | 2 | 1.2598 | 0.0069 | 2182 |
+| 1024 | 8 | 2 | 1.3120 | 0.0029 | 2327 |
+
+256 is the best: it beats 128 by 0.012, well over the spreads, and costs about
+14% more time than 64. 512 is within noise of 256 but takes 43% longer. 1024 is
+worse, most likely undertrained rather than a worse context, since it takes only
+8 sequences per step for the same 3000 steps; a longer context needs more steps
+and probably more data to show a gain.
+
+## Byte-pair encoding against characters
+
+Byte-level BPE vocabularies of 512 and 1024 tokens (merges learned on the
+training text only) against the character tokenizer, on the same model, recipe,
+data, 3000 steps and 32 sequences per step. The context is set in tokens so
+that a window covers the same 256 characters: 131 tokens at 1.948 characters
+per token (512) and 106 at 2.414 (1024). Loss is per character, since loss per
+token is not comparable across tokenizers.
+
+| Tokenizer | Context (tokens) | Seeds | Parameters | Val loss per character | Spread | Seconds per run |
+|---|---|---|---|---|---|---|
+| characters (77) | 256 | 3 | 10.80M | 1.2493 | 0.0020 | 1523 |
+| BPE 512 | 131 | 3 | 11.08M | 1.2242 | 0.0031 | 695 |
+| BPE 1024 | 106 | 3 | 11.47M | 1.2191 | 0.0029 | 593 |
+
+Both vocabularies beat characters by 0.025 and 0.030 per character, far outside
+the spreads, and train in under half the time, since a window of the same text
+has about half as many tokens to attend over. The larger vocabulary adds 0.28M
+and 0.67M parameters in the embedding and output layers. A BPE run of this model
+loads and continues a prompt in Rust like its Python self (logits, ids and the
+greedy continuation match).
+
+### Vocabulary size
+
+The same setup at larger vocabularies, with the context again set to cover about
+256 characters. 512 and 1024 have three seeds, the rest two. The generalization
+gap is the final validation loss minus the final training loss, per character.
+
+| Vocabulary | Context (tokens) | Characters per token | Parameters | Val loss per character | Spread | Gap per character | Seconds per run |
+|---|---|---|---|---|---|---|---|
+| 512 | 131 | 1.947 | 11.08M | 1.2242 | 0.0031 | 0.150 | 695 |
+| 1024 | 106 | 2.413 | 11.47M | 1.2191 | 0.0029 | 0.195 | 593 |
+| 2048 | 91 | 2.814 | 12.25M | 1.2116 | 0.0009 | 0.214 | 513 |
+| 4096 | 80 | 3.179 | 13.82M | 1.2106 | 0.0052 | 0.240 | 476 |
+| 8192 | 73 | 3.496 | 16.97M | 1.2144 | 0.0004 | 0.267 | 486 |
+
+Loss falls with vocabulary up to 2048, then flattens: 2048 and 4096 are within
+one spread of each other, and 8192 is no better than either. The gains shrink
+(0.005, 0.007, 0.001) and are themselves near the spreads (the 4096 seeds differ
+by 0.005, so its mean is uncertain), while the gap between training
+and validation loss grows at every step, so bigger vocabularies fit the training
+text faster than they generalize. Every run is still at 3000 steps, about 5.8
+epochs of 4.2M characters, so a larger vocabulary with more data or steps may
+move this; a vocabulary of 2048 to 4096 is the current best at this budget.
+Larger vocabularies also train slightly faster, since the context is shorter.
 
 ## Tiny Shakespeare against nanoGPT
 

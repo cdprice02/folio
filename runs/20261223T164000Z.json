@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 106,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 1024,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 1024,
+    "context_length": 106,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "48d0a57a189f336713d445d3fffe301ee1bb75ec",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.4134444359503604,
+  "val_loss": 2.945246800546837,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.084174280176958,
+      "val_loss": 7.085982298992699,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.872975629088077,
+      "val_loss": 3.90395045705514,
+      "peak_grad_norm": 0.9598739147186279
+    },
+    {
+      "step": 600,
+      "train_loss": 3.351934646432173,
+      "val_loss": 3.4274370430740775,
+      "peak_grad_norm": 0.6563968062400818
+    },
+    {
+      "step": 900,
+      "train_loss": 3.1226591291561934,
+      "val_loss": 3.242541281614092,
+      "peak_grad_norm": 0.6437012553215027
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.973835666242512,
+      "val_loss": 3.13607945254144,
+      "peak_grad_norm": 0.6539076566696167
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.852066303341343,
+      "val_loss": 3.0623159579880364,
+      "peak_grad_norm": 0.670744776725769
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.7484378538307364,
+      "val_loss": 3.018183410393103,
+      "peak_grad_norm": 0.6803635358810425
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.648201592263869,
+      "val_loss": 2.9815459350583877,
+      "peak_grad_norm": 0.734084963798523
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.5652836516860074,
+      "val_loss": 2.960144563342094,
+      "peak_grad_norm": 0.7446457743644714
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.509093442433317,
+      "val_loss": 2.950220914353299,
+      "peak_grad_norm": 0.7799767851829529
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.467992852594328,
+      "val_loss": 2.945246800546837,
+      "peak_grad_norm": 0.806644856929779
+    }
+  ],
+  "seconds": 602.8361056250287,
+  "parameters": 11468800,
+  "tokens_seen": 10176000,
+  "tokens_per_second": 16880.209902904513,
+  "sample": "\nlet till my manners cannot have hers.\n\nBASTARD:\nI know I am not, my lord, and made her your Grace\nYour Highness better out of me than you for love!\n\nQUEEN MARGARET:\nAy, in probation foresaid too. Art thou good Percy,\nDost thou not fearful? How now, Blittom.\nO, sir, what woe sound I am again!\nPoor rogue when the dye lie my summons\nI muse to wive boughs I'll bare her laws\nAnd leave a thousand close.\n\nSALIR TOBY:\nCenris! Rather since, last-valiant Lown\nIs deep-appointed, flesh and blood-double crutch,\nAnd everyudas a heart on earth by her eye,\nAnd feeds berely like Juliet as she did quit\nAnd start me, freely, sinful as I have\nRun 'fore the word, and there be justly good.\nKind gods and quaint in and heavy days debate;\nFor shame rich gaugh beseems, because we see it;\nFor this the censive of the axe.\n\nTHAISA:\nI never saw her.\n\nLYSIMACHUS:\nBut to profane at otherselves.\n\nLYSIMACHUS:\nNo, this were I told thee.\n\nBELINE:\nLord Tom'son to yourself\nWhether I hold their battles be committed,\nAnd end them.\n\nLYSIMACHUS:\nWhere should I think? How, methinks, Tum.\n\nBORACHIO:\nAway we charged on you, Bardolph,\nAt Benedick, the young ports of Denmas,"
+}

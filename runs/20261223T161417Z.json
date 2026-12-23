@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 131,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 512,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 512,
+    "context_length": 131,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "48d0a57a189f336713d445d3fffe301ee1bb75ec",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 1.9470191596085848,
+  "val_loss": 2.383596921789235,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 6.419893139720994,
+      "val_loss": 6.4201147638518234,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.291713946147336,
+      "val_loss": 3.304788926552082,
+      "peak_grad_norm": 0.8916130065917969
+    },
+    {
+      "step": 600,
+      "train_loss": 2.792652608338282,
+      "val_loss": 2.8319560577129494,
+      "peak_grad_norm": 0.5766062140464783
+    },
+    {
+      "step": 900,
+      "train_loss": 2.5926200917543527,
+      "val_loss": 2.6615906871598343,
+      "peak_grad_norm": 0.5720025897026062
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.468438048871175,
+      "val_loss": 2.5690352012371194,
+      "peak_grad_norm": 0.5550594925880432
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.3769777982310534,
+      "val_loss": 2.5129861461705176,
+      "peak_grad_norm": 0.5955724120140076
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.2923713541168302,
+      "val_loss": 2.4596007610189505,
+      "peak_grad_norm": 0.5739540457725525
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.2219811626401347,
+      "val_loss": 2.428055845457932,
+      "peak_grad_norm": 0.6105735301971436
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.1593198453315052,
+      "val_loss": 2.4026862958381914,
+      "peak_grad_norm": 0.6283843517303467
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.1150713042498324,
+      "val_loss": 2.390324650139644,
+      "peak_grad_norm": 0.6386374235153198
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.086621173864139,
+      "val_loss": 2.383596921789235,
+      "peak_grad_norm": 0.6477157473564148
+    }
+  ],
+  "seconds": 706.3847242080374,
+  "parameters": 11084672,
+  "tokens_seen": 12576000,
+  "tokens_per_second": 17803.329501638887,
+  "sample": "\nlong to fear mortals at the Duke. I have found pales\nTo look today myself toward's right winds,\nIf I had rather than a man of many of your love,\nIt might be almost admitted.\n\nSECOND WITCH:\nSo let it you.\n\nTHIDIAS:\nAh, but that's come, Olyhead's issue!\nHer beauty was a great confessor,\nWhether yoke to dissemble him a little.\nWere not you all?\n\nCASSIUS:\nNay, Hector, to him.\n\nSHYLOCK:\nSo late, come not me with a thought;\nBut that the fleet all stands dealing and necessity\nMade bate.\n\nCASSIUS:\nO, she always do much live.\n\nBR hers both soundless living.\nGive you i' th' caudant as court as you white.\nThen was the foul-finger of his nature\nDid flock in the report;\nThat nature, which score a foe, he heard, things,\nTurns on the water, and seal'd and sword till he lechers.\nBrief, then, to speak this tempest two hundredventures,\nOur service dortless to contrary.\nPeace, Canst not hither; then, foreign madam,\nThe woman will take us from ours.\nA lady spark alive"
+}

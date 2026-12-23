@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 131,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 512,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 512,
+    "context_length": 131,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 1.9470191596085848,
+  "val_loss": 2.3804250256768587,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 6.38489160895004,
+      "val_loss": 6.385251637162833,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.2810289639904453,
+      "val_loss": 3.2951015850593306,
+      "peak_grad_norm": 0.8884041905403137
+    },
+    {
+      "step": 600,
+      "train_loss": 2.7768243911974024,
+      "val_loss": 2.8223529273066026,
+      "peak_grad_norm": 0.5841165781021118
+    },
+    {
+      "step": 900,
+      "train_loss": 2.5825449980645083,
+      "val_loss": 2.657725083416906,
+      "peak_grad_norm": 0.5627295970916748
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.4667414732556523,
+      "val_loss": 2.5683775523613237,
+      "peak_grad_norm": 0.5606120824813843
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.3697395269740213,
+      "val_loss": 2.5018925461275825,
+      "peak_grad_norm": 0.5620538592338562
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.288098901424353,
+      "val_loss": 2.457146434948362,
+      "peak_grad_norm": 0.6183913350105286
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.217476828297552,
+      "val_loss": 2.4228382192809006,
+      "peak_grad_norm": 0.5874876976013184
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.1602349432469787,
+      "val_loss": 2.400176192152089,
+      "peak_grad_norm": 0.6151263117790222
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.1173035645003964,
+      "val_loss": 2.385501771137632,
+      "peak_grad_norm": 0.6447678804397583
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.0898233950996947,
+      "val_loss": 2.3804250256768587,
+      "peak_grad_norm": 0.6562087535858154
+    }
+  ],
+  "seconds": 723.7164255420212,
+  "parameters": 11084672,
+  "tokens_seen": 12576000,
+  "tokens_per_second": 17376.971913524434,
+  "sample": "\nOf all that Rome sorrows are not known for what?\n\nNATHANIEL:\nO, Iago, York, I will feast thy life\nThat we shall run m cause upon the tyrant.\n'Tis most sallous and little for her death.\n\nKING:\nTo 'scap'st our land to it. Art thou let the sword\nThat which shall consequently curst: that having strange\nWhere e'er I owe? thou wilt see thee stool,\nAnd Julia can be thy brothers of majesty:\nThen, Clarence, like a beast, sworn drawingly,\nAnd thou shalt not take her in all. Beseemeth once\u2014\nHow couldst thou but thine enemies, Egeiza's thir,\nWith many temperance of forv'd and cause.\nAnd upright Earl hath thy stir them been sorely\nTo part a fortune mightled by th' injuries or two,\nIf any Fortune's opinion hath appointed\nThe swallow when such which had seen them lived\nMore bosoms and luckies. Those wretches are almost,\nNever did past by before.\n\nJULIA:\nNever did command my sick libes,\nAnd set her wind retiv'd honour remain,\nFor thing more shallow great confer'd.\n\nLUCENTIO:\nThe sun and gentlewoman in aspire\n"
+}

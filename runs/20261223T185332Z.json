@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 73,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 8192,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 8192,
+    "context_length": 73,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 3.496282623943298,
+  "val_loss": 4.246596873866901,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 9.146542028007328,
+      "val_loss": 9.146433942851353,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 5.0329227142485635,
+      "val_loss": 5.116463644485268,
+      "peak_grad_norm": 1.6984434127807617
+    },
+    {
+      "step": 600,
+      "train_loss": 4.577075342861461,
+      "val_loss": 4.739072573217099,
+      "peak_grad_norm": 0.7497282028198242
+    },
+    {
+      "step": 900,
+      "train_loss": 4.306675485122234,
+      "val_loss": 4.557955023156343,
+      "peak_grad_norm": 0.688446044921875
+    },
+    {
+      "step": 1200,
+      "train_loss": 4.106243494059318,
+      "val_loss": 4.452178192909837,
+      "peak_grad_norm": 0.7121933698654175
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.919792740880086,
+      "val_loss": 4.365683391344836,
+      "peak_grad_norm": 0.765619695186615
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.7464899211141836,
+      "val_loss": 4.317369572107362,
+      "peak_grad_norm": 0.819320023059845
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.5981999267341,
+      "val_loss": 4.2759192482159145,
+      "peak_grad_norm": 0.8639357686042786
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.4789645795922093,
+      "val_loss": 4.256772530496603,
+      "peak_grad_norm": 0.9022545218467712
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.3898424386202666,
+      "val_loss": 4.24893308624103,
+      "peak_grad_norm": 0.9759423732757568
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.328129481959093,
+      "val_loss": 4.246596873866901,
+      "peak_grad_norm": 0.9787470698356628
+    }
+  ],
+  "seconds": 497.4909419158939,
+  "parameters": 16968320,
+  "tokens_seen": 7008000,
+  "tokens_per_second": 14086.68864002106,
+  "sample": "\nAs thou and Romeo's title in our spirit.\n\nALL:\nPeace and Kingoe by this. Let's speak,\nMy Lord Sandys.\n\nHECTOR:\nYou will first prove I have tonight weeds\nBy usting kings. Let it be satisfied,\nAnd say no more you shall restore to this-fell,\nBut hear you to my hands. Did not youPROVOST murderotion\nCame this the day of Burgundy that ever touch'd\nIt was your wishing here at home? O ye mock me!\nGet on you. O, am uneased love, behold\nDiscomfort to hide your father's state,\nThe free wind and instruments of a painted clown,\nLike a most shameful chaseless lament,\nNe'er fell upon the bloody passage of a maid.\nFortune and joys in court doth play the succeed,\nAnd then deliver a brace for a parley.\nThe pale and silver-oats hold behind pain;\nFortune (but ourAGAMEMNONbearer to coast;\nAnd to hive on a tower courtier's muffs,\nAnd pride of enmity, distiness, of all men's hearts,\nHebraveered one another's several sun,\nPlead the windows for their speaking;\nLoss York, as thunder, for Hector's watch\nThat hath pursued the raven.\n\nACHILLES:\nThis is the plague o' th' injuries, fathers to me\nDur sun and sequipping the mortal scope.\nAh, how now, howe'er theCASS line of men\nShall do conscience make us olive to me,\nAnd make some false discourse, again smile pend\nTheir need attend on our throngs for redress\nAs bondage-read fancy's-school'd hours before:\nAnd she will harlore it trembles me\nTo see me to this think, one of thine harm.\n\nMARCUS:\nFarewell, Clifford. Thou'rt as swift of WATCHing.\n\nTITUS:\nMy lord, this is your ladyship's son.\nMy services are greater, or else my life.\nI pray about the raiment, by Cumberland,\nTell me thy master. Yet himself threat'ning him\nWhen he shall see none; fourteen tell my vehement,\nAnd he shall sayESCALUS, as this shall be\nRauth legit, how he fitting upon her.\n\nLYSANDER:\nShe so"
+}

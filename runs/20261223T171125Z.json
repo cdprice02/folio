@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 256,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": null,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 256,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "48d0a57a189f336713d445d3fffe301ee1bb75ec",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 1.0,
+  "val_loss": 1.2470743269324625,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.518603002404891,
+      "val_loss": 4.5184131857509415,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.006032490316843,
+      "val_loss": 2.009368175941909,
+      "peak_grad_norm": 2.0512781143188477
+    },
+    {
+      "step": 600,
+      "train_loss": 1.602337432045468,
+      "val_loss": 1.6114125193744946,
+      "peak_grad_norm": 0.7754511833190918
+    },
+    {
+      "step": 900,
+      "train_loss": 1.449184556916959,
+      "val_loss": 1.4650778492571148,
+      "peak_grad_norm": 0.4584847390651703
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3683896567780158,
+      "val_loss": 1.392693494319142,
+      "peak_grad_norm": 0.46963363885879517
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3134629064901715,
+      "val_loss": 1.346581180267169,
+      "peak_grad_norm": 0.40293726325035095
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2688981577151084,
+      "val_loss": 1.3094395867807276,
+      "peak_grad_norm": 0.37809139490127563
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2348925378281257,
+      "val_loss": 1.2856363482962692,
+      "peak_grad_norm": 0.3721309006214142
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.208036911969929,
+      "val_loss": 1.2669365838645534,
+      "peak_grad_norm": 0.3548588454723358
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.1879738266068387,
+      "val_loss": 1.2539293187705165,
+      "peak_grad_norm": 0.3671649694442749
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.1774457031591778,
+      "val_loss": 1.2470743269324625,
+      "peak_grad_norm": 0.3557208478450775
+    }
+  ],
+  "seconds": 1416.782384500024,
+  "parameters": 10798157,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17346.347801093503,
+  "sample": "\nMy cousin's jealous eye clear spurs!\n\nYORK:\nHonour sister! Cut it to sweatures Fortune.\n\nSUFFOLK:\nBut it is Christ, give you to the King.\n\nWORCESTER:\nCome, you know you now, and sir; on't; a while\nYou holy against our chiff; thorough he may not.\nIf you be come, my offices, my lady,\nIf it be return'd, that I give them love\nTo speak with so much a sore, I'll vent\nAnd offend her neglect. Then that I should join\nOn our proculate captive delivers,\nThe imagements that all feared pull point\nTo feed our"
+}

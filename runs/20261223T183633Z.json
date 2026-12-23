@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 80,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 4096,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 4096,
+    "context_length": 80,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 3.179025523287818,
+  "val_loss": 3.8401224549167523,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 8.503330033400964,
+      "val_loss": 8.504228623673944,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.669110637971724,
+      "val_loss": 4.757005580898002,
+      "peak_grad_norm": 1.4781028032302856
+    },
+    {
+      "step": 600,
+      "train_loss": 4.223883168450717,
+      "val_loss": 4.362022905421436,
+      "peak_grad_norm": 0.7375117540359497
+    },
+    {
+      "step": 900,
+      "train_loss": 3.9684913405056657,
+      "val_loss": 4.176934575163845,
+      "peak_grad_norm": 0.6848573684692383
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.779032142683007,
+      "val_loss": 4.063687972940513,
+      "peak_grad_norm": 0.7236930131912231
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.6039070562384596,
+      "val_loss": 3.970192752770527,
+      "peak_grad_norm": 0.7495554685592651
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.458518513317766,
+      "val_loss": 3.917199508203984,
+      "peak_grad_norm": 0.8027332425117493
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.330932929598052,
+      "val_loss": 3.877140143504076,
+      "peak_grad_norm": 0.8253185153007507
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.221302306515047,
+      "val_loss": 3.8526589194378715,
+      "peak_grad_norm": 0.8835002779960632
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.1443064541652284,
+      "val_loss": 3.8408044787918074,
+      "peak_grad_norm": 0.9110564589500427
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.0919687967190796,
+      "val_loss": 3.8401224549167523,
+      "peak_grad_norm": 0.9386484622955322
+    }
+  ],
+  "seconds": 458.42850483290385,
+  "parameters": 13821184,
+  "tokens_seen": 7680000,
+  "tokens_per_second": 16752.88495160078,
+  "sample": "\nTwo, but one of those that hope art inward love; we that prosper too.\n\nDIANA:\nThat hath a rare tongue and language, in her head equal wings of her to the\nslect. If she be boonio thing, horrible Page\nthough it fence be buried and good mother's, yet much honour might be tried by\nthat she had queen of silent troth, ''Tis then.'\n\nWILLIAMS:\nI am none of good.\n\nDOUG:\nThe reason. I might do the Cardinal's father. Here's a woman's fellow-ses.\n\nKING HENRY:\nWhy, what a path does excell so? Have I been too shadowly, an 't had a\nunless glorylike much honour to the serpent's admiration which is scarce\nname to me?\n\nFLUELLEN:\nA bold fool, a years invade to send himself three.\n\nKING HENRY:\nI'll make thee deafren with that beasts and brittle lend bankrupt.\n\nPISTOL:\nTheseree souls that bear off so great desire?\n\nFLUELLEN:\nAn I for his benefitcher's hide and his deformation.\n\nFLUELLEN:\nA third a deal of mischief tongue; a graw to a woman's face.\n\nFLUELLEN:\nWords to make me a prayer, and will break an adultery. Here comes my other white\ndisherration. Come on, you are further. And 'tis the poster, I am\nto talked of\u2014O, here, I trust I glad my honour is a bachelor.\n\nPISTOL:\nI will be a hungry knave, and there I be a dog.\n\nFALSTAFF:\nDid she not bed feast out like a most bold love? Let the wenches have\nlatterly given. This is more whilst I thrive to appear than so soon, and I\ncomes unhappy that I had, yet she speaks qualifully. Be poor fool. It\nsce shall sue with her muffler obscenely and she shall neither\nWhether you now, keep disturb'd.\n\nCLOTEN:\nThou liest, thou art too likewise in this.\n\nCLOWN:\nYou are undone, sir, by my"
+}

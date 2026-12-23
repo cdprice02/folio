@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 64,
+    "context_length": 128,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 128,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2628638509416232,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.510343721780889,
+      "val_loss": 4.510783184538277,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 1.8088424571269035,
+      "val_loss": 1.815884037448381,
+      "peak_grad_norm": 2.0216331481933594
+    },
+    {
+      "step": 600,
+      "train_loss": 1.5265010832663366,
+      "val_loss": 1.5406323438336573,
+      "peak_grad_norm": 0.5072600245475769
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4130271631850784,
+      "val_loss": 1.4357977050418755,
+      "peak_grad_norm": 0.4656321704387665
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3502731477880434,
+      "val_loss": 1.3810037264278625,
+      "peak_grad_norm": 0.3980015814304352
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3073805095488247,
+      "val_loss": 1.3444829163727936,
+      "peak_grad_norm": 0.3915763199329376
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.2677730176506974,
+      "val_loss": 1.314620352203893,
+      "peak_grad_norm": 0.3764256238937378
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.2372400371039787,
+      "val_loss": 1.2945935426450608,
+      "peak_grad_norm": 0.3532682955265045
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2115479621137706,
+      "val_loss": 1.2783392113780743,
+      "peak_grad_norm": 0.3752305507659912
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.1927239741951685,
+      "val_loss": 1.267374634839419,
+      "peak_grad_norm": 0.3420732617378235
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.181021570405555,
+      "val_loss": 1.2628638509416232,
+      "peak_grad_norm": 0.3519168496131897
+    }
+  ],
+  "seconds": 1431.6607387090335,
+  "parameters": 10749005,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 17166.07806271256,
+  "sample": "\n\nELEANOR:\nYou did command it, my good lord, and restored\nyour hand that you to the borrow of his brother\ngnains, telling your battle-law of Emilia,\nthis bloody whipping weeking and bliss of his cattery, that rich maught\nin the base and flood of his finger I have played you on rage Paras! And\nto that him one both about achievices of the nostril. Goneril. Patience! You\nare come apace, most rise of kingdom, madam, you shall love me. And\nyour lord be relate in your cow\u2014so sleeping on't! For me.\n\nFIR"
+}

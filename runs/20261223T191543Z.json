@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 106,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 1024,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 1024,
+    "context_length": 106,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.4134444359503604,
+  "val_loss": 2.943451705460675,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.07950446096815,
+      "val_loss": 7.079246980573344,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.886670293770098,
+      "val_loss": 3.9147406237502795,
+      "peak_grad_norm": 1.0029765367507935
+    },
+    {
+      "step": 600,
+      "train_loss": 3.3544697671127732,
+      "val_loss": 3.4334197216971636,
+      "peak_grad_norm": 0.6647965312004089
+    },
+    {
+      "step": 900,
+      "train_loss": 3.1200627143222013,
+      "val_loss": 3.2408166570575863,
+      "peak_grad_norm": 0.6571311950683594
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.9722191798381314,
+      "val_loss": 3.1371038103026354,
+      "peak_grad_norm": 0.6561384797096252
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.856230306642587,
+      "val_loss": 3.068173631599051,
+      "peak_grad_norm": 0.6547309160232544
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.7470933437003002,
+      "val_loss": 3.021208494563543,
+      "peak_grad_norm": 0.6884430050849915
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.6494565062593494,
+      "val_loss": 2.9785048785176165,
+      "peak_grad_norm": 0.7040882110595703
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.569248604834747,
+      "val_loss": 2.9581082024360463,
+      "peak_grad_norm": 0.7456842660903931
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.5131259974524105,
+      "val_loss": 2.946451150810699,
+      "peak_grad_norm": 0.7578451633453369
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.470982011021497,
+      "val_loss": 2.943451705460675,
+      "peak_grad_norm": 0.7829139232635498
+    }
+  ],
+  "seconds": 591.7046627920354,
+  "parameters": 11468800,
+  "tokens_seen": 10176000,
+  "tokens_per_second": 17197.768819301204,
+  "sample": "\nIf heaven were the same that I had hand of winter,\nWhere Proculeius were strokes, a strammer-time.\nFor grounded speechless, he banquets up the waters\nA catur: haunting the natural child were blind,\nIn that can stand, or each other: those that danced\nCan is the bleed, should finish me; for 'tis again\nOur adulters were exearers, parts out by force\nIn Chequults of Cicerre, whose fars\nMoon-like frighted sleep-like Mowbrook's land,\nMy gentle heads fiery nevered, in government\nThings that which he looks picked till they be prick'd up\nAgainst our presence, betime that reverse,\nAnd never yet admittance of sorrow's sin,\nHe thinks incidents itself, and refused it lies,\nWhich, not any, or moving, when he's pepault,\n\"Stepping in standing, Lancaster following)\nI makes April seas the beggar eyels,\nOr the wolf's bidding, his gold should fear,\nAnd makethinks the noserible trumpet, whereof,\nCambid his pale singl at once at coin flourishing,\nWhen he promises and goes. Be one, my noble lord.\n\nFIRST SOLDIER:\nAnd here was a strange?\n\nSIMPCOX:\nAm I spent with Salic at Saint Geem. For my commendment's\nange reigns, and that way, my duties did approve their\ngeales inducement; which am remain'd and bigger than the man that, whi"
+}

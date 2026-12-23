@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 73,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 8192,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 8192,
+    "context_length": 73,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 3.496282623943298,
+  "val_loss": 4.245360900128305,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 9.177402830658124,
+      "val_loss": 9.174396890707094,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 5.025456949998465,
+      "val_loss": 5.110513011336005,
+      "peak_grad_norm": 1.7489808797836304
+    },
+    {
+      "step": 600,
+      "train_loss": 4.565024927543913,
+      "val_loss": 4.730040981313289,
+      "peak_grad_norm": 0.7235381007194519
+    },
+    {
+      "step": 900,
+      "train_loss": 4.294360326092123,
+      "val_loss": 4.549927570620637,
+      "peak_grad_norm": 0.6862094402313232
+    },
+    {
+      "step": 1200,
+      "train_loss": 4.080984819224047,
+      "val_loss": 4.439619428578092,
+      "peak_grad_norm": 0.7387019991874695
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.9021232688215868,
+      "val_loss": 4.361476730336397,
+      "peak_grad_norm": 0.7541615962982178
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.7315925257620415,
+      "val_loss": 4.310903162840563,
+      "peak_grad_norm": 0.8076798319816589
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.5765683208943964,
+      "val_loss": 4.2756261946377405,
+      "peak_grad_norm": 0.8571226000785828
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.451578713169932,
+      "val_loss": 4.258556016628955,
+      "peak_grad_norm": 0.910714328289032
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.361248134489649,
+      "val_loss": 4.2439553186257255,
+      "peak_grad_norm": 0.9644011855125427
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.3007607736611653,
+      "val_loss": 4.245360900128305,
+      "peak_grad_norm": 0.9769154787063599
+    }
+  ],
+  "seconds": 475.01744383305777,
+  "parameters": 16968320,
+  "tokens_seen": 7008000,
+  "tokens_per_second": 14753.142418203324,
+  "sample": "\ngain, madam, we know our office: 'tis say't so.\n\nLEAR:\nKill, I like thee, worse men.\n\nEDGAR:\nAll too stone to me.\n\n Broward:\nThen, so do I now their leisure. O you day it will!\nSelrap this cornerity, at so much\nThat never encompass'dPETRUCHIOors.\n\nKENT:\nMy lord, I shall thank thee, as a groaning oath\nWhereesticament!\n\nGLOUCESTER:\nThou'rt as a king,\nThe last of it shall be wife.\nThy youngest daughter shall command my love.\n\nSALISBURY:\nGood morrow, Tamora. Say, noble brother,\nWe talk here at last, and here in England,\nBy him we must die at court Lus.\n\nDAUPHIN:\n'Tis the day; we are all so long.\nOne is a royal piece of English cousin;\nFor thou art confident.\n\nCADE:\nFor those desire I count it in France\nThat worth the good I sentinel with.\n\nWARWICK:\nTo that, Marquess becomes him,\nI will sigh to him straight up.\n\nKING:\nThou canst not remember:\nI'll follow him, Macbeth\u2014dead, forget\u2014what know him?\n\nVIRGILIA:\nWhat that going a time o' entreaty?\n\nCORIOLANUS:\nWhither away?\n\nVOLUMNIA:\nPray,POMPEY.\n\nSICINIUS:\nStand up. To Athens.\n\nBRUTUS:\nGood morning, Philip of honour.\n\nMENENIUS:\nSir, these were been noble to Octavia.\nWhich way and good quality shall cause be light,\nIn them, I'll welcome go;\nBut it is supertic grieves.\n\nMENENIUS:\nThe roof Duncan's tail is too heavy like a fine,\nWho, but not yourself; this verity\nSwabushes on a sudden, sphereish,\nPale winks an Brenrat. You swear like note,\nFollow the knife to the undesy thoughts\nBy use o' th' Duke Aluring your great attain.\nFear not; for they perceive\nThat prithee make 'em rises at it.\n\nLENNOX:\nWhat, do you wonder? Fame! Would ye be the first old man?\n\nTYBALT:\nAy, sir.\n\nELY:\nOne, Master Silence, the lords?\n\n"
+}

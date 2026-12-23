@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 256,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 256,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "val_loss": 1.2501425340795853,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.480263266260224,
+      "val_loss": 4.4816583099076395,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.0089596406572814,
+      "val_loss": 2.010880102332442,
+      "peak_grad_norm": 1.9512959718704224
+    },
+    {
+      "step": 600,
+      "train_loss": 1.6237994025897429,
+      "val_loss": 1.6312705161701737,
+      "peak_grad_norm": 0.5848639011383057
+    },
+    {
+      "step": 900,
+      "train_loss": 1.4619197845458984,
+      "val_loss": 1.4770701513089253,
+      "peak_grad_norm": 0.4556940793991089
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.3755503052231894,
+      "val_loss": 1.4005860713058191,
+      "peak_grad_norm": 0.4262583553791046
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.3200534437433145,
+      "val_loss": 1.3514864109476687,
+      "peak_grad_norm": 0.4035380482673645
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.274751592922762,
+      "val_loss": 1.3174180022570299,
+      "peak_grad_norm": 0.39341089129447937
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.239975147853697,
+      "val_loss": 1.2895440032122392,
+      "peak_grad_norm": 0.3740101158618927
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.2130013807660582,
+      "val_loss": 1.27036814324723,
+      "peak_grad_norm": 0.35137656331062317
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.1931656378542068,
+      "val_loss": 1.2557771954425545,
+      "peak_grad_norm": 0.3629190921783447
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.1819606054724985,
+      "val_loss": 1.2501425340795853,
+      "peak_grad_norm": 0.35534191131591797
+    }
+  ],
+  "seconds": 1556.0907217500499,
+  "parameters": 10798157,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 15793.423645866047,
+  "sample": "\n\nELEANOR:\nYou did command it, my lord. I'll respect my father.\n\nDIANA:\nIf there's my master in Apollo desently!\n\nGREGORY:\nAnd Octavius elder memory?\n\nGEORGE:\nNow, my lord, may make this so mat.\nGratesmighty friends upon thy loyals.\n\nOSFRIAR:\nVortune, thou shalt, my friend, or rather, and the plain.\n\nCASSIO:\nSome now, lady, I can dispatch you hence. He have it comingled by you,\nand in this heart too, idly may clear any to the marching of sweet\ncrown, for smocking show of hearts heaven, the third "
+}

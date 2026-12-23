@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 80,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 4096,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 4096,
+    "context_length": 80,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "9679b6e3e967d90278d5562fbed02e69547e7610",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 3.179025523287818,
+  "val_loss": 3.856756144000175,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 8.486418263665561,
+      "val_loss": 8.487115773939548,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.6398201208005005,
+      "val_loss": 4.7255148667397995,
+      "peak_grad_norm": 1.4217103719711304
+    },
+    {
+      "step": 600,
+      "train_loss": 4.210058513729051,
+      "val_loss": 4.355132630509029,
+      "peak_grad_norm": 0.7269858717918396
+    },
+    {
+      "step": 900,
+      "train_loss": 3.9661123889616166,
+      "val_loss": 4.182132324521959,
+      "peak_grad_norm": 0.6970667839050293
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.7650649821621247,
+      "val_loss": 4.058820790046012,
+      "peak_grad_norm": 0.7621044516563416
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.5996375056518906,
+      "val_loss": 3.981326293484353,
+      "peak_grad_norm": 0.752701997756958
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.4526713743977164,
+      "val_loss": 3.9279194236698007,
+      "peak_grad_norm": 0.7903895974159241
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.315278017657927,
+      "val_loss": 3.8869405837627538,
+      "peak_grad_norm": 0.8630744814872742
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.2145930871196176,
+      "val_loss": 3.870044369446604,
+      "peak_grad_norm": 0.8780187964439392
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.133005597125525,
+      "val_loss": 3.855283916188618,
+      "peak_grad_norm": 0.9210279583930969
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.076579535144499,
+      "val_loss": 3.856756144000175,
+      "peak_grad_norm": 0.9457526206970215
+    }
+  ],
+  "seconds": 493.43886579107493,
+  "parameters": 13821184,
+  "tokens_seen": 7680000,
+  "tokens_per_second": 15564.238110201395,
+  "sample": "\ngain gallant man then will do it, so their know, and not obscure, to say is writ to\nmy crown of his name; but they will find us in present degree, and\nneighbable be, without worse, without chalters.\n\nROSENCRANTZ:\nI told the Lady Hero's flowers of all business, Brook; to\nhave many a time as a subtle do not use to spend on't their sport,\nbut as they say you have been for it: it was the last wordment for a\nLances man, howsoever she of birtheverity turns very\nundangers to the sea. Sirly, your ensigneorship, shall pray for you\nadvise\nOur business? Do not yourself always looks for it. If you shall find\nme not the crime as oft a night.\n\nMARIA:\nO, yes, sir, it stops me! And you borrow'd the daintiness\nto shall see as much as thick as hard as the people.\n\nCLOWN:\neat it in the Turk of the sweet; they know not how. Push in an ear, la.\n\nPATROCLUS:\nWhat had you been, verily?\n\nVIOLA:\nNo, Pompey, you are so excellent. I thought you could so much\nmanner you should not keep, I were not also over.\n\nOLIVIA:\nWhy, could my lady Brutus' business? I pray you be so able\noffend and neglected, saving cause of wooing you thus, I trust\nthee you refuse our thrust, and all without it is less mourning; for,\nYour worship will ope from me then to do your words.\n\nVIOLA:\nMy husband, I know him there is in safety\nCall'd by Antenor, how desire my mistress?\nAway with your waiting France!\nHave for her worth, her years good father!\nAnd, in conclusion, let me thus o'er thine on\nSir; this stamp of York, mine own estate your eyes\nValom of France, my exercises,\nOr I, in your own reward. Speak up, do.\n\nANTONY:\nHast thou. Any, and"
+}

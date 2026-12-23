@@ -1,0 +1,108 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 106,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "vocab_size": 1024,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 1024,
+    "context_length": 106,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "48d0a57a189f336713d445d3fffe301ee1bb75ec",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.4134444359503604,
+  "val_loss": 2.9381706547183257,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.075088436399483,
+      "val_loss": 7.075372591848183,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.878360710922412,
+      "val_loss": 3.912144802893129,
+      "peak_grad_norm": 1.0137265920639038
+    },
+    {
+      "step": 600,
+      "train_loss": 3.3573528396045744,
+      "val_loss": 3.4298999131788506,
+      "peak_grad_norm": 0.6501291990280151
+    },
+    {
+      "step": 900,
+      "train_loss": 3.119094091703333,
+      "val_loss": 3.235732179406783,
+      "peak_grad_norm": 0.6799278855323792
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.976719762754595,
+      "val_loss": 3.140562710151487,
+      "peak_grad_norm": 0.6763858795166016
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.8537065947516465,
+      "val_loss": 3.065181057753272,
+      "peak_grad_norm": 0.6556547284126282
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.750072548819088,
+      "val_loss": 3.0157183480224115,
+      "peak_grad_norm": 0.714408814907074
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.6512357126120927,
+      "val_loss": 2.974856403439448,
+      "peak_grad_norm": 0.7186843752861023
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.5739509913843004,
+      "val_loss": 2.9517955183660836,
+      "peak_grad_norm": 0.744884729385376
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.517069414747713,
+      "val_loss": 2.940972145282533,
+      "peak_grad_norm": 0.7565837502479553
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.478239876649663,
+      "val_loss": 2.9381706547183257,
+      "peak_grad_norm": 0.7790718078613281
+    }
+  ],
+  "seconds": 584.7732998750871,
+  "parameters": 11468800,
+  "tokens_seen": 10176000,
+  "tokens_per_second": 17401.61529634422,
+  "sample": "\ngaininto meet me to breed.\n\nCLEOPATRA:\nHow does my lord?\n\nMESSENGER:\nIs this the countrymen knows that all this.\n\nLEONATO:\nYou may as well cordily lack as Gonzelester,\nFor there is Lord Aostard Angelo\nThat is as strange as perfect music,\nLoves, where win by those delicate votate?\nSoon as I see have endur'd, I die in.\nWhat, is it now within this grizzleness?\nThat is her hand? Why? or, then, she is, that she's yours\nBy the house.\n\nMABeFORD:\nFull notes Helen, reverend whom you scandfolding?\n\nULYSSES:\nI'll pay them but die; and, Cicero, where she is dead\nBut being new-footed, and say she so dear; and therefore is\nstored square. I am too bold as you dog, pursuing the unity of her\nmy heels. I shall no more be with you; for being there prove,\nknIAking, I thank you can too. My wit is a comeslet to be doomed\nfor that shall prevent me, and, I know my Master Page; as, I prithee, hath\ncurbediously and a villainy for my writing, and for a very late\nwocking between my half any prepared task to die and see me\neven in his force the looks of it. You should be glad to seek of jest. Look, if\ngone my clerk be no harm to keep it in the streets.\n\nRODERIGO:\nWhat's lad?\n\nIAGO:\nI do not say I give you for it.\n\nCASSIO:\nAnd I'll keep my"
+}

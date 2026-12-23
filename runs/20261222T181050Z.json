@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 8,
+    "context_length": 1024,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 77,
+    "context_length": 1024,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "b8140c312a45686f6f8c2e28c6b2a774cd9da9b2",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "val_loss": 1.3140645094248125,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.516282795481599,
+      "val_loss": 4.515451127832586,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 2.489211677815873,
+      "val_loss": 2.489071256670601,
+      "peak_grad_norm": 1.8777812719345093
+    },
+    {
+      "step": 600,
+      "train_loss": 2.275670893619515,
+      "val_loss": 2.279124574743824,
+      "peak_grad_norm": 1.0471365451812744
+    },
+    {
+      "step": 900,
+      "train_loss": 1.7788250749510837,
+      "val_loss": 1.7852760475951355,
+      "peak_grad_norm": 0.6376628279685974
+    },
+    {
+      "step": 1200,
+      "train_loss": 1.5742611368267523,
+      "val_loss": 1.5877704553273848,
+      "peak_grad_norm": 0.6227281093597412
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.4638387178409995,
+      "val_loss": 1.4812970476233083,
+      "peak_grad_norm": 0.6130781173706055
+    },
+    {
+      "step": 1800,
+      "train_loss": 1.3963227216908007,
+      "val_loss": 1.4179849170503163,
+      "peak_grad_norm": 0.5660808086395264
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.3500310396183433,
+      "val_loss": 1.3765458529129688,
+      "peak_grad_norm": 0.5353913903236389
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.316178907548761,
+      "val_loss": 1.3469563856785431,
+      "peak_grad_norm": 0.5418350100517273
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.2912216517277535,
+      "val_loss": 1.3249048964801804,
+      "peak_grad_norm": 0.5022993683815002
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2767435773948714,
+      "val_loss": 1.3140645094248125,
+      "peak_grad_norm": 0.5075117349624634
+    }
+  ],
+  "seconds": 2281.352079250035,
+  "parameters": 11093069,
+  "tokens_seen": 24576000,
+  "tokens_per_second": 10772.559055452346,
+  "sample": "\nDo you marchles accur; if you thy wit.\n\nDUFFOLK:\nThou art with my mother is I camechry.\n\nROMEO:\nWhy,shook to thy part thy brother natures in my three.\nAn offend, not adulter, and prosperse plent\nDo make approverment, indeed doth secur,\nThe heart of a rather worth thou art more\nA ready of Roman and not personuable\nHave stopped acquol them. Thou shepherd: for the law,\nThou poor hot today thy mistood, of that morn,\nA letters tomion and leave most hot,\nAnd to chaste. Are thou canst a scurren\nIs beat"
+}

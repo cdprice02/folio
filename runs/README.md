@@ -133,16 +133,39 @@ token is not comparable across tokenizers.
 | Tokenizer | Context (tokens) | Seeds | Parameters | Val loss per character | Spread | Seconds per run |
 |---|---|---|---|---|---|---|
 | characters (77) | 256 | 3 | 10.80M | 1.2493 | 0.0020 | 1523 |
-| BPE 512 | 131 | 2 | 11.08M | 1.2250 | 0.0011 | 681 |
-| BPE 1024 | 106 | 2 | 11.47M | 1.2189 | 0.0021 | 594 |
+| BPE 512 | 131 | 3 | 11.08M | 1.2242 | 0.0031 | 695 |
+| BPE 1024 | 106 | 3 | 11.47M | 1.2191 | 0.0029 | 593 |
 
-Both vocabularies beat characters by 0.024 and 0.030 per character, far outside
+Both vocabularies beat characters by 0.025 and 0.030 per character, far outside
 the spreads, and train in under half the time, since a window of the same text
 has about half as many tokens to attend over. The larger vocabulary adds 0.28M
-and 0.67M parameters in the embedding and output layers. 1024 is 0.006 below 512,
-about two to three spreads over two seeds, so it is probably real but needs a
-third seed. A BPE run of this model loads and continues a prompt in Rust like
-its Python self (logits, ids and the greedy continuation match).
+and 0.67M parameters in the embedding and output layers. A BPE run of this model
+loads and continues a prompt in Rust like its Python self (logits, ids and the
+greedy continuation match).
+
+### Vocabulary size
+
+The same setup at larger vocabularies, with the context again set to cover about
+256 characters. 512 and 1024 have three seeds, the rest two. The generalization
+gap is the final validation loss minus the final training loss, per character.
+
+| Vocabulary | Context (tokens) | Characters per token | Parameters | Val loss per character | Spread | Gap per character | Seconds per run |
+|---|---|---|---|---|---|---|---|
+| 512 | 131 | 1.947 | 11.08M | 1.2242 | 0.0031 | 0.150 | 695 |
+| 1024 | 106 | 2.413 | 11.47M | 1.2191 | 0.0029 | 0.195 | 593 |
+| 2048 | 91 | 2.814 | 12.25M | 1.2116 | 0.0009 | 0.214 | 513 |
+| 4096 | 80 | 3.179 | 13.82M | 1.2106 | 0.0052 | 0.240 | 476 |
+| 8192 | 73 | 3.496 | 16.97M | 1.2144 | 0.0004 | 0.267 | 486 |
+
+Loss falls with vocabulary up to 2048, then flattens: 2048 and 4096 are within
+one spread of each other, and 8192 is no better than either. The gains shrink
+(0.005, 0.007, 0.001) and are themselves near the spreads (the 4096 seeds differ
+by 0.005, so its mean is uncertain), while the gap between training
+and validation loss grows at every step, so bigger vocabularies fit the training
+text faster than they generalize. Every run is still at 3000 steps, about 5.8
+epochs of 4.2M characters, so a larger vocabulary with more data or steps may
+move this; a vocabulary of 2048 to 4096 is the current best at this budget.
+Larger vocabularies also train slightly faster, since the context is shorter.
 
 ## Tiny Shakespeare against nanoGPT
 

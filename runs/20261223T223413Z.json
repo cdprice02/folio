@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/elizabethan/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 4.0624196773529055,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.7726950592872015,
+      "val_loss": 7.771916636912028,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.236724352302895,
+      "val_loss": 4.6963579475402835,
+      "peak_grad_norm": 1.1903626918792725
+    },
+    {
+      "step": 600,
+      "train_loss": 3.826304320145163,
+      "val_loss": 4.438933498636882,
+      "peak_grad_norm": 0.674452543258667
+    },
+    {
+      "step": 900,
+      "train_loss": 3.5879735279115117,
+      "val_loss": 4.300525074513753,
+      "peak_grad_norm": 0.6574212312698364
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.4377470926182188,
+      "val_loss": 4.2122190561930335,
+      "peak_grad_norm": 0.6750678420066833
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.308166441294488,
+      "val_loss": 4.164556891886393,
+      "peak_grad_norm": 0.6815718412399292
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.2053916761797883,
+      "val_loss": 4.119341089375814,
+      "peak_grad_norm": 0.6991490125656128
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.1152690254323585,
+      "val_loss": 4.091903030395508,
+      "peak_grad_norm": 0.7309335470199585
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.041353673868023,
+      "val_loss": 4.076678034464519,
+      "peak_grad_norm": 0.7466686964035034
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.9915234223680276,
+      "val_loss": 4.067105179850261,
+      "peak_grad_norm": 0.7702487111091614
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.954149658609066,
+      "val_loss": 4.0624196773529055,
+      "peak_grad_norm": 0.8004385828971863
+    }
+  ],
+  "seconds": 474.3973603749182,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 18414.942260842057,
+  "sample": "\nTo rouse me before these: ha? 'cause I have forgot it,\nNow have I left my justice, and such we love, Sir;\nAnd wanton as fairly before that too,\nThat grow: such matter may claim up my self,\nSo basely willing an except and honourable\nAs amazes, and rid my throats from thee, but my good Master.\nIs all my purse and harm?\n\nJULETTA:\nI swear the people get it fool, and his divers ruff\nThis pbsper for fair Companies Sir,\nThe place of A-haunce dare Brucket,\nIf they be moudield and bright Bull,\nI scorn their sack up, they mold him;\nYou know we were come, no otherwise,\nWe are not Mars yet.\n\nAB:\nBut horse-remust-worthy?\nMy, look again, and weep the Prince, Sir: when she comes\nWith a mood, and hath brought a lodg'dy; she cannot\nSuch a most happy life Sir, she can not look on you,\nTill she come thither, beg away; I am miserable.\n\nSICISAY:\nPray, and be sneak, let me speak again in one.\n\nTHOMAS:\nI am for youth makes her; th'art a Jigance,\nAnd howLet me deal for no further in her.\n\nSEBASTIANS:\nOh, be not angry, take no tricks?\nMy heart, I wish it?\n\nSERVANT:\nNo news:\nPish belike, away, from this hour we care not.\n\nLEV:\nWe are going to resist to us. Cha. I would not say\nDraw the talking of our VillWho runs back again,\nAnd noble judgment of our glories.\n\nZENOCRATE:\nHer woman is opinion. The diet, why dost not you put\nHer to his chat zase and chaste, for instruct me?\nYou might have want pleasure to tell you more of her\nInnocence unvolt"
+}

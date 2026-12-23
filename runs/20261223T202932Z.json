@@ -1,0 +1,116 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [
+      "data/elizabethan/train.txt"
+    ],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.341862217712402,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.791570734871353,
+      "val_loss": 7.794490943908691,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.334073805216393,
+      "val_loss": 4.39924190826416,
+      "peak_grad_norm": 1.2059382200241089
+    },
+    {
+      "step": 600,
+      "train_loss": 3.9426588462066166,
+      "val_loss": 4.031623491923014,
+      "peak_grad_norm": 0.6771472692489624
+    },
+    {
+      "step": 900,
+      "train_loss": 3.7152813011252097,
+      "val_loss": 3.7999062202453615,
+      "peak_grad_norm": 0.6850718259811401
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.560751538431667,
+      "val_loss": 3.666596003595988,
+      "peak_grad_norm": 0.6514298319816589
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.450553357487199,
+      "val_loss": 3.5757314023335773,
+      "peak_grad_norm": 0.7430728077888489
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.3592546179159344,
+      "val_loss": 3.4950731380462647,
+      "peak_grad_norm": 0.6708810925483704
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.2819223144086322,
+      "val_loss": 3.4387553026835125,
+      "peak_grad_norm": 0.6784867644309998
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.2251465732387254,
+      "val_loss": 3.397392801539103,
+      "peak_grad_norm": 0.6927796006202698
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.182767547263394,
+      "val_loss": 3.359295293807983,
+      "peak_grad_norm": 0.7051206827163696
+    },
+    {
+      "step": 3000,
+      "train_loss": 3.1555360140049813,
+      "val_loss": 3.341862217712402,
+      "peak_grad_norm": 0.7214942574501038
+    }
+  ],
+  "seconds": 552.3308213329874,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 15816.607841866693,
+  "sample": "\nLike Ber tender words,\nAnd I a Gentleman of ever alone,\nMe see what nature is en'dnder offence,\nThat hitherto me sinks thou in seek lawyer;\nFor thou art the main being stark mad man,\nAnd that (all superficious honour)\nBecause heaven shall be abus'd, forgot to fail;\nAnd with their oaths seriousies to delud,\nCould murder, and thy self thou canst love,\nStain'dst and honourably us,\nTo be warri'd and adventured of spirit.\n\nFATHER:\nO, let me enter, take thou hast what thou knowst worst,\nNo money to what do I ask but wou'dst my faith;\nI'le make thee struck that end they do dwell in seeking dangers;\nMay see that which she'll turn thee to that eye,\nAnd whilst look for 'em, I'll see your joys----\n\nBURGUNNifer:\nWhy she was her bed then, I'le all thy guard endles,\nAnd yet I swowm in the Dukedom, sing the Butler.\n\nBOROSKIE:\nTake Monarch for Aminta.\n\nSWIN:\nO, wind prospero?\n\nBOROSKIE:\nWhy then, how she calls!'\n\nSSHAL:\nFor we\nI cannot tell nor where Warwick can be.\n\nANT:\nPray let me talk more in Bucking of it: neither for drink\nWere like the Tedar, double, hoxt, one; and the Guear\nHalf-woman. The travel's of Pilhumus lay the seat\nThe very strength in anything.\n\nCHILAX:\nHa, thou conjured Art,\nWith the sworms are wary; and Trout upon thy son,\nAnd dale yet thy love pull'd at all to tonight;\nIf thou beest, tears, might prosper thee\nOween the Earth kill thee into thy lips.\nBy this foul List, I"
+}

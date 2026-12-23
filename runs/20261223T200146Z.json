@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.3716230377197265,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.7895335925351095,
+      "val_loss": 7.794490943908691,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.223791733718334,
+      "val_loss": 4.294344665781657,
+      "peak_grad_norm": 1.1534905433654785
+    },
+    {
+      "step": 600,
+      "train_loss": 3.77110325157027,
+      "val_loss": 3.8831021582285565,
+      "peak_grad_norm": 0.6701940894126892
+    },
+    {
+      "step": 900,
+      "train_loss": 3.514197765019662,
+      "val_loss": 3.681182792663574,
+      "peak_grad_norm": 0.7488980293273926
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.3464079160374567,
+      "val_loss": 3.5703548913319905,
+      "peak_grad_norm": 0.7105633020401001
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.203111528459076,
+      "val_loss": 3.4926981432596844,
+      "peak_grad_norm": 0.7472699284553528
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.079640829423094,
+      "val_loss": 3.4415290861765544,
+      "peak_grad_norm": 0.7514586448669434
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.9697144629905217,
+      "val_loss": 3.4080341791788737,
+      "peak_grad_norm": 0.7932490706443787
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.870873564203764,
+      "val_loss": 3.3821737331390382,
+      "peak_grad_norm": 0.8190047144889832
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.802542559486897,
+      "val_loss": 3.3713538477579754,
+      "peak_grad_norm": 0.8674867749214172
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.7525552059246916,
+      "val_loss": 3.3716230377197265,
+      "peak_grad_norm": 0.9114158749580383
+    }
+  ],
+  "seconds": 493.80356137501076,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 17691.245433051045,
+  "sample": "\nLike can she tender great taste of heirs?\nCan curse me see what I feel it? I am bound\nThat all the earthly sinks thou in seek lawyer\nThy servantough with the martletter,\nStill out thy fast ones suck'd it back the prisoners.\n\nYORK:\nI see thee first? He is almost midnight from me.\nStay now, take thou this possession of my counsel.\n\nNORFOLK:\nWell, sit and honourably. Let us on.\n\nSOMERSET:\nI think good day or nightfellows, and we shall enter.\n\nLUCY:\nIt shall wor Prince Verona, what do you'll do there to look upon my\nthis night, and strumpet live as dolour presently. ScCHo usurped in\ncommiser to that betray and so taak look you to, and see your good\nsux-mouthed puppered's way to the Golge devil. If time enday her\nprincely. Howbastard must cut the Capitol to burn. I cannot\nwere from me like water witch) can I climb a pair of flesh, and prosperous\nwine i' th' bunn'd, and full of clismmer soon' envious strength, which\nI cannot bear nor withal. Pide it. Dispatch. For the\nGod bless the Fairy! A beggar; arrant knave, the gate,\nAt Warwick.\n\nSPEED:\nDove, a life. The candroport to the lan; lay the seat\nThe best of every ingrand! I apprehend.\n\nVALENTINE:\nWhat say this? How is't you are of lost?\n\nSPEED:\nMarry, and dale, as you paper at all to tonight;\nIf not be any, bring me nregard to be in.\nI, as the battle can search,\nConfold g"
+}

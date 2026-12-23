@@ -1,0 +1,138 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 4000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.4560019093831382,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.7895335925351095,
+      "val_loss": 7.794490943908691,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.224020742699531,
+      "val_loss": 4.294518646494548,
+      "peak_grad_norm": 1.1534905433654785
+    },
+    {
+      "step": 600,
+      "train_loss": 3.7732504139849623,
+      "val_loss": 3.8849344610850016,
+      "peak_grad_norm": 0.6755224466323853
+    },
+    {
+      "step": 900,
+      "train_loss": 3.522063315487621,
+      "val_loss": 3.688748980967204,
+      "peak_grad_norm": 0.7457923293113708
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.365019164504679,
+      "val_loss": 3.5874229792277017,
+      "peak_grad_norm": 0.7034463286399841
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.2299032781674963,
+      "val_loss": 3.516318692270915,
+      "peak_grad_norm": 0.7282611131668091
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.1119817307344233,
+      "val_loss": 3.468294936879476,
+      "peak_grad_norm": 0.7667860984802246
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.002504537011347,
+      "val_loss": 3.440791886138916,
+      "peak_grad_norm": 0.7803893685340881
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8833104383482886,
+      "val_loss": 3.422766874567668,
+      "peak_grad_norm": 0.8215872645378113
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.778734882941404,
+      "val_loss": 3.41469776318868,
+      "peak_grad_norm": 0.8794323801994324
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.6747278607838005,
+      "val_loss": 3.419310634994507,
+      "peak_grad_norm": 0.9453226327896118
+    },
+    {
+      "step": 3300,
+      "train_loss": 2.5943558840787295,
+      "val_loss": 3.4252958326975507,
+      "peak_grad_norm": 0.9938697814941406
+    },
+    {
+      "step": 3600,
+      "train_loss": 2.5293232903186857,
+      "val_loss": 3.436243233744303,
+      "peak_grad_norm": 1.034438967704773
+    },
+    {
+      "step": 3900,
+      "train_loss": 2.476380602411207,
+      "val_loss": 3.4482369608561196,
+      "peak_grad_norm": 1.0654990673065186
+    },
+    {
+      "step": 4000,
+      "train_loss": 2.462229816461212,
+      "val_loss": 3.4560019093831382,
+      "peak_grad_norm": 1.079064965248108
+    }
+  ],
+  "seconds": 743.9505762499757,
+  "parameters": 12250496,
+  "tokens_seen": 11648000,
+  "tokens_per_second": 15656.954066376235,
+  "sample": "\nLike one f tender o'er his folly, he hath rais'd his current,\nNewly'd his tail almost to him,\nWhen he has wrought his soul to wear his throne,\nHe might never stabbed suitorously kiss\nHis woman-comeued mine. I saw him first,\nI saw him first to faction of his rage.\nThough his loss could well show twenty restore\nUntil a heapon can suffice,\nTomb his lips to th' uglier of war.\nSo, so. Is he goodly men think you flatter\nAnd bring you well beloved of epilely,\n Prince?\n\nGENTLEMAN:\nAy, but there was a handsome kittenberland,\nWhiles others do dwell in so easily comfort\nThat all the fashion, upon their power that nigg so ta'en\nWas, for our play's wealth, we weigh not your petty faults.\nWhich is the mariners many carrions banished,\nBeing both Jove and our fair order,\nTo follow the brows.\n\nPERICLES:\nTake watHasay thy cannon and stopped!\n\nWHITM proceed to London,\nTo live in warm distressful of thy meeting,\nThat thou art full of sick service\nI' th' way of Wednesday Hannibus.\nTh'im above that he turns but to see.\nMarry, like the rude multip, on Warwick's the Goths,\nAnd when the crown watches Thee, govern'd to the earth\nA lay the iron in a raven seen.\n\nANTONY:\nTell it.\n\nMACBETH:\nIt is the fashion that we dwell in war.\nBut let her fear no longer stay.\n\nLEAR:\nAsce thy hands from me to the dead,\nOr pray for the empress' names meet thee\nTo point the innocent fellow with a horror.\n\nALCIBIAD"
+}

@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.370881243006388,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.7761687938748585,
+      "val_loss": 7.771916636912028,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.223477825994549,
+      "val_loss": 4.292699537658692,
+      "peak_grad_norm": 1.1405887603759766
+    },
+    {
+      "step": 600,
+      "train_loss": 3.7763114332855703,
+      "val_loss": 3.8879801438649495,
+      "peak_grad_norm": 0.7387080788612366
+    },
+    {
+      "step": 900,
+      "train_loss": 3.51327980400702,
+      "val_loss": 3.6857868193308514,
+      "peak_grad_norm": 0.7132136225700378
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.3449248855077487,
+      "val_loss": 3.578269903564453,
+      "peak_grad_norm": 0.7137017846107483
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.204197011498125,
+      "val_loss": 3.495872279103597,
+      "peak_grad_norm": 0.7676143646240234
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.081111265442557,
+      "val_loss": 3.4432951768239337,
+      "peak_grad_norm": 0.7491462230682373
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.967526997481007,
+      "val_loss": 3.407059428914388,
+      "peak_grad_norm": 0.794302225112915
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8709687786027605,
+      "val_loss": 3.3831908579508463,
+      "peak_grad_norm": 0.8810606002807617
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.8025394668355026,
+      "val_loss": 3.373686727778117,
+      "peak_grad_norm": 0.8845832347869873
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.754246162069612,
+      "val_loss": 3.370881243006388,
+      "peak_grad_norm": 0.9042822122573853
+    }
+  ],
+  "seconds": 541.4983259999426,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 16133.013862726006,
+  "sample": "\nTo rouse from land and it were not 'cause I have labour'd\nA million to my mother.\n\nDUKE:\nNever speak.\n\nPANGELO:\nWhy, so I.\n\nISABELLA:\nBut that is't, I qui wonder at so mortal\nIn honour that your mother with excellent attraction\nWhich my thrift. To be my wife.\n\nISABELLA:\nWith all my heart,\nWhose kiss and their hearts so little come along; and his body\nUpon his true ruffian's sons, for fairies cum\nIs dread, where then, and sorrows exeathrups.\nThe nonincial man and brief sticks his great.\nThe brother I'll prevent the holy voice\nTo show me from the noblic brownart.\nPall great Hector presently beat the fear\nWithout your gamboluten piece, cry, lookary, and make\nThe sun leaves to do't\nWith a ministrate bliss and void's sword\nBlood conjur'd up with proud blood, and tokens,\nPlant yourself begets on this weed,\nThen to death your state to come whilst the Queen\nRuno dead.\n\nSUCESTER:\nIt seems so hot a makes are makes false;\nIf not John of blessing howLet time defy\nCame in some other we affight to time:\nTortim had not a counterfeit\nOne wanton to be in rhymmal in my Crispian.\nBe plainly dispositate, and foul force\nI'll pay to study for your fair peace. For, mines,\nPerchance the lives to ox the talks of meddled,\nYou starting in fingle in pain.\n\nFRENCH KING:\nSoft with one kissed inherit season;\nMy sovereign or my fair rebellious chates,\nSpurns most fifteen thousand fearful rites\nMay need to break your shift to the touch,\nUpon whose lady"
+}

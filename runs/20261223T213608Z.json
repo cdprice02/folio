@@ -1,0 +1,114 @@
+{
+  "config": {
+    "data_path": "data/elizabethan/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 3000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 4.049279965718587,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.790956308719827,
+      "val_loss": 7.794490943908691,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.228050088707197,
+      "val_loss": 4.6965775922139485,
+      "peak_grad_norm": 1.2405349016189575
+    },
+    {
+      "step": 600,
+      "train_loss": 3.8240785408370517,
+      "val_loss": 4.432284257507324,
+      "peak_grad_norm": 0.7130886912345886
+    },
+    {
+      "step": 900,
+      "train_loss": 3.590336734460741,
+      "val_loss": 4.279386954752604,
+      "peak_grad_norm": 0.7519211173057556
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.437128063830252,
+      "val_loss": 4.210022000122071,
+      "peak_grad_norm": 0.6783629655838013
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.3122747996719313,
+      "val_loss": 4.150012025197347,
+      "peak_grad_norm": 0.6660410761833191
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.2092650786634676,
+      "val_loss": 4.117676390838623,
+      "peak_grad_norm": 0.6758648753166199
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.12481913262293,
+      "val_loss": 4.08119815940857,
+      "peak_grad_norm": 0.7231846451759338
+    },
+    {
+      "step": 2400,
+      "train_loss": 3.055487047578434,
+      "val_loss": 4.062774182891846,
+      "peak_grad_norm": 0.7473235130310059
+    },
+    {
+      "step": 2700,
+      "train_loss": 3.0033747866286746,
+      "val_loss": 4.046424763870239,
+      "peak_grad_norm": 0.7370527982711792
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.9709595736157244,
+      "val_loss": 4.049279965718587,
+      "peak_grad_norm": 0.7659496665000916
+    }
+  ],
+  "seconds": 563.1020916249836,
+  "parameters": 12250496,
+  "tokens_seen": 8736000,
+  "tokens_per_second": 15514.060647137549,
+  "sample": "\nLike Ber tender, let it for the heir of\nMersedacy, what nature is it?\n\nLEON:\nI marry, Sir, follow you, in seek lawyer, what\nough you are\nThe only vertuous and man suspect that ones sue for it,\nCrosses themselves, I abhor thee to search:\nThou Arcadius hath not serv'd the top of earth,\nAnd murder, a fair lice can swim, and fall.\n\nLEONIDAS:\nTwo better willinger than your advance.\nI doe beseech thy lovefes whose spirit and life\n(Pardon argument) has brought wormalde;\nBy doing against me wou'de my crown'd out his way,\nShould not be deni'd, and I wish e detrop it,\nStirle, and fling that betrays so taxely,\nAs see your Eunuch, and weigh allows pitties,\nTo see her, then we'll leave all search endeavours,\nBeing a thought in the Dukedom, sing the Butl about,\nAnd cannot reserve ye from this hour, Madam.\nAnd can ye prosper?\n\nEM:\nNow I hope, prosper our Ladies.\n\nGOSWIN:\nWe Courtly Sir, meet sooner persuade her,\nFor we parted at length.\n\nGERRARD:\nMy Uncle lies there;\nGo on, Lilly: see how for gods\nWere like enough to see her.\n\nGOSWIN:\nI must devour thee.\nFarewel Nurse. The Candrolor to the Master,\n(And of thy events of every ingrat!)\n\nGERRARD:\nHaving a conjurer,\nMy hair asfeit,\nThe sweet I have found her, and put my silence\nWith me, as I pull all beauty: to try more\n(If I be embraces might prosper him)\nAnd lov'd, but kills and horror must purchase\nBy g"
+}

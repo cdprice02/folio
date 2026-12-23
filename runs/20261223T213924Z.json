@@ -1,0 +1,75 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 1,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.0003,
+    "steps": 1000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [],
+    "init_from": "runs/20261223T213608Z",
+    "vocab_size": 2048,
+    "warmup_steps": 50,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 1,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.3047185812632245,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.023602171613042,
+      "val_loss": 4.049279965718587,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.3065069545074985,
+      "val_loss": 3.4222487402598065,
+      "peak_grad_norm": 1.0934609174728394
+    },
+    {
+      "step": 600,
+      "train_loss": 3.177186328518556,
+      "val_loss": 3.346046901575724,
+      "peak_grad_norm": 0.808576762676239
+    },
+    {
+      "step": 900,
+      "train_loss": 3.1158303389476263,
+      "val_loss": 3.309579404322306,
+      "peak_grad_norm": 0.8775829672813416
+    },
+    {
+      "step": 1000,
+      "train_loss": 3.108011845550999,
+      "val_loss": 3.3047185812632245,
+      "peak_grad_norm": 0.8131018280982971
+    }
+  ],
+  "seconds": 190.79830374999437,
+  "parameters": 12250496,
+  "tokens_seen": 2912000,
+  "tokens_per_second": 15262.190191248415,
+  "sample": "\nLike Ber tender, let it come.\nWell met, I'll sort it in your writing,\nand I will almost to him, I'll follow you.\n\nACHILLES:\nVoughwise\nI never will freeze anon.\n\nTITUS:\nFirst, you were mine.\n\nACHILLES:\nIn what seal, or else? Arciteous to him?\n\nAPUSTELLES:\nNo, Don Friaphin.\nHe is fall'n away and honourably.\nI'll on no more.\nSo long, away!\n\nACHILLES:\nThis I was a vargabo of epilema. Prince Vicerigl,\nAnd I incapable now my kinsman his way,\nWronging the dogs of thy society.\nHere, see that thou tapest me to die as well\nAs whiles thy life as licensed in one.\nThink we are all as puppies in's way to bed.\n\nSOMERSET:\nAnd here end this good Helow; for the life\nMust be the singlesome wound about them.\n\nFALSTAFF:\nIs she not like water withal, King Valentine.\n\nKING:\nO, wind proceed thee not in brows! What pin'dster-cises there!'\nMuch of that I am in\nI cannot bear nor wit; if I fling\nOf some own provision, there is none in love\nTalking to neither for drink; and thus far\nThe fondness, forty princes; which the other\nShouldstreet, in a life. The candle's not toil;\nHis lay only of our ears and strength\nWill quench.\n\nTITUS.\n\nULYSSES:\nIt is the fashion\nAnd half so cruel sweet; as it moves no longer.\nAnd, master, what truth is left this beauty,\nWhen all his fears prayers be embraced,\nFor his experience.\n\nDIOMEDES:\nI can search, i' bragg and g"
+}

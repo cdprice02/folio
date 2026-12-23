@@ -1,0 +1,138 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 2,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 4000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 2,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.451943846130371,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.809593984095301,
+      "val_loss": 7.806199182637533,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.223465600697839,
+      "val_loss": 4.292673477172851,
+      "peak_grad_norm": 1.1564829349517822
+    },
+    {
+      "step": 600,
+      "train_loss": 3.7749141712297365,
+      "val_loss": 3.884756767400106,
+      "peak_grad_norm": 0.6705775856971741
+    },
+    {
+      "step": 900,
+      "train_loss": 3.519610619281865,
+      "val_loss": 3.6932864425659178,
+      "peak_grad_norm": 0.7519242167472839
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.358430476322765,
+      "val_loss": 3.590504963048299,
+      "peak_grad_norm": 0.677744448184967
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.22240948677063,
+      "val_loss": 3.5251617790222167,
+      "peak_grad_norm": 0.7023814916610718
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.1037193107706833,
+      "val_loss": 3.4733548569997152,
+      "peak_grad_norm": 0.7570913434028625
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.994600470526951,
+      "val_loss": 3.4421217001597086,
+      "peak_grad_norm": 0.8226564526557922
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8812185634960694,
+      "val_loss": 3.422193357340495,
+      "peak_grad_norm": 0.8538870811462402
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.772910602918593,
+      "val_loss": 3.4161346927642824,
+      "peak_grad_norm": 0.8806476593017578
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.6777924367565835,
+      "val_loss": 3.4155807680765786,
+      "peak_grad_norm": 0.9828872680664062
+    },
+    {
+      "step": 3300,
+      "train_loss": 2.5951581187161654,
+      "val_loss": 3.4258829126993815,
+      "peak_grad_norm": 0.9804040789604187
+    },
+    {
+      "step": 3600,
+      "train_loss": 2.5258152462825865,
+      "val_loss": 3.4317795603434247,
+      "peak_grad_norm": 1.0231759548187256
+    },
+    {
+      "step": 3900,
+      "train_loss": 2.474439011217649,
+      "val_loss": 3.4465480784098306,
+      "peak_grad_norm": 1.0632106065750122
+    },
+    {
+      "step": 4000,
+      "train_loss": 2.4620905435989235,
+      "val_loss": 3.451943846130371,
+      "peak_grad_norm": 1.072323203086853
+    }
+  ],
+  "seconds": 747.2675775419921,
+  "parameters": 12250496,
+  "tokens_seen": 11648000,
+  "tokens_per_second": 15587.455350751452,
+  "sample": "\nIs't not a subtletock but there;\nFor it is hot, that can conjure if nature\nThat it ensues therefore be convenient,\nWhich by oath of new act of life may never\nCould here respect else, and so prepare\nTo malicious treasons were o'er meared a cursor ear.\n\nCLAUDIO:\nMy lord, Escalus this was; and my mind\nTo take it by this island; and this \"valiant\"\nIs that your good grudging hour is dead at point\nThat he retires by comfort and not according,\n\"Has robb'd I should make my fawn in my hand\nThat meat was slain by myself.\"\n\nGLOUCESTER:\nThou mayst hear me:\nBut by my hand: the man arrive away pace\nOf any entreating officer, that doth still\nFrown on him! or, for my tongue be the\nabble parting in my heart!) I am more gentleman than love\nbefore myself, and by my wrong will ever take evil.\u2014Frumio, heaven shall\nnotustly play with you your tuties, which you may brain with your\ncompass!\n\nFORD:\nNo time overcarce?\n\nFALSTAFF:\nOur worser strength where the paper flying souls have almost us; Grace\nhim the\nfoolish heart; we shall longing. Come, gentlemen, what factionaver comers\nawayless; if you can, where is the way of man to each beer than a unkindness? How\nin the wench whereof it is to be, though it cannot be God nor\nsleep,\u2014\n\nCOUNTESS:\nGreen, foam, that cannot be so strange a gentleman or a\nputteral in speaking, by any show of bid bed; if a man may not\nlook his good wit in valour, did in yet another had but two meetled and\ngranten great goal? What am I am? This is in vain, scornance of\nany be the mist"
+}

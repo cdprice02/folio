@@ -1,0 +1,138 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.001,
+    "steps": 4000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [
+      "data/shakespeare/train.txt",
+      "data/elizabethan/train.txt"
+    ],
+    "init_from": null,
+    "vocab_size": 2048,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.454345027287801,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 7.7761687938748585,
+      "val_loss": 7.771916636912028,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 4.223647328618159,
+      "val_loss": 4.292886530303955,
+      "peak_grad_norm": 1.1405887603759766
+    },
+    {
+      "step": 600,
+      "train_loss": 3.779415004743126,
+      "val_loss": 3.891556170654297,
+      "peak_grad_norm": 0.7251026034355164
+    },
+    {
+      "step": 900,
+      "train_loss": 3.519424064849441,
+      "val_loss": 3.6921046625773113,
+      "peak_grad_norm": 0.7107177972793579
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.360793640962399,
+      "val_loss": 3.5923592247009277,
+      "peak_grad_norm": 0.6989383697509766
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.230826235360716,
+      "val_loss": 3.5211239517211914,
+      "peak_grad_norm": 0.7392951250076294
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.1139373576441622,
+      "val_loss": 3.4736181563059487,
+      "peak_grad_norm": 0.7659838795661926
+    },
+    {
+      "step": 2100,
+      "train_loss": 2.9997307531941444,
+      "val_loss": 3.446002672958374,
+      "peak_grad_norm": 0.7899020314216614
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8877877384456037,
+      "val_loss": 3.4284482917785644,
+      "peak_grad_norm": 0.8649030327796936
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.7802410322646307,
+      "val_loss": 3.4188859313964843,
+      "peak_grad_norm": 0.9382957816123962
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.6799051488324306,
+      "val_loss": 3.418572645441691,
+      "peak_grad_norm": 0.9615256190299988
+    },
+    {
+      "step": 3300,
+      "train_loss": 2.5997211872873547,
+      "val_loss": 3.426401642735799,
+      "peak_grad_norm": 0.9808276295661926
+    },
+    {
+      "step": 3600,
+      "train_loss": 2.533397111488687,
+      "val_loss": 3.437564326477051,
+      "peak_grad_norm": 1.0280908346176147
+    },
+    {
+      "step": 3900,
+      "train_loss": 2.482565409180616,
+      "val_loss": 3.449639244333903,
+      "peak_grad_norm": 1.069138765335083
+    },
+    {
+      "step": 4000,
+      "train_loss": 2.467187866276802,
+      "val_loss": 3.454345027287801,
+      "peak_grad_norm": 1.0760987997055054
+    }
+  ],
+  "seconds": 745.2279297920177,
+  "parameters": 12250496,
+  "tokens_seen": 11648000,
+  "tokens_per_second": 15630.117356512374,
+  "sample": "\nTo rouse from land and it were not here.\nWhiles Hisaertes bears some pity in soul,\nIn being duly: wanting for your wills:\nThe flower grows of every tongue's sweet spring,\nIs off this place of mortal fault. Yet your mother\nDoth watch this syllable with her;\nIf listen with lead these gates and in her harm.\n\nLUCIO:\nWhat, what, ho! Know history ducats?\nThis is the sacrifice, by the rest, how may he then,\nUnder exe Brundus would encharge herself:\nThen give him again, and thou his body qualified,\nThat he may strike and marvel, no other,\nNor no vantage, great Hector, whom the anish,\nThe marker-footed gate of, lookary, and false\nThe sun doth teach the reach of our power,\nThat, seeing thee, plain inconstantial wit,\nDead blood, ty, how God, thy life thy son!\nGive us this weed, windows as death,\nTo come whilst the stones of Time,\nAs ho, come to Troy, of night-visit,\nFor lover, though in his gliment force cryLet.\n\nAGAMEMNON:\nDisplain I pronounce when I had left\nAgainst my son Great?\nMyself, I wish myself a ready to go.\n\nCRESSIDA:\nThat I was lover never knew of.\nYour hope is too like a sorrow to govern. For us,\nAs little should we friendly spoke, and therefore should talk\u2014\nYet Valentine your highness goes dear,\nWhen love shall sleep and breeds and prayers\nBetwixt ye and last I'll keep opinion.\n\nCRESSIDA:\nYou kill me!\n\nPANDARUS:\nNay, if I do, instantly. What I can be gone when\nthere was more than man that eat me, unless\nDid"
+}

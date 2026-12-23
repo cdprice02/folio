@@ -1,0 +1,75 @@
+{
+  "config": {
+    "data_path": "data/shakespeare/train.txt",
+    "seed": 3,
+    "device": "mps",
+    "batch_size": 32,
+    "context_length": 91,
+    "learning_rate": 0.0003,
+    "steps": 1000,
+    "eval_interval": 300,
+    "eval_batches": 100,
+    "val_path": "data/shakespeare/val.txt",
+    "more_data_paths": [],
+    "tokenizer_paths": [],
+    "init_from": "runs/20261223T223413Z",
+    "vocab_size": 2048,
+    "warmup_steps": 50,
+    "min_lr_ratio": 0.1,
+    "dropout": 0.0,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "beta2": 0.99,
+    "decay_matrices_only": true
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "context_length": 91,
+    "embed_dim": 384,
+    "num_heads": 6,
+    "num_layers": 6
+  },
+  "git_commit": "4ab11b3f5df9094d5820248c7423efd0d8222321",
+  "uncommitted_changes": false,
+  "seed": 3,
+  "evaluation": "fixed windows",
+  "characters_per_token": 2.775294200384453,
+  "val_loss": 3.313118686421712,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.0357862480512585,
+      "val_loss": 4.0624196773529055,
+      "peak_grad_norm": 0.0
+    },
+    {
+      "step": 300,
+      "train_loss": 3.3071211819633466,
+      "val_loss": 3.431792460378011,
+      "peak_grad_norm": 1.0616029500961304
+    },
+    {
+      "step": 600,
+      "train_loss": 3.1748853010739158,
+      "val_loss": 3.3560599292755127,
+      "peak_grad_norm": 0.8248820304870605
+    },
+    {
+      "step": 900,
+      "train_loss": 3.109723936157661,
+      "val_loss": 3.3174181551615396,
+      "peak_grad_norm": 0.8232658505439758
+    },
+    {
+      "step": 1000,
+      "train_loss": 3.100823726463929,
+      "val_loss": 3.313118686421712,
+      "peak_grad_norm": 0.8143834471702576
+    }
+  ],
+  "seconds": 175.035182874999,
+  "parameters": 12250496,
+  "tokens_seen": 2912000,
+  "tokens_per_second": 16636.655283638596,
+  "sample": "\nTo rouse his lands: ha! 'Tis no more, His man!\u2014\nAlas, justice, soul, we love no dugh: let's be gone too will before that, which\nthough: some matter still claims.\n\nMERCUTIO:\n'Tis apt and honourable creation. But, Iago, thox, hair-stool.\n\nHUBERT:\nGood gentlemen, away! I sit upon thee. If thou come thy get thou fool, thou\nsazeyrr's conduct for fair vaunting-eyed. I will then, and I\nce Bruges, thou shalt be hanged ten thousand seven thousand sticks.\n\nTHIRD QUEEN:\nAy, as he hath read to me. Your news be not too weak.\n\nDIMON:\nWhy, beat, an't please you.\n\nCONCA:\nWhat?\n\nHELICANUS:\nNeither, I do beseech your service to acrant man.\n\nAGRIPPA:\nMy lord, I prithee. So, as my foes I would take my love\nfour thither as beggarly as if my wind pleased death, it should come to\nhave them.\n\nCORIOLANUS:\nWhat though we do, now, mean!\nI thought for youth makes false; and, now take heance, fearing howLet time defy no\nmust find him an affront time of great devotion. You shall want no further\nworse than ever; and I believe it may be in again, in a little\nfather beyond his folly.\n\nTHESEUS:\nYou shall have a whore, my lord Fortune's Cleopato. If I would be able\nGentle sirrah better, run your back again, come, your highness of your tongue.\n\nANTIPHOLUS OF SYRACUSE:\nWhat say'st thou the diet, with his orathiage?\n\nTHESEUS:\nSpeak to me, for instantly fearing rites, when I hope I am.\n\nDROMIO OF SYRAC"
+}

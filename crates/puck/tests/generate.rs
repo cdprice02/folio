@@ -1,10 +1,10 @@
-//! How `greedy` extends a prompt, apart from matching Python (see `parity.rs`).
+//! How `greedy` and `sample` extend a prompt, apart from matching Python (see `parity.rs`).
 
 mod common;
 
 use common::{TestResult, model};
 use puck::Error;
-use puck::generate::greedy;
+use puck::generate::{Rng, greedy, sample};
 
 #[test]
 fn the_result_starts_with_the_prompt_and_adds_count_tokens() -> TestResult {
@@ -58,4 +58,101 @@ fn an_id_outside_the_vocabulary_is_reported() -> TestResult {
     let bad = model.config().vocab_size;
     assert!(matches!(greedy(&model, &[bad], 1), Err(Error::UnknownId(id)) if id == bad));
     Ok(())
+}
+
+#[test]
+fn a_temperature_of_zero_is_greedy() -> TestResult {
+    let model = model()?;
+    let mut rng = Rng::new(0);
+    assert_eq!(
+        sample(&model, &[2, 3], 6, 0.0, &[], &mut rng)?,
+        greedy(&model, &[2, 3], 6)?
+    );
+    Ok(())
+}
+
+#[test]
+fn the_same_seed_gives_the_same_tokens_and_another_seed_a_different_run() -> TestResult {
+    let model = model()?;
+    let run = |seed| sample(&model, &[2, 3], 40, 1.0, &[], &mut Rng::new(seed));
+    assert_eq!(run(7)?, run(7)?);
+    assert!((0..8).any(|seed| run(seed).ok() != run(7).ok()));
+    assert!(run(7)?.iter().all(|&id| id < model.config().vocab_size));
+    Ok(())
+}
+
+#[test]
+fn a_very_low_temperature_picks_the_likeliest_token() -> TestResult {
+    let model = model()?;
+    let low = sample(&model, &[2, 3], 6, 1e-4, &[], &mut Rng::new(3))?;
+    assert_eq!(low, greedy(&model, &[2, 3], 6)?);
+    Ok(())
+}
+
+#[test]
+fn a_stop_ends_the_reply_and_is_left_out() -> TestResult {
+    let model = model()?;
+    let greedy_run = greedy(&model, &[2, 3], 8)?;
+    // The 3rd to 5th new tokens as a stop: the reply is the 2 before them.
+    let stop = &greedy_run[4..7];
+    let reply = sample(&model, &[2, 3], 8, 0.0, stop, &mut Rng::new(0))?;
+    assert_eq!(reply, greedy_run[..4]);
+    Ok(())
+}
+
+#[test]
+fn a_stop_that_reaches_into_the_prompt_does_not_count() -> TestResult {
+    let model = model()?;
+    let first = greedy(&model, &[2, 3], 1)?[2];
+    // The prompt ends with 3, and the stop is that token and the first new one.
+    let reply = sample(&model, &[2, 3], 4, 0.0, &[3, first], &mut Rng::new(0))?;
+    assert_eq!(reply, greedy(&model, &[2, 3], 4)?);
+    Ok(())
+}
+
+#[test]
+fn the_count_limits_a_reply_that_never_stops() -> TestResult {
+    let model = model()?;
+    let stop = [model.config().vocab_size - 1; 12];
+    let reply = sample(&model, &[2, 3], 5, 1.0, &stop, &mut Rng::new(1))?;
+    assert_eq!(reply.len(), 7);
+    Ok(())
+}
+
+#[test]
+fn a_bad_temperature_is_reported() -> TestResult {
+    let model = model()?;
+    for bad in [-0.5, f32::NAN, f32::INFINITY] {
+        let result = sample(&model, &[2], 1, bad, &[], &mut Rng::new(0));
+        assert!(matches!(result, Err(Error::InvalidTemperature(_))));
+    }
+    Ok(())
+}
+
+#[test]
+fn sampling_reports_an_empty_prompt_and_allows_a_count_of_zero() -> TestResult {
+    let model = model()?;
+    let mut rng = Rng::new(0);
+    assert!(matches!(
+        sample(&model, &[], 3, 1.0, &[], &mut rng),
+        Err(Error::EmptyPrompt)
+    ));
+    assert_eq!(sample(&model, &[2], 0, 1.0, &[], &mut rng)?, [2]);
+    Ok(())
+}
+
+#[test]
+fn random_numbers_are_in_the_unit_interval_and_follow_the_seed() {
+    let mut a = Rng::new(42);
+    let mut b = Rng::new(42);
+    let draws: Vec<f64> = (0..1000).map(|_| a.next_unit()).collect();
+    assert!(draws.iter().all(|&x| (0.0..1.0).contains(&x)));
+    assert!(
+        draws
+            .iter()
+            .all(|&x| (x - b.next_unit()).abs() < f64::EPSILON)
+    );
+
+    let mean = draws.iter().sum::<f64>() / 1000.0;
+    assert!((mean - 0.5).abs() < 0.05, "mean {mean}");
 }

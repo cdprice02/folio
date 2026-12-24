@@ -26,6 +26,8 @@ pub enum Error {
     EmptyPrompt,
     /// A forward pass that produced no scores to choose a token from.
     NoLogits,
+    /// A sampling temperature that is negative or not a finite number.
+    InvalidTemperature(f32),
     /// A config whose sizes cannot describe a model.
     InvalidConfig(String),
     /// A tensor stored as something other than `f32`.
@@ -87,6 +89,10 @@ impl fmt::Display for Error {
             Self::UnexpectedTensor(name) => write!(f, "unexpected tensor {name:?}"),
             Self::EmptyPrompt => write!(f, "the prompt has no tokens"),
             Self::NoLogits => write!(f, "the model produced no scores for the next token"),
+            Self::InvalidTemperature(value) => write!(
+                f,
+                "the temperature must be a finite number of at least 0, got {value}"
+            ),
             Self::InvalidConfig(reason) => write!(f, "invalid config: {reason}"),
             Self::UnsupportedDtype { name, dtype } => {
                 write!(f, "tensor {name:?} is {dtype}, but only F32 is supported")

@@ -366,6 +366,10 @@ impl Tokenizer for BytePairTokenizer {
         Self::decode_lossy(self, ids)
     }
 
+    fn token_bytes(&self, id: usize) -> Result<Vec<u8>, Error> {
+        Self::token_bytes(self, id).map(<[u8]>::to_vec)
+    }
+
     fn len(&self) -> usize {
         Self::len(self)
     }

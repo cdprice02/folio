@@ -49,6 +49,13 @@ pub trait Tokenizer {
         self.decode(ids)
     }
 
+    /// The bytes a token stands for.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnknownId`] for an ID outside the vocabulary.
+    fn token_bytes(&self, id: usize) -> Result<Vec<u8>, Error>;
+
     /// The number of tokens, which a model's `vocab_size` must equal.
     fn len(&self) -> usize;
 
@@ -159,8 +166,75 @@ impl Tokenizer for CharacterTokenizer {
             .collect()
     }
 
+    fn token_bytes(&self, id: usize) -> Result<Vec<u8>, Error> {
+        self.vocabulary
+            .token(id)
+            .map(|token| token.as_bytes().to_vec())
+            .ok_or(Error::UnknownId(id))
+    }
+
     fn len(&self) -> usize {
         self.vocabulary.len()
+    }
+}
+
+/// Text from bytes that arrive a few at a time, as a model's tokens do.
+///
+/// A token can end inside a multi-byte character, so the bytes of an unfinished
+/// one wait for the rest. Bytes that can never be text, and a character cut off
+/// at the end, become U+FFFD, as in [`Tokenizer::decode_lossy`].
+#[derive(Debug, Default, Clone)]
+pub struct TextStream {
+    pending: Vec<u8>,
+}
+
+impl TextStream {
+    /// An empty stream.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            pending: Vec::new(),
+        }
+    }
+
+    /// Add bytes, and get the text they finish (possibly none).
+    pub fn push(&mut self, bytes: &[u8]) -> String {
+        self.pending.extend_from_slice(bytes);
+
+        let mut text = String::new();
+        let mut start = 0;
+        loop {
+            match std::str::from_utf8(&self.pending[start..]) {
+                Ok(valid) => {
+                    text.push_str(valid);
+                    start = self.pending.len();
+                    break;
+                }
+                Err(error) => {
+                    let good = start + error.valid_up_to();
+                    text.push_str(&String::from_utf8_lossy(&self.pending[start..good]));
+                    start = good;
+                    match error.error_len() {
+                        // The end of a character that has not all arrived.
+                        None => break,
+                        Some(length) => {
+                            text.push(char::REPLACEMENT_CHARACTER);
+                            start += length;
+                        }
+                    }
+                }
+            }
+        }
+
+        self.pending.drain(..start);
+        text
+    }
+
+    /// End the stream: a character still waiting for bytes becomes U+FFFD.
+    pub fn finish(&mut self) -> String {
+        let rest = String::from_utf8_lossy(&self.pending).into_owned();
+        self.pending.clear();
+        rest
     }
 }
 
@@ -437,5 +511,53 @@ mod tests {
                 model: 12
             })
         ));
+    }
+
+    #[test]
+    fn a_stream_waits_for_the_rest_of_a_character() {
+        // "é" is the two bytes C3 A9.
+        let mut stream = TextStream::new();
+        assert_eq!(stream.push(b"a\xC3"), "a");
+        assert_eq!(stream.push(b"\xA9b"), "\u{e9}b");
+        assert_eq!(stream.finish(), "");
+    }
+
+    #[test]
+    fn a_stream_replaces_bytes_that_are_never_text() {
+        let mut stream = TextStream::new();
+        assert_eq!(stream.push(b"a\xFFb\x80"), "a\u{fffd}b\u{fffd}");
+        assert_eq!(stream.finish(), "");
+    }
+
+    #[test]
+    fn a_stream_replaces_a_character_cut_off_at_the_end() {
+        let mut stream = TextStream::new();
+        assert_eq!(stream.push(b"x\xE2\x82"), "x");
+        assert_eq!(stream.finish(), "\u{fffd}");
+        assert_eq!(stream.finish(), "");
+    }
+
+    #[test]
+    fn a_stream_matches_decode_lossy_however_the_bytes_are_split() {
+        let bytes = "caf\u{e9} \u{20ac}5 \u{1f600}".as_bytes();
+        for cut in 0..=bytes.len() {
+            let mut stream = TextStream::new();
+            let mut text = stream.push(&bytes[..cut]);
+            text += &stream.push(&bytes[cut..]);
+            text += &stream.finish();
+            assert_eq!(text, String::from_utf8_lossy(bytes), "cut at {cut}");
+        }
+    }
+
+    #[test]
+    fn a_character_tokenizer_gives_a_token_its_bytes() -> Result<(), Error> {
+        let tokenizer =
+            CharacterTokenizer::new(Vocabulary::new(vec!["a".into(), "\u{e9}".into()])?);
+        assert_eq!(Tokenizer::token_bytes(&tokenizer, 1)?, [0xC3, 0xA9]);
+        assert!(matches!(
+            Tokenizer::token_bytes(&tokenizer, 2),
+            Err(Error::UnknownId(2))
+        ));
+        Ok(())
     }
 }

@@ -18,9 +18,9 @@
 //!
 //! At `--temperature 0` the reply is the same as Python's, token for token. At
 //! any other temperature the two use different random numbers, so a seed gives
-//! different text in each language. The reply prints as it is generated. Each
-//! token reruns the whole window, since there is no key-value cache, so this is
-//! far slower than the Python sampler.
+//! different text in each language. The reply prints as it is generated. The
+//! forward pass is plain single-threaded loops, so it is slower than the
+//! Python sampler, which uses optimized matrix routines.
 
 use std::env;
 use std::error::Error;

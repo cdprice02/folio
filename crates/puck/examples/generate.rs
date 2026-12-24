@@ -18,16 +18,19 @@
 //!
 //! At `--temperature 0` the reply is the same as Python's, token for token. At
 //! any other temperature the two use different random numbers, so a seed gives
-//! different text in each language. The reply prints once it is complete.
+//! different text in each language. The reply prints as it is generated. Each
+//! token reruns the whole window, since there is no key-value cache, so this is
+//! far slower than the Python sampler.
 
 use std::env;
 use std::error::Error;
 use std::fs;
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use puck::generate::{Rng, sample};
-use puck::tokenizer::{data_file, from_json};
+use puck::generate::{Rng, stream};
+use puck::tokenizer::{TextStream, data_file, from_json};
 use puck::weights::read_tensors;
 use puck::{Config, Model};
 
@@ -118,15 +121,27 @@ fn run() -> Result<(), Box<dyn Error>> {
         _ => Vec::new(),
     };
     let mut rng = Rng::new(options.seed);
-    let reply = sample(
+
+    let mut out = io::stdout().lock();
+    write!(out, "{}", options.prompt)?;
+    out.flush()?;
+    let mut text = TextStream::new();
+    stream(
         &model,
         &ids,
         options.tokens,
         options.temperature,
         &stop,
         &mut rng,
+        &mut |id| {
+            let shown = text.push(&tokenizer.token_bytes(id)?);
+            // A closed pipe (`| head`) ends the reply quietly.
+            if write!(out, "{shown}").and_then(|()| out.flush()).is_err() {
+                std::process::exit(0);
+            }
+            Ok(())
+        },
     )?;
-
-    println!("{}", tokenizer.decode_lossy(&reply)?);
+    writeln!(out, "{}", text.finish())?;
     Ok(())
 }

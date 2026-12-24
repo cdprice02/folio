@@ -4,7 +4,7 @@ mod common;
 
 use common::{TestResult, model};
 use puck::Error;
-use puck::generate::{Rng, greedy, sample};
+use puck::generate::{Rng, greedy, sample, stream};
 
 #[test]
 fn the_result_starts_with_the_prompt_and_adds_count_tokens() -> TestResult {
@@ -155,4 +155,39 @@ fn random_numbers_are_in_the_unit_interval_and_follow_the_seed() {
 
     let mean = draws.iter().sum::<f64>() / 1000.0;
     assert!((mean - 0.5).abs() < 0.05, "mean {mean}");
+}
+
+#[test]
+fn a_stream_emits_the_tokens_sample_returns() -> TestResult {
+    let model = model()?;
+    let greedy_run = greedy(&model, &[2, 3], 8)?;
+    // With and without a stop that holds tokens back, emission order is the reply.
+    for stop in [
+        &[][..],
+        &greedy_run[6..9.min(greedy_run.len())],
+        &greedy_run[5..7],
+    ] {
+        let mut emitted = Vec::new();
+        stream(&model, &[2, 3], 8, 0.0, stop, &mut Rng::new(0), &mut |id| {
+            emitted.push(id);
+            Ok(())
+        })?;
+        let reply = sample(&model, &[2, 3], 8, 0.0, stop, &mut Rng::new(0))?;
+        assert_eq!(reply[..2], [2, 3]);
+        assert_eq!(emitted, reply[2..]);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_stream_stops_at_the_first_error_from_the_callback() -> TestResult {
+    let model = model()?;
+    let mut calls = 0;
+    let result = stream(&model, &[2], 8, 1.0, &[], &mut Rng::new(0), &mut |_| {
+        calls += 1;
+        Err(Error::NoLogits)
+    });
+    assert!(matches!(result, Err(Error::NoLogits)));
+    assert_eq!(calls, 1);
+    Ok(())
 }

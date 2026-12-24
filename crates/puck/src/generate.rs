@@ -33,23 +33,12 @@ pub fn greedy(model: &Model, ids: &[usize], count: usize) -> Result<Vec<usize>, 
 
 /// Extend `ids` by up to `count` tokens, each drawn from the model's odds.
 ///
-/// The scores are divided by `temperature` before the softmax, so values below
-/// 1 favour the likeliest tokens and values above 1 flatten the odds. At 0 the
-/// likeliest token always wins, as in [`greedy`]. Draws come from `rng`, so the
-/// same seed gives the same tokens. Python's sampler follows the same rules, but
-/// its random numbers differ, so only a temperature of 0 matches it token for
-/// token.
-///
-/// If `stop` is not empty, generation ends once the new tokens end with it, and
-/// the stop tokens are left out of the result. A match that reaches back into
-/// `ids` does not count.
-///
-/// The result starts with `ids`, followed by the new tokens.
+/// This is [`stream`] collected into a list: see there for the rules. The
+/// result starts with `ids`, followed by the new tokens.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidTemperature`] if `temperature` is negative or not a
-/// finite number, and otherwise the same errors as [`greedy`].
+/// The same as [`stream`].
 pub fn sample(
     model: &Model,
     ids: &[usize],
@@ -58,6 +47,43 @@ pub fn sample(
     stop: &[usize],
     rng: &mut Rng,
 ) -> Result<Vec<usize>, Error> {
+    let mut all = ids.to_vec();
+    stream(model, ids, count, temperature, stop, rng, &mut |id| {
+        all.push(id);
+        Ok(())
+    })?;
+    Ok(all)
+}
+
+/// Hand `emit` up to `count` new tokens after `ids`, each as soon as it is
+/// known to be part of the reply.
+///
+/// The scores are divided by `temperature` before the softmax, so values below
+/// 1 favour the likeliest tokens and values above 1 flatten the odds. At 0 the
+/// likeliest token always wins, as in [`greedy`]. Draws come from `rng`, so the
+/// same seed gives the same tokens. Python's sampler follows the same rules, but
+/// its random numbers differ, so only a temperature of 0 matches it token for
+/// token.
+///
+/// If `stop` is not empty, generation ends once the new tokens end with it, and
+/// the stop tokens are never emitted. A match that reaches back into `ids` does
+/// not count. A stop of N tokens delays each token by N - 1 steps, since any of
+/// the last N - 1 could still turn out to start it.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidTemperature`] if `temperature` is negative or not a
+/// finite number, and otherwise the same errors as [`greedy`], or the first
+/// error `emit` returns.
+pub fn stream(
+    model: &Model,
+    ids: &[usize],
+    count: usize,
+    temperature: f32,
+    stop: &[usize],
+    rng: &mut Rng,
+    emit: &mut dyn FnMut(usize) -> Result<(), Error>,
+) -> Result<(), Error> {
     if temperature.is_nan() || temperature.is_infinite() || temperature < 0.0 {
         return Err(Error::InvalidTemperature(temperature));
     }
@@ -65,24 +91,37 @@ pub fn sample(
         return Err(Error::EmptyPrompt);
     }
 
-    let mut ids = ids.to_vec();
-    let prompt_length = ids.len();
+    let mut window = ids.to_vec();
+    let mut new = Vec::new();
+    let mut emitted = 0;
+    let holdback = stop.len().saturating_sub(1);
     for _ in 0..count {
-        let row = last_logits(model, &ids)?;
+        let row = last_logits(model, &window)?;
         let next = if temperature <= 0.0 {
             argmax(&row)
         } else {
             draw(&row, temperature, rng)
-        };
-        ids.push(next.ok_or(Error::NoLogits)?);
+        }
+        .ok_or(Error::NoLogits)?;
+        window.push(next);
+        new.push(next);
 
-        if !stop.is_empty() && ids.len() - prompt_length >= stop.len() && ids.ends_with(stop) {
-            ids.truncate(ids.len() - stop.len());
-            break;
+        if !stop.is_empty() && new.ends_with(stop) {
+            for &id in &new[emitted..new.len() - stop.len()] {
+                emit(id)?;
+            }
+            return Ok(());
+        }
+        while emitted + holdback < new.len() {
+            emit(new[emitted])?;
+            emitted += 1;
         }
     }
 
-    Ok(ids)
+    for &id in &new[emitted..] {
+        emit(id)?;
+    }
+    Ok(())
 }
 
 /// A small, seedable source of random numbers (`SplitMix64`).

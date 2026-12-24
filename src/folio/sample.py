@@ -13,7 +13,8 @@ import torch
 from folio.export import load
 
 PROMPT = "ROMEO:\n"
-# About a whole play at roughly 250 characters a second for the 10M model.
+# A cap, not a target: the stop ends a reply long before, and `--no-stop`
+# runs to it, a few plays' worth of text.
 TOKENS = 100_000
 TEMPERATURE = 0.8
 # A blank line ends a speech in the training text.
